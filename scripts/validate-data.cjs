@@ -44,8 +44,15 @@ function validateSecuritySurface() {
   const html = read("index.html");
   const electron = read("electron/main.cjs");
   const api = read("api/daily-data.js");
+  const vercel = read("vercel.json");
   assert(!/\.innerHTML\s*=|insertAdjacentHTML|document\.write|eval\s*\(|new Function\s*\(/.test(app), "unsafe HTML/eval sink found in app.js");
   assert(/Content-Security-Policy/.test(html), "index.html needs a CSP");
+  assert(/Content-Security-Policy/.test(vercel), "vercel.json needs a CSP response header");
+  assert(/Strict-Transport-Security/.test(vercel), "vercel.json needs HSTS");
+  assert(/max-age=63072000; includeSubDomains/.test(vercel), "HSTS should be long lived");
+  assert(/X-Frame-Options/.test(vercel) && /DENY/.test(vercel), "vercel.json needs X-Frame-Options DENY");
+  assert(/Cross-Origin-Opener-Policy/.test(vercel), "vercel.json needs COOP");
+  assert(/Cross-Origin-Resource-Policy/.test(vercel), "vercel.json needs CORP");
   assert(/object-src 'none'/.test(html), "CSP must block object embeds");
   assert(/frame-src 'none'/.test(html), "CSP must block frames");
   assert(/base-uri 'self'/.test(html), "CSP must restrict base-uri");
@@ -61,6 +68,9 @@ function validateSecuritySurface() {
   assert(/function openExternalSafely/.test(electron), "Electron external links must go through a safe protocol check");
   assert(!/shell\.openExternal\(url\)/.test(electron), "Electron must not open unvalidated URLs");
   assert(/parsed\.protocol !== "https:"/.test(api), "API safeFetch must enforce HTTPS sources");
+  assert(!/Access-Control-Allow-Origin", "\*"/.test(api), "API CORS must not allow wildcard origins");
+  assert(/allowedApiOrigins/.test(api), "API needs explicit allowed origins");
+  assert(/status\(403\)\.json\(\{ error: "Origin not allowed" \}\)/.test(api), "API OPTIONS should reject unknown origins");
 }
 
 function validateShareAssets() {

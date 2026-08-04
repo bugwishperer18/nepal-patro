@@ -7,6 +7,34 @@ const allowedHosts = new Set([
   "kalimatimarket.gov.np"
 ]);
 
+const allowedApiOrigins = new Set([
+  "https://nepal-patro.vercel.app",
+  "https://nepal-patro-git-main-sbs-projects-93a463f3.vercel.app"
+]);
+
+function isAllowedApiOrigin(origin = "") {
+  if (!origin) {
+    return false;
+  }
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" && allowedApiOrigins.has(parsed.origin);
+  } catch {
+    return false;
+  }
+}
+
+function setCorsHeaders(request, response) {
+  const origin = request?.headers?.origin || "";
+  if (isAllowedApiOrigin(origin)) {
+    response.setHeader("Access-Control-Allow-Origin", origin);
+    response.setHeader("Vary", "Origin");
+  }
+  response.setHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
+  response.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  response.setHeader("Access-Control-Max-Age", "86400");
+}
+
 const currencyOrder = ["USD", "CNY", "EUR", "GBP", "JPY", "AUD", "CAD"];
 const currencyLabels = {
   USD: "U.S. Dollar",
@@ -426,12 +454,14 @@ async function buildDailyData() {
 }
 
 module.exports = async function handler(request, response) {
-  response.setHeader("Access-Control-Allow-Origin", "*");
-  response.setHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
-  response.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  setCorsHeaders(request, response);
 
   if (request?.method === "OPTIONS") {
-    response.status(204).end();
+    if (request?.headers?.origin && !isAllowedApiOrigin(request.headers.origin)) {
+      response.status(403).json({ error: "Origin not allowed" });
+    } else {
+      response.status(204).end();
+    }
     return;
   }
 
