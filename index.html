@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Nepal Patro is a modern Nepali calendar with BS/AD conversion, daily rates, panchang, rashifal, land conversion, and EMI planning tools.">
+    <meta name="description" content="Nepal Patro is a modern Nepali calendar with BS/AD conversion, daily rates, panchang, rashifal, land conversion, EMI, SIP, RD, and FD planning tools.">
     <meta name="theme-color" content="#f7f5f1">
     <meta name="apple-mobile-web-app-title" content="Nepal Patro">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta property="og:title" content="Nepal Patro | नेपाली पात्रो">
-    <meta property="og:description" content="A no-login Nepali calendar with Panchang, BS/AD conversion, exchange rates, gold, fuel, market prices, horoscope, land, and EMI tools.">
+    <meta property="og:description" content="A no-login Nepali calendar with Panchang, BS/AD conversion, exchange rates, gold, fuel, market prices, horoscope, land, EMI, SIP, RD, and FD tools.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://nepal-patro.vercel.app/">
     <meta property="og:site_name" content="Nepal Patro">
@@ -20,7 +20,7 @@
     <meta property="og:image:alt" content="Nepal Patro calendar, Panchang, rates, and tools preview">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Nepal Patro | नेपाली पात्रो">
-    <meta name="twitter:description" content="A no-login Nepali calendar with Panchang, BS/AD conversion, exchange rates, gold, fuel, market prices, horoscope, land, and EMI tools.">
+    <meta name="twitter:description" content="A no-login Nepali calendar with Panchang, BS/AD conversion, exchange rates, gold, fuel, market prices, horoscope, land, EMI, SIP, RD, and FD tools.">
     <meta name="twitter:image" content="https://nepal-patro.vercel.app/build/social-preview.png">
     <meta name="twitter:image:alt" content="Nepal Patro calendar, Panchang, rates, and tools preview">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://nepal-patro.vercel.app https://www.nrb.org.np https://www.hamropatro.com https://noc.org.np https://kalimatimarket.gov.np; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
@@ -58,7 +58,7 @@
               <a href="#fuel" data-section-link="fuel" data-i18n="navFuel">Fuel</a>
               <a href="#date-converter" data-section-link="date-converter" data-i18n="navDateConverter">Date Converter</a>
               <a href="#land-converter" data-section-link="land-converter" data-i18n="landConverterTitle">Land Converter</a>
-              <a href="#loan-calculator" data-section-link="loan-calculator" data-i18n="loanCalculatorTitle">Loan EMI Calculator</a>
+              <a href="#loan-calculator" data-section-link="loan-calculator" data-i18n="financeCalculatorsTitle">Finance Calculators</a>
               <a href="#panchang" data-section-link="panchang" data-i18n="navPanchang">Panchang</a>
               <a href="#shubha-sait" data-section-link="shubha-sait" data-i18n="navShubhaSait">Shubha Sait</a>
             </div>
@@ -472,11 +472,20 @@
           <div class="page-hero">
             <div>
               <p class="eyebrow" data-i18n="financeTools">Finance tools</p>
-              <h1 data-i18n="loanCalculatorTitle">Loan EMI Calculator</h1>
+              <h1 data-i18n="financeCalculatorsTitle">Finance Calculators</h1>
             </div>
             <span class="section-badge" data-i18n="emiPlanning">EMI planning</span>
           </div>
-          <p class="notice-banner visible" data-i18n="loanCalculatorNotice">Estimate monthly installments, interest cost, payoff date, comparisons, and amendment impact. Confirm bank fees and repayment terms with your lender.</p>
+          <p class="notice-banner visible" data-i18n="loanCalculatorNotice">Estimate monthly installments, interest cost, payoff date, comparisons, amendment impact, SIP, RD and fixed deposit returns. Confirm bank fees and repayment terms with your lender.</p>
+          <nav class="finance-switcher" aria-label="Finance calculators">
+            <a href="#finance-emi" data-finance-jump="finance-emi" data-i18n="emiShort">EMI</a>
+            <a href="#finance-affordability" data-finance-jump="finance-affordability" data-i18n="affordability">Affordability</a>
+            <a href="#finance-compare" data-finance-jump="finance-compare" data-i18n="compare">Compare</a>
+            <a href="#finance-amendment" data-finance-jump="finance-amendment" data-i18n="amendment">Amendment</a>
+            <a href="#finance-sip" data-finance-jump="finance-sip" data-i18n="sipCalculatorTitle">SIP</a>
+            <a href="#finance-rd" data-finance-jump="finance-rd" data-i18n="rdCalculatorTitle">RD</a>
+            <a href="#finance-fd" data-finance-jump="finance-fd" data-i18n="fdCalculatorsTitle">FD</a>
+          </nav>
           <div class="loan-kpi-strip">
             <div>
               <span data-i18n="monthlyEmi">EMI per month</span>
@@ -492,7 +501,7 @@
             </div>
           </div>
           <div class="loan-layout">
-            <section class="converter-panel loan-card">
+            <section class="converter-panel loan-card" id="finance-emi">
               <h2 data-i18n="emiInputs">Loan details</h2>
               <div class="loan-input-grid">
                 <label><span data-i18n="loanAmount">Loan amount</span><input id="loanAmount" type="number" min="0" step="1000" inputmode="decimal" value="5000000"></label>
@@ -508,7 +517,7 @@
                 <div><span data-i18n="emiEndDate">EMI end date</span><strong id="loanEndDate">-</strong></div>
               </div>
             </section>
-            <section class="converter-panel loan-card">
+            <section class="converter-panel loan-card" id="finance-compare">
               <h2 data-i18n="compareInstallments">Compare monthly installments</h2>
               <div class="loan-compare-grid">
                 <div class="loan-scenario">
@@ -528,7 +537,7 @@
               </div>
               <p class="land-summary" id="compareSummary">Option B costs NPR 0 more per month.</p>
             </section>
-            <section class="converter-panel loan-card loan-amendment-card">
+            <section class="converter-panel loan-card loan-amendment-card" id="finance-amendment">
               <h2 data-i18n="amendmentImpact">Amendment impact</h2>
               <div class="loan-compare-grid">
                 <div class="loan-scenario">
@@ -549,6 +558,84 @@
                 <div><span data-i18n="interestChange">Interest change</span><strong id="amendInterestChange">NPR 0</strong></div>
                 <div><span data-i18n="totalChange">Total change</span><strong id="amendTotalChange">NPR 0</strong></div>
               </div>
+            </section>
+            <section class="converter-panel loan-card" id="finance-affordability">
+              <h2 data-i18n="loanAffordabilityTitle">Loan affordability</h2>
+              <div class="loan-input-grid">
+                <label><span data-i18n="affordableEmi">Affordable EMI</span><input id="affordableEmi" type="number" min="0" step="1000" inputmode="decimal" value="65000"></label>
+                <label><span data-i18n="interestRate">Interest rate %</span><input id="affordableRate" type="number" min="0" step="0.01" inputmode="decimal" value="10.5"></label>
+                <label><span data-i18n="tenureYears">Tenure years</span><input id="affordableYears" type="number" min="0" step="1" inputmode="numeric" value="20"></label>
+                <label><span data-i18n="tenureMonths">Tenure months</span><input id="affordableMonths" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+              </div>
+              <div class="loan-result-grid">
+                <div><span data-i18n="affordableLoanAmount">Affordable loan amount</span><strong id="affordableAmount">NPR 0</strong></div>
+                <div><span data-i18n="totalInterestPayable">Total interest payable</span><strong id="affordableInterest">NPR 0</strong></div>
+              </div>
+            </section>
+            <section class="converter-panel loan-card" id="finance-sip">
+              <h2 data-i18n="sipCalculatorTitle">SIP Calculator</h2>
+              <div class="loan-input-grid">
+                <label><span data-i18n="investmentAmount">Investment amount</span><input id="sipAmount" type="number" min="0" step="1000" inputmode="decimal" value="10000"></label>
+                <label><span data-i18n="frequency">Frequency</span><select id="sipFrequency"><option value="monthly" data-i18n="monthly">Monthly</option><option value="quarterly" data-i18n="quarterly">Quarterly</option></select></label>
+                <label><span data-i18n="durationYears">Duration in years</span><input id="sipYears" type="number" min="0" step="1" inputmode="numeric" value="10"></label>
+                <label><span data-i18n="expectedRate">Expected rate %</span><input id="sipRate" type="number" min="0" step="0.01" inputmode="decimal" value="12"></label>
+                <label class="wide"><span data-i18n="startDate">Start date</span><input id="sipStartDate" type="date" value="2026-08-09"></label>
+              </div>
+              <div class="loan-result-grid">
+                <div><span data-i18n="maturityAmount">Maturity amount</span><strong id="sipMaturity">NPR 0</strong></div>
+                <div><span data-i18n="totalInvestedAmount">Total invested amount</span><strong id="sipInvested">NPR 0</strong></div>
+                <div><span data-i18n="expectedReturns">Expected returns</span><strong id="sipReturns">NPR 0</strong></div>
+                <div><span data-i18n="maturityDate">Maturity date</span><strong id="sipMaturityDate">-</strong></div>
+              </div>
+            </section>
+            <section class="converter-panel loan-card" id="finance-rd">
+              <h2 data-i18n="rdCalculatorTitle">RD Calculator</h2>
+              <div class="loan-input-grid">
+                <label><span data-i18n="monthlyInvestment">Monthly investment</span><input id="rdAmount" type="number" min="0" step="1000" inputmode="decimal" value="10000"></label>
+                <label><span data-i18n="durationMonths">Duration months</span><input id="rdMonths" type="number" min="1" step="1" inputmode="numeric" value="60"></label>
+                <label><span data-i18n="interestRate">Interest rate %</span><input id="rdRate" type="number" min="0" step="0.01" inputmode="decimal" value="8"></label>
+                <label><span data-i18n="startDate">Start date</span><input id="rdStartDate" type="date" value="2026-08-09"></label>
+              </div>
+              <div class="loan-result-grid">
+                <div><span data-i18n="maturityAmount">Maturity amount</span><strong id="rdMaturity">NPR 0</strong></div>
+                <div><span data-i18n="totalInvestedAmount">Total invested amount</span><strong id="rdInvested">NPR 0</strong></div>
+                <div><span data-i18n="expectedReturns">Expected returns</span><strong id="rdReturns">NPR 0</strong></div>
+                <div><span data-i18n="maturityDate">Maturity date</span><strong id="rdMaturityDate">-</strong></div>
+              </div>
+            </section>
+            <section class="converter-panel loan-card loan-amendment-card" id="finance-fd">
+              <h2 data-i18n="fdCalculatorsTitle">Fixed deposit calculators</h2>
+              <div class="loan-compare-grid">
+                <div class="loan-scenario">
+                  <h3 data-i18n="cumulativeFdTitle">Cumulative FD</h3>
+                  <label><span data-i18n="investmentAmount">Investment amount</span><input id="cfdAmount" type="number" min="0" step="1000" value="1000000"></label>
+                  <label><span data-i18n="durationMonths">Duration months</span><input id="cfdMonths" type="number" min="1" step="1" value="24"></label>
+                  <label><span data-i18n="interestRate">Interest rate %</span><input id="cfdRate" type="number" min="0" step="0.01" value="7.5"></label>
+                  <label><span data-i18n="compoundingFrequency">Compounding frequency</span><select id="cfdFrequency"><option value="12" data-i18n="monthly">Monthly</option><option value="4" data-i18n="quarterly" selected>Quarterly</option><option value="1" data-i18n="yearly">Yearly</option></select></label>
+                  <label><span data-i18n="startDate">Start date</span><input id="cfdStartDate" type="date" value="2026-08-09"></label>
+                  <strong id="cfdMaturity">NPR 0</strong>
+                  <span id="cfdDetails">-</span>
+                </div>
+                <div class="loan-scenario">
+                  <h3 data-i18n="payoutFdTitle">Payout FD</h3>
+                  <label><span data-i18n="investmentAmount">Investment amount</span><input id="pfdAmount" type="number" min="0" step="1000" value="1000000"></label>
+                  <label><span data-i18n="durationMonths">Duration months</span><input id="pfdMonths" type="number" min="1" step="1" value="24"></label>
+                  <label><span data-i18n="interestRate">Interest rate %</span><input id="pfdRate" type="number" min="0" step="0.01" value="7.5"></label>
+                  <label><span data-i18n="payoutFrequency">Payout frequency</span><select id="pfdFrequency"><option value="12" data-i18n="monthly" selected>Monthly</option><option value="4" data-i18n="quarterly">Quarterly</option><option value="1" data-i18n="yearly">Yearly</option></select></label>
+                  <label><span data-i18n="startDate">Start date</span><input id="pfdStartDate" type="date" value="2026-08-09"></label>
+                  <strong id="pfdPayout">NPR 0</strong>
+                  <span id="pfdDetails">-</span>
+                </div>
+              </div>
+            </section>
+            <section class="converter-panel loan-card loan-amendment-card" id="finance-profiles">
+              <h2 data-i18n="financeProfilesTitle">Finance profiles</h2>
+              <p class="land-summary" data-i18n="financeProfilesNotice">Save one local snapshot on this device for quick follow-up. Do not store sensitive banking details.</p>
+              <div class="finance-profile-actions">
+                <button class="ghost-button" type="button" id="saveFinanceProfile" data-i18n="saveCurrentSnapshot">Save current snapshot</button>
+                <button class="ghost-button" type="button" id="clearFinanceProfile" data-i18n="clearSnapshot">Clear snapshot</button>
+              </div>
+              <div class="loan-result-grid compact" id="financeProfileSummary"></div>
             </section>
           </div>
         </section>

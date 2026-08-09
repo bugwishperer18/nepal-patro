@@ -466,10 +466,10 @@ const tools = [
   {
     icon: "₨",
     iconKey: "loan",
-    title: "Loan EMI Calculator",
+    title: "Finance Calculators",
     category: "Finance",
-    description: "Calculate EMI, compare installments and model loan changes",
-    preview: [["EMI", "Monthly installment"], ["Compare", "Two loan options"], ["Amendments", "Principal, rate and tenure impact"]]
+    description: "EMI, affordability, SIP, RD and fixed deposit calculators",
+    preview: [["EMI", "Monthly installment"], ["SIP/RD", "Investment planning"], ["FD", "Cumulative and payout"], ["Compare", "Two loan options"]]
   },
   {
     icon: "Au",
@@ -1202,9 +1202,10 @@ const translations = {
     sqft: "Sq.Ft",
     sqm: "Sq.M",
     financeTools: "Finance tools",
+    financeCalculatorsTitle: "Finance Calculators",
     loanCalculatorTitle: "Loan EMI Calculator",
     emiPlanning: "EMI planning",
-    loanCalculatorNotice: "Estimate monthly installments, interest cost, payoff date, comparisons, and amendment impact. Confirm bank fees and repayment terms with your lender.",
+    loanCalculatorNotice: "Estimate monthly installments, interest cost, payoff date, comparisons, amendment impact, SIP, RD and fixed deposit returns. Confirm bank fees and repayment terms with your lender.",
     emiInputs: "Loan details",
     loanAmount: "Loan amount",
     interestRate: "Interest rate %",
@@ -1228,6 +1229,43 @@ const translations = {
     totalChange: "Total change",
     optionBMore: "Option B costs {amount} more per month.",
     optionBSaves: "Option B saves {amount} per month.",
+    emiShort: "EMI",
+    affordability: "Affordability",
+    compare: "Compare",
+    amendment: "Amendment",
+    loanAffordabilityTitle: "Loan affordability",
+    affordableEmi: "Affordable EMI",
+    affordableLoanAmount: "Affordable loan amount",
+    totalInterestPayable: "Total interest payable",
+    sipCalculatorTitle: "SIP Calculator",
+    rdCalculatorTitle: "RD Calculator",
+    fdCalculatorsTitle: "Fixed deposit calculators",
+    cumulativeFdTitle: "Cumulative FD",
+    payoutFdTitle: "Payout FD",
+    investmentAmount: "Investment amount",
+    monthlyInvestment: "Monthly investment",
+    frequency: "Frequency",
+    monthly: "Monthly",
+    quarterly: "Quarterly",
+    yearly: "Yearly",
+    durationYears: "Duration in years",
+    durationMonths: "Duration months",
+    expectedRate: "Expected rate %",
+    maturityAmount: "Maturity amount",
+    totalInvestedAmount: "Total invested amount",
+    expectedReturns: "Expected returns",
+    maturityDate: "Maturity date",
+    compoundingFrequency: "Compounding frequency",
+    payoutFrequency: "Payout frequency",
+    payoutAmount: "Payout amount",
+    financeProfilesTitle: "Finance profiles",
+    financeProfilesNotice: "Save one local snapshot on this device for quick follow-up. Do not store sensitive banking details.",
+    saveCurrentSnapshot: "Save current snapshot",
+    clearSnapshot: "Clear snapshot",
+    savedSnapshot: "Saved snapshot",
+    noSavedSnapshot: "No saved snapshot yet.",
+    principalBackAtMaturity: "Principal back at maturity",
+    expectedNotGuaranteed: "Expected return, not guaranteed",
     openTool: "Open",
     convert: "Convert",
     quickTools: "Quick tools",
@@ -1463,9 +1501,10 @@ const translations = {
     sqft: "वर्ग फिट",
     sqm: "वर्ग मिटर",
     financeTools: "वित्तीय टुल्स",
+    financeCalculatorsTitle: "वित्तीय क्याल्कुलेटर",
     loanCalculatorTitle: "लोन ईएमआई क्याल्कुलेटर",
     emiPlanning: "ईएमआई योजना",
-    loanCalculatorNotice: "मासिक किस्ता, ब्याज लागत, अन्तिम किस्ता मिति, तुलना र ऋण परिवर्तनको प्रभाव अनुमान गर्नुहोस्। बैंक शुल्क र सर्तहरू ऋणदातासँग पुष्टि गर्नुहोस्।",
+    loanCalculatorNotice: "मासिक किस्ता, ब्याज लागत, अन्तिम किस्ता मिति, तुलना, ऋण परिवर्तन, SIP, RD र FD प्रतिफल अनुमान गर्नुहोस्। बैंक शुल्क र सर्तहरू ऋणदातासँग पुष्टि गर्नुहोस्।",
     emiInputs: "ऋण विवरण",
     loanAmount: "ऋण रकम",
     interestRate: "ब्याजदर %",
@@ -1489,6 +1528,43 @@ const translations = {
     totalChange: "कुल परिवर्तन",
     optionBMore: "विकल्प B मा प्रतिमहिना {amount} बढी पर्छ।",
     optionBSaves: "विकल्प B ले प्रतिमहिना {amount} बचत गर्छ।",
+    emiShort: "ईएमआई",
+    affordability: "क्षमता",
+    compare: "तुलना",
+    amendment: "परिवर्तन",
+    loanAffordabilityTitle: "ऋण क्षमता",
+    affordableEmi: "तिर्न सकिने ईएमआई",
+    affordableLoanAmount: "लिन सकिने ऋण रकम",
+    totalInterestPayable: "तिर्नुपर्ने कुल ब्याज",
+    sipCalculatorTitle: "SIP क्याल्कुलेटर",
+    rdCalculatorTitle: "RD क्याल्कुलेटर",
+    fdCalculatorsTitle: "फिक्स्ड डिपोजिट क्याल्कुलेटर",
+    cumulativeFdTitle: "क्युमुलेटिभ FD",
+    payoutFdTitle: "पayout FD",
+    investmentAmount: "लगानी रकम",
+    monthlyInvestment: "मासिक लगानी",
+    frequency: "आवृत्ति",
+    monthly: "मासिक",
+    quarterly: "त्रैमासिक",
+    yearly: "वार्षिक",
+    durationYears: "अवधि वर्षमा",
+    durationMonths: "अवधि महिना",
+    expectedRate: "अपेक्षित दर %",
+    maturityAmount: "परिपक्व रकम",
+    totalInvestedAmount: "कुल लगानी रकम",
+    expectedReturns: "अपेक्षित प्रतिफल",
+    maturityDate: "परिपक्व मिति",
+    compoundingFrequency: "कम्पाउन्ड आवृत्ति",
+    payoutFrequency: "भुक्तानी आवृत्ति",
+    payoutAmount: "भुक्तानी रकम",
+    financeProfilesTitle: "वित्तीय प्रोफाइल",
+    financeProfilesNotice: "छिटो हेर्नका लागि यो उपकरणमा एउटा स्थानीय स्न्यापसट सेभ गर्नुहोस्। संवेदनशील बैंक विवरण नराख्नुहोस्।",
+    saveCurrentSnapshot: "हालको स्न्यापसट सेभ",
+    clearSnapshot: "स्न्यापसट हटाउनुहोस्",
+    savedSnapshot: "सेभ गरिएको स्न्यापसट",
+    noSavedSnapshot: "अहिलेसम्म स्न्यापसट छैन।",
+    principalBackAtMaturity: "साँवा परिपक्वतामा फिर्ता",
+    expectedNotGuaranteed: "अपेक्षित प्रतिफल, ग्यारेन्टी होइन",
     openTool: "खोल्नुहोस्",
     convert: "परिवर्तन",
     quickTools: "दैनिक टुल्स",
@@ -1763,10 +1839,16 @@ const toolTranslations = {
   "Quickly convert BS and AD dates": "वि.सं. र ई.सं. मिति छिटो परिवर्तन",
   "Nepali Land Metrics Converter": "नेपाली जग्गा मापन परिवर्तक",
   "Convert Ropani, Bigha, Kattha, Dhur, sq.ft and sq.m": "रोपनी, बिघा, कट्ठा, धुर, वर्ग फिट र वर्ग मिटर परिवर्तन",
+  "Finance Calculators": "वित्तीय क्याल्कुलेटर",
   "Loan EMI Calculator": "लोन ईएमआई क्याल्कुलेटर",
   "Calculate EMI, compare installments and model loan changes": "ईएमआई गणना, किस्ता तुलना र ऋण परिवर्तनको प्रभाव",
+  "EMI, affordability, SIP, RD and fixed deposit calculators": "ईएमआई, ऋण क्षमता, SIP, RD र FD क्याल्कुलेटर",
   "EMI": "ईएमआई",
   "Monthly installment": "मासिक किस्ता",
+  "SIP/RD": "SIP/RD",
+  "Investment planning": "लगानी योजना",
+  "FD": "FD",
+  "Cumulative and payout": "क्युमुलेटिभ र payout",
   "Compare": "तुलना",
   "Two loan options": "दुई ऋण विकल्प",
   "Amendments": "परिवर्तन",
@@ -2168,12 +2250,76 @@ function calculateEmi(principal, annualRate, months) {
   };
 }
 
+function calculateAffordablePrincipal(emi, annualRate, months) {
+  const safeEmi = Math.max(0, Number(emi) || 0);
+  const safeMonths = Math.max(1, Math.round(Number(months) || 1));
+  const monthlyRate = Math.max(0, Number(annualRate) || 0) / 12 / 100;
+  if (monthlyRate === 0) {
+    return safeEmi * safeMonths;
+  }
+  return safeEmi * ((((1 + monthlyRate) ** safeMonths) - 1) / (monthlyRate * ((1 + monthlyRate) ** safeMonths)));
+}
+
+function calculateRecurringFutureValue(payment, annualRate, periods, periodsPerYear) {
+  const safePayment = Math.max(0, Number(payment) || 0);
+  const safePeriods = Math.max(0, Math.round(Number(periods) || 0));
+  const safePeriodsPerYear = Math.max(1, Number(periodsPerYear) || 1);
+  const periodicRate = Math.max(0, Number(annualRate) || 0) / safePeriodsPerYear / 100;
+  const maturity = periodicRate === 0
+    ? safePayment * safePeriods
+    : safePayment * ((((1 + periodicRate) ** safePeriods) - 1) / periodicRate);
+  return {
+    maturity,
+    invested: safePayment * safePeriods,
+    returns: Math.max(0, maturity - (safePayment * safePeriods)),
+    periods: safePeriods
+  };
+}
+
+function calculateCumulativeFd(principal, annualRate, months, compoundsPerYear) {
+  const safePrincipal = Math.max(0, Number(principal) || 0);
+  const safeMonths = Math.max(1, Math.round(Number(months) || 1));
+  const frequency = Math.max(1, Number(compoundsPerYear) || 1);
+  const annual = Math.max(0, Number(annualRate) || 0) / 100;
+  const maturity = safePrincipal * ((1 + annual / frequency) ** (frequency * safeMonths / 12));
+  return {
+    maturity,
+    returns: Math.max(0, maturity - safePrincipal),
+    months: safeMonths
+  };
+}
+
+function calculatePayoutFd(principal, annualRate, months, payoutsPerYear) {
+  const safePrincipal = Math.max(0, Number(principal) || 0);
+  const safeMonths = Math.max(1, Math.round(Number(months) || 1));
+  const frequency = Math.max(1, Number(payoutsPerYear) || 1);
+  const annual = Math.max(0, Number(annualRate) || 0) / 100;
+  const payout = safePrincipal * annual / frequency;
+  const totalInterest = safePrincipal * annual * (safeMonths / 12);
+  return {
+    payout,
+    totalInterest,
+    months: safeMonths
+  };
+}
+
+function getFinanceDateValue(id) {
+  const input = document.querySelector(`#${id}`);
+  if (!input) {
+    return getNepalDateKey();
+  }
+  if (!input.value || input.value === "2026-05-12" || input.value === "2026-08-09") {
+    input.value = getNepalDateKey();
+  }
+  return input.value;
+}
+
 function renderLoanCalculator() {
   const amount = getNumberValue("loanAmount");
   const rate = getNumberValue("loanRate");
   const tenureMonths = (getNumberValue("loanYears") * 12) + getNumberValue("loanMonths");
   const startInput = document.querySelector("#loanStartDate");
-  if (startInput && !startInput.value) {
+  if (startInput && (!startInput.value || startInput.value === "2026-05-12")) {
     startInput.value = getNepalDateKey();
   }
   const base = calculateEmi(amount, rate, tenureMonths);
@@ -2201,6 +2347,85 @@ function renderLoanCalculator() {
   document.querySelector("#amendEmiChange").textContent = signedMoney(changed.emi - current.emi);
   document.querySelector("#amendInterestChange").textContent = signedMoney(changed.interest - current.interest);
   document.querySelector("#amendTotalChange").textContent = signedMoney(changed.total - current.total);
+
+  const affordableMonths = (getNumberValue("affordableYears") * 12) + getNumberValue("affordableMonths");
+  const affordablePrincipal = calculateAffordablePrincipal(getNumberValue("affordableEmi"), getNumberValue("affordableRate"), affordableMonths);
+  const affordableTotal = getNumberValue("affordableEmi") * Math.max(1, affordableMonths);
+  document.querySelector("#affordableAmount").textContent = formatMoney(affordablePrincipal);
+  document.querySelector("#affordableInterest").textContent = formatMoney(Math.max(0, affordableTotal - affordablePrincipal));
+
+  const sipFrequency = document.querySelector("#sipFrequency")?.value === "quarterly" ? 4 : 12;
+  const sipPeriods = Math.max(0, getNumberValue("sipYears") * sipFrequency);
+  const sip = calculateRecurringFutureValue(getNumberValue("sipAmount"), getNumberValue("sipRate"), sipPeriods, sipFrequency);
+  const sipStart = new Date(`${getFinanceDateValue("sipStartDate")}T00:00:00`);
+  document.querySelector("#sipMaturity").textContent = formatMoney(sip.maturity);
+  document.querySelector("#sipInvested").textContent = formatMoney(sip.invested);
+  document.querySelector("#sipReturns").textContent = formatMoney(sip.returns);
+  document.querySelector("#sipMaturityDate").textContent = formatFullAdDate(addMonths(sipStart, Math.max(0, Math.round(12 * getNumberValue("sipYears")))));
+
+  const rdMonths = Math.max(1, getNumberValue("rdMonths"));
+  const rd = calculateRecurringFutureValue(getNumberValue("rdAmount"), getNumberValue("rdRate"), rdMonths, 12);
+  const rdStart = new Date(`${getFinanceDateValue("rdStartDate")}T00:00:00`);
+  document.querySelector("#rdMaturity").textContent = formatMoney(rd.maturity);
+  document.querySelector("#rdInvested").textContent = formatMoney(rd.invested);
+  document.querySelector("#rdReturns").textContent = formatMoney(rd.returns);
+  document.querySelector("#rdMaturityDate").textContent = formatFullAdDate(addMonths(rdStart, rdMonths));
+
+  const cfd = calculateCumulativeFd(getNumberValue("cfdAmount"), getNumberValue("cfdRate"), getNumberValue("cfdMonths"), Number(document.querySelector("#cfdFrequency")?.value || 4));
+  const cfdStart = new Date(`${getFinanceDateValue("cfdStartDate")}T00:00:00`);
+  document.querySelector("#cfdMaturity").textContent = formatMoney(cfd.maturity);
+  document.querySelector("#cfdDetails").textContent = `${t("expectedReturns")}: ${formatMoney(cfd.returns)} · ${t("maturityDate")}: ${formatFullAdDate(addMonths(cfdStart, cfd.months))}`;
+
+  const pfd = calculatePayoutFd(getNumberValue("pfdAmount"), getNumberValue("pfdRate"), getNumberValue("pfdMonths"), Number(document.querySelector("#pfdFrequency")?.value || 12));
+  const pfdStart = new Date(`${getFinanceDateValue("pfdStartDate")}T00:00:00`);
+  document.querySelector("#pfdPayout").textContent = formatMoney(pfd.payout);
+  document.querySelector("#pfdDetails").textContent = `${t("expectedReturns")}: ${formatMoney(pfd.totalInterest)} · ${t("maturityDate")}: ${formatFullAdDate(addMonths(pfdStart, pfd.months))} · ${t("principalBackAtMaturity")}`;
+  renderFinanceProfileSummary();
+}
+
+function getFinanceSnapshot() {
+  return {
+    emi: document.querySelector("#loanEmi")?.textContent || formatMoney(0),
+    interest: document.querySelector("#loanInterest")?.textContent || formatMoney(0),
+    endDate: document.querySelector("#loanEndDate")?.textContent || "-",
+    sip: document.querySelector("#sipMaturity")?.textContent || formatMoney(0),
+    rd: document.querySelector("#rdMaturity")?.textContent || formatMoney(0),
+    savedAt: formatFullAdDate(new Date())
+  };
+}
+
+function getSavedFinanceSnapshot() {
+  try {
+    return JSON.parse(localStorage.getItem("nepalPatro:financeProfile") || "null");
+  } catch {
+    return null;
+  }
+}
+
+function renderFinanceProfileSummary() {
+  const host = document.querySelector("#financeProfileSummary");
+  if (!host) {
+    return;
+  }
+  clearNode(host);
+  const profile = getSavedFinanceSnapshot();
+  if (!profile) {
+    host.append(makeElement("div", "wide-empty", t("noSavedSnapshot")));
+    return;
+  }
+  [
+    [t("monthlyEmi"), profile.emi],
+    [t("totalInterest"), profile.interest],
+    [t("emiEndDate"), profile.endDate],
+    [t("sipCalculatorTitle"), profile.sip],
+    [t("rdCalculatorTitle"), profile.rd],
+    [t("savedSnapshot"), profile.savedAt]
+  ].forEach(([label, value]) => {
+    const card = makeElement("div");
+    card.append(makeElement("span", "", label));
+    card.append(makeElement("strong", "", value));
+    host.append(card);
+  });
 }
 
 function getCachedDailyData() {
@@ -2812,7 +3037,7 @@ function renderTools() {
       const route = {
         "Nepali <> English Date Converter": "date-converter",
         "Nepali Land Metrics Converter": "land-converter",
-        "Loan EMI Calculator": "loan-calculator",
+        "Finance Calculators": "loan-calculator",
         "Gold & Silver Rate": "gold-silver",
         "Shubha Sait": "shubha-sait",
         "Nepali Panchang": "panchang",
@@ -3284,7 +3509,7 @@ function getCommandItems() {
     ["horoscope", t("navHoroscope")],
     ["date-converter", t("navDateConverter")],
     ["land-converter", t("landConverterTitle")],
-    ["loan-calculator", t("loanCalculatorTitle")],
+    ["loan-calculator", t("financeCalculatorsTitle")],
     ["panchang", t("navPanchang")],
     ["shubha-sait", t("navShubhaSait")]
   ].map(([section, title]) => ({ type: t("page"), title, section, keywords: `${section} ${title}` }));
@@ -4221,12 +4446,26 @@ document.querySelectorAll("[data-land-unit]").forEach((input) => {
   input.addEventListener("input", () => renderLandConverter(input.dataset.landUnit));
   input.addEventListener("focus", () => input.select());
 });
-document.querySelectorAll("#loan-calculator input").forEach((input) => {
+document.querySelectorAll("#loan-calculator input, #loan-calculator select").forEach((input) => {
   input.addEventListener("input", renderLoanCalculator);
   input.addEventListener("change", renderLoanCalculator);
   input.addEventListener("focus", () => {
-    if (input.type !== "date") input.select();
+    if (input.tagName === "INPUT" && input.type !== "date") input.select();
   });
+});
+document.querySelectorAll("[data-finance-jump]").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    document.querySelector(`#${link.dataset.financeJump}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+});
+document.querySelector("#saveFinanceProfile")?.addEventListener("click", () => {
+  localStorage.setItem("nepalPatro:financeProfile", JSON.stringify(getFinanceSnapshot()));
+  renderFinanceProfileSummary();
+});
+document.querySelector("#clearFinanceProfile")?.addEventListener("click", () => {
+  localStorage.removeItem("nepalPatro:financeProfile");
+  renderFinanceProfileSummary();
 });
 document.querySelectorAll("#saitStartDate, #saitEventType, #saitHorizon, [data-sait-avoid]").forEach((input) => {
   input.addEventListener("input", renderSaitPlanner);

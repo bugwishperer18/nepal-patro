@@ -1588,6 +1588,59 @@ textarea:focus {
   gap: 18px;
 }
 
+.finance-switcher {
+  position: sticky;
+  top: 86px;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 16px;
+  padding: 8px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  box-shadow: 0 14px 34px rgba(25, 28, 33, 0.08);
+  backdrop-filter: blur(14px);
+  scrollbar-width: none;
+}
+
+.finance-switcher::-webkit-scrollbar {
+  display: none;
+}
+
+.finance-switcher a {
+  flex: 0 0 auto;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+  background: rgba(118, 118, 128, 0.08);
+}
+
+.finance-switcher a:hover,
+.finance-switcher a:focus-visible {
+  color: var(--ink);
+  background: rgba(196, 28, 45, 0.1);
+}
+
+#finance-emi,
+#finance-affordability,
+#finance-compare,
+#finance-amendment,
+#finance-sip,
+#finance-rd,
+#finance-fd,
+#finance-profiles {
+  scroll-margin-top: 154px;
+}
+
 .loan-kpi-strip {
   grid-template-columns: 1.15fr 1fr 1fr;
 }
@@ -1640,11 +1693,21 @@ textarea:focus {
   font-weight: 760;
 }
 
-.loan-card input {
+.loan-card input,
+.loan-card select {
   width: 100%;
   min-width: 0;
   min-height: 44px;
   border-radius: 14px;
+}
+
+.loan-card select {
+  border: 1px solid var(--line);
+  padding: 0 12px;
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+  font-weight: 760;
 }
 
 .loan-result-grid {
@@ -1682,6 +1745,20 @@ textarea:focus {
 .loan-scenario {
   display: grid;
   gap: 11px;
+}
+
+.loan-scenario > span,
+.land-summary {
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.finance-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .loan-amendment-card {
@@ -2277,6 +2354,7 @@ html[data-theme="dark"] .land-card,
 html[data-theme="dark"] .loan-card,
 html[data-theme="dark"] .loan-kpi-card,
 html[data-theme="dark"] .loan-summary-card,
+html[data-theme="dark"] .finance-switcher,
 html[data-theme="dark"] .market-card,
 html[data-theme="dark"] .fuel-card,
 html[data-theme="dark"] .horoscope-card,
@@ -2324,6 +2402,15 @@ html[data-theme="dark"] .day-cell.outside-month:hover,
 html[data-theme="dark"] .day-cell.outside-month:focus-visible {
   color: var(--ink);
   background: rgba(255, 255, 255, 0.075);
+}
+
+html[data-theme="dark"] .loan-card select {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .finance-switcher a {
+  background: rgba(255, 255, 255, 0.07);
 }
 
 html[data-theme="dark"] .holiday-date-badge {

@@ -11,7 +11,8 @@ Nepal Patro is a no-login Nepali calendar and utility app for everyday Nepal-foc
 - English/Nepali site language toggle.
 - Accessible light/dark mode with remembered preference.
 - Calendar day modal with festival, tithi, nakshatra, yoga, karana, rashi, market note, and personal note.
-- Dedicated pages for Calendar, Events, Tools, Rates, Gold/Silver, Market, Fuel, Horoscope, Date Converter, Land Converter, Loan Calculator, Panchang, and Shubha Sait.
+- Dedicated pages for Calendar, Events, Tools, Rates, Gold/Silver, Market, Fuel, Horoscope, Date Converter, Land Converter, Finance Calculators, Panchang, and Shubha Sait.
+- Finance calculators cover EMI, affordability, loan comparison, amendment impact, SIP, RD, cumulative FD, payout FD, and one local snapshot profile.
 - Auspicious time planner for purchase, investment, study, travel, and griha puja with avoid filters.
 - Advisory Rashifal with daily, weekly, monthly, and yearly views plus detailed rashi pages.
 - Cmd/Ctrl+K quick jump for pages, tools, and rashi detail pages.
