@@ -1065,6 +1065,7 @@ const translations = {
     searchNepalPatro: "Search Nepal Patro",
     commandPlaceholder: "Search pages, tools, rashi...",
     noCommandMatches: "No matching destination",
+    jumpToToday: "Jump to today",
     allRashi: "All rashi",
     todayInNepal: "Today in Nepal",
     nepalTime: "Nepal Standard Time",
@@ -1364,6 +1365,7 @@ const translations = {
     searchNepalPatro: "नेपाल पात्रो खोज्नुहोस्",
     commandPlaceholder: "पेज, टुल, राशि खोज्नुहोस्...",
     noCommandMatches: "मिल्दो गन्तव्य भेटिएन",
+    jumpToToday: "आजमा जानुहोस्",
     allRashi: "सबै राशि",
     todayInNepal: "आज नेपालमा",
     nepalTime: "नेपाल मानक समय",
@@ -4193,6 +4195,8 @@ function updateControlStates() {
   themeToggle.setAttribute("title", nextThemeLabel);
   themeToggle.querySelector("span").textContent = appTheme === "dark" ? "◑" : "◐";
   document.querySelector("#openCommandPalette")?.setAttribute("aria-label", t("quickJump"));
+  document.querySelector("#todayButton")?.setAttribute("aria-label", t("jumpToToday"));
+  document.querySelector("#todayButton")?.setAttribute("title", t("jumpToToday"));
 }
 
 function renderAll() {

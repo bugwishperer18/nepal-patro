@@ -44,17 +44,17 @@ html[data-theme="dark"] {
   --ios-blue: #74b9ff;
   --ink: #f4f5f7;
   --ink-soft: #d7dbe3;
-  --muted: #aeb5c2;
-  --line: rgba(235, 239, 247, 0.14);
-  --line-strong: rgba(235, 239, 247, 0.24);
-  --paper: rgba(28, 30, 36, 0.9);
-  --paper-solid: #1f2229;
-  --paper-soft: rgba(31, 34, 41, 0.76);
-  --glass: rgba(27, 29, 35, 0.76);
-  --glass-strong: rgba(38, 41, 49, 0.92);
-  --control-bg: rgba(39, 42, 50, 0.88);
-  --control-hover: rgba(53, 57, 68, 0.96);
-  --control-active: rgba(69, 75, 89, 0.96);
+  --muted: #b7bfcc;
+  --line: rgba(232, 238, 247, 0.12);
+  --line-strong: rgba(232, 238, 247, 0.2);
+  --paper: rgba(24, 26, 32, 0.94);
+  --paper-solid: #191b22;
+  --paper-soft: rgba(24, 27, 34, 0.88);
+  --glass: rgba(23, 25, 31, 0.84);
+  --glass-strong: rgba(34, 37, 46, 0.94);
+  --control-bg: rgba(42, 46, 56, 0.9);
+  --control-hover: rgba(55, 60, 72, 0.96);
+  --control-active: rgba(73, 80, 96, 0.96);
   --nav-bg: rgba(235, 239, 247, 0.09);
   --nav-text: #c2c8d3;
   --focus-ring: rgba(116, 185, 255, 0.34);
@@ -66,9 +66,9 @@ html[data-theme="dark"] {
   --sage-tint: #24352d;
   --lilac-tint: #302a42;
   --body-bg:
-    radial-gradient(circle at 18% 12%, rgba(180, 70, 72, 0.2), transparent 30%),
-    radial-gradient(circle at 88% 10%, rgba(63, 121, 188, 0.22), transparent 34%),
-    linear-gradient(180deg, #121318 0%, #101114 58%, #17191f 100%);
+    radial-gradient(circle at 14% 8%, rgba(174, 58, 64, 0.16), transparent 28%),
+    radial-gradient(circle at 88% 8%, rgba(54, 111, 178, 0.18), transparent 32%),
+    linear-gradient(180deg, #111218 0%, #0f1116 58%, #141821 100%);
   --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.22);
   --shadow-lg: 0 22px 70px rgba(0, 0, 0, 0.34);
   color-scheme: dark;
@@ -341,6 +341,40 @@ a {
 .icon-button span {
   font-size: 1.48rem;
   line-height: 1;
+}
+
+.today-jump span {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  display: block;
+  border: 2px solid currentColor;
+  border-radius: 5px;
+}
+
+.today-jump span::before,
+.today-jump span::after {
+  content: "";
+  position: absolute;
+}
+
+.today-jump span::before {
+  left: 2px;
+  right: 2px;
+  top: 4px;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.8;
+}
+
+.today-jump span::after {
+  right: 3px;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--accent);
 }
 
 .header-controls {
@@ -2333,7 +2367,8 @@ html[data-theme="dark"] .app-mark {
 }
 
 html[data-theme="dark"] .topbar {
-  background: rgba(27, 29, 35, 0.76);
+  background: rgba(20, 22, 28, 0.82);
+  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.34), inset 0 0 0 1px var(--topbar-border);
 }
 
 html[data-theme="dark"] .main-panel,
@@ -2404,13 +2439,69 @@ html[data-theme="dark"] .day-cell.outside-month:focus-visible {
   background: rgba(255, 255, 255, 0.075);
 }
 
+html[data-theme="dark"] .loan-kpi-strip div,
+html[data-theme="dark"] .loan-result-grid div,
+html[data-theme="dark"] .loan-scenario {
+  color: var(--ink-soft);
+  border-color: rgba(232, 238, 247, 0.13);
+  background:
+    linear-gradient(180deg, rgba(43, 47, 58, 0.84), rgba(30, 33, 42, 0.9)),
+    var(--paper-solid);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 26px rgba(0, 0, 0, 0.18);
+}
+
+html[data-theme="dark"] .loan-kpi-strip div {
+  background:
+    linear-gradient(135deg, rgba(50, 57, 70, 0.96), rgba(35, 39, 49, 0.96)),
+    var(--paper-solid);
+}
+
+html[data-theme="dark"] .loan-kpi-strip span,
+html[data-theme="dark"] .loan-result-grid span,
+html[data-theme="dark"] .loan-card label,
+html[data-theme="dark"] .loan-scenario > span,
+html[data-theme="dark"] .land-summary {
+  color: #c4cbd7;
+}
+
+html[data-theme="dark"] .loan-kpi-strip strong,
+html[data-theme="dark"] .loan-result-grid strong,
+html[data-theme="dark"] .loan-scenario strong {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .loan-card input,
 html[data-theme="dark"] .loan-card select {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.06);
+  color: #f7f8fb;
+  border-color: rgba(232, 238, 247, 0.16);
+  background: rgba(14, 16, 22, 0.58);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.015);
 }
 
 html[data-theme="dark"] .finance-switcher a {
-  background: rgba(255, 255, 255, 0.07);
+  color: #c6ccd7;
+  background: rgba(255, 255, 255, 0.065);
+}
+
+html[data-theme="dark"] .finance-switcher a:hover,
+html[data-theme="dark"] .finance-switcher a:focus-visible {
+  color: #ffffff;
+  background: rgba(255, 122, 122, 0.16);
+}
+
+html[data-theme="dark"] .land-summary {
+  background: rgba(255, 255, 255, 0.055);
+}
+
+html[data-theme="dark"] .icon-button {
+  color: #cdd3de;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .icon-button:hover,
+html[data-theme="dark"] .icon-button:focus-visible {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 html[data-theme="dark"] .holiday-date-badge {
@@ -3428,6 +3519,231 @@ textarea {
 .secondary-button:disabled {
   cursor: wait;
   opacity: 0.62;
+}
+
+/* Final dark-mode layer: keep late component rules from reintroducing light surfaces. */
+html[data-theme="dark"] .page-panel,
+html[data-theme="dark"] .main-panel,
+html[data-theme="dark"] .side-section,
+html[data-theme="dark"] .monthly-holidays,
+html[data-theme="dark"] .converter-panel,
+html[data-theme="dark"] .price-table,
+html[data-theme="dark"] .price-chart,
+html[data-theme="dark"] .table-shell,
+html[data-theme="dark"] .command-palette,
+html[data-theme="dark"] .nav-more-menu,
+html[data-theme="dark"] .day-modal,
+html[data-theme="dark"] .tool-modal {
+  color: var(--ink);
+  border-color: rgba(232, 238, 247, 0.15);
+  background:
+    linear-gradient(180deg, rgba(27, 30, 38, 0.94), rgba(22, 25, 32, 0.96)),
+    var(--paper-solid);
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-theme="dark"] .hero-strip,
+html[data-theme="dark"] .sait-planner-panel,
+html[data-theme="dark"] .price-chart {
+  background:
+    linear-gradient(135deg, rgba(54, 39, 45, 0.52), rgba(30, 45, 64, 0.56)),
+    var(--paper-solid);
+}
+
+html[data-theme="dark"] .notice-banner,
+html[data-theme="dark"] .source-card,
+html[data-theme="dark"] .saved-note-row,
+html[data-theme="dark"] .freshness-item,
+html[data-theme="dark"] .rate-row,
+html[data-theme="dark"] .event-row,
+html[data-theme="dark"] .tool-link,
+html[data-theme="dark"] .command-item,
+html[data-theme="dark"] .monthly-holiday-card,
+html[data-theme="dark"] .insight-card,
+html[data-theme="dark"] .market-card,
+html[data-theme="dark"] .fuel-card,
+html[data-theme="dark"] .horoscope-card,
+html[data-theme="dark"] .rashi-card,
+html[data-theme="dark"] .sait-card,
+html[data-theme="dark"] .sait-result-card,
+html[data-theme="dark"] .sait-month-card,
+html[data-theme="dark"] .detail-grid div,
+html[data-theme="dark"] .tool-preview-grid div,
+html[data-theme="dark"] .loan-kpi-strip div,
+html[data-theme="dark"] .loan-result-grid div,
+html[data-theme="dark"] .loan-scenario {
+  color: var(--ink-soft);
+  border-color: rgba(232, 238, 247, 0.13);
+  background:
+    linear-gradient(180deg, rgba(42, 46, 57, 0.78), rgba(27, 30, 38, 0.9)),
+    var(--paper-solid);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 10px 24px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme="dark"] .loan-kpi-strip div,
+html[data-theme="dark"] .loan-result-grid div,
+html[data-theme="dark"] .freshness-item,
+html[data-theme="dark"] .insight-card {
+  background:
+    linear-gradient(135deg, rgba(49, 54, 66, 0.94), rgba(33, 37, 47, 0.94)),
+    var(--paper-solid);
+}
+
+html[data-theme="dark"] .source-card.needs-review,
+html[data-theme="dark"] .freshness-item.needs-review {
+  color: var(--ink-soft);
+  border-color: rgba(255, 122, 122, 0.28);
+  background:
+    linear-gradient(180deg, rgba(72, 38, 43, 0.62), rgba(30, 33, 42, 0.92)),
+    var(--paper-solid);
+}
+
+html[data-theme="dark"] .sait-result-card.best {
+  border-color: rgba(255, 122, 122, 0.34);
+  background:
+    linear-gradient(180deg, rgba(83, 41, 47, 0.66), rgba(29, 34, 43, 0.92)),
+    var(--paper-solid);
+}
+
+html[data-theme="dark"] .mini-converter-tabs,
+html[data-theme="dark"] .finance-switcher {
+  border-color: rgba(232, 238, 247, 0.13);
+  background: rgba(18, 20, 27, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025), 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+
+html[data-theme="dark"] .mini-converter-tabs button.active,
+html[data-theme="dark"] .tab.active,
+html[data-theme="dark"] .finance-switcher a:hover,
+html[data-theme="dark"] .finance-switcher a:focus-visible,
+html[data-theme="dark"] .nav-more-menu a:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.095);
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .month-select,
+html[data-theme="dark"] #marketSearch,
+html[data-theme="dark"] #commandSearch {
+  color: #f7f8fb;
+  border-color: rgba(232, 238, 247, 0.16);
+  background: rgba(13, 15, 21, 0.64);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder,
+html[data-theme="dark"] #commandSearch::placeholder,
+html[data-theme="dark"] #marketSearch::placeholder {
+  color: rgba(199, 207, 220, 0.68);
+}
+
+html[data-theme="dark"] .forex-table th {
+  color: #c4cbd7;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+html[data-theme="dark"] .forex-table td,
+html[data-theme="dark"] .price-row,
+html[data-theme="dark"] table,
+html[data-theme="dark"] th,
+html[data-theme="dark"] td {
+  color: var(--ink-soft);
+  border-color: rgba(232, 238, 247, 0.11);
+  background: transparent;
+}
+
+html[data-theme="dark"] .forex-table td strong,
+html[data-theme="dark"] .forex-table .numeric,
+html[data-theme="dark"] .price-row strong,
+html[data-theme="dark"] .price-row span,
+html[data-theme="dark"] .rate-values span,
+html[data-theme="dark"] .event-date,
+html[data-theme="dark"] .market-name,
+html[data-theme="dark"] .detail-grid strong,
+html[data-theme="dark"] .tool-preview-grid strong,
+html[data-theme="dark"] .loan-kpi-strip strong,
+html[data-theme="dark"] .loan-result-grid strong,
+html[data-theme="dark"] .loan-scenario strong,
+html[data-theme="dark"] .fuel-card p,
+html[data-theme="dark"] .sait-card p,
+html[data-theme="dark"] .insight-card strong {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .forex-table td span,
+html[data-theme="dark"] .rate-row span,
+html[data-theme="dark"] .tool-link span,
+html[data-theme="dark"] .event-row span,
+html[data-theme="dark"] .freshness-item span,
+html[data-theme="dark"] .refresh-status,
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .subtle-copy,
+html[data-theme="dark"] .day-note,
+html[data-theme="dark"] .fuel-card small,
+html[data-theme="dark"] .sait-card small,
+html[data-theme="dark"] .planner-panel-head p,
+html[data-theme="dark"] .sait-result-summary span,
+html[data-theme="dark"] .sait-result-meta small,
+html[data-theme="dark"] .sait-result-card small,
+html[data-theme="dark"] .sait-month-card p,
+html[data-theme="dark"] .insight-card span,
+html[data-theme="dark"] .insight-card small,
+html[data-theme="dark"] .modal-date p,
+html[data-theme="dark"] .modal-date .eyebrow,
+html[data-theme="dark"] dt,
+html[data-theme="dark"] .detail-grid span,
+html[data-theme="dark"] .note-label {
+  color: #c3cad6;
+}
+
+html[data-theme="dark"] .source-link,
+html[data-theme="dark"] .secondary-button,
+html[data-theme="dark"] .text-link,
+html[data-theme="dark"] .source-pill,
+html[data-theme="dark"] .fuel-icon,
+html[data-theme="dark"] .sait-icon,
+html[data-theme="dark"] .tool-icon,
+html[data-theme="dark"] .flag-icon,
+html[data-theme="dark"] .produce-icon,
+html[data-theme="dark"] .section-badge,
+html[data-theme="dark"] .tool-affordance {
+  color: var(--ink);
+  border-color: rgba(232, 238, 247, 0.12);
+  background: rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.025);
+}
+
+html[data-theme="dark"] .modal-date {
+  color: var(--ink);
+  background:
+    linear-gradient(135deg, rgba(50, 34, 42, 0.96), rgba(30, 43, 60, 0.94)),
+    var(--paper-solid);
+}
+
+html[data-theme="dark"] .modal-tabs {
+  border-color: rgba(232, 238, 247, 0.12);
+  background: rgba(13, 15, 21, 0.28);
+}
+
+html[data-theme="dark"] .calendar-day,
+html[data-theme="dark"] .day-cell {
+  background:
+    linear-gradient(180deg, rgba(34, 38, 48, 0.72), rgba(26, 29, 37, 0.88)),
+    var(--paper-solid);
+}
+
+html[data-theme="dark"] .day-cell.weekend:not(.today) {
+  color: var(--ink);
+  background:
+    linear-gradient(180deg, rgba(44, 39, 43, 0.82), rgba(32, 31, 38, 0.9)),
+    var(--paper-solid);
+}
+
+html[data-theme="dark"] .day-cell.today {
+  color: #ffffff;
+  background: linear-gradient(145deg, #bd3e45, #2f67a9);
 }
 
 @media (max-width: 1180px) {
