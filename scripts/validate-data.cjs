@@ -45,6 +45,8 @@ function validateSecuritySurface() {
   const electron = read("electron/main.cjs");
   const api = read("api/daily-data.js");
   const vercel = read("vercel.json");
+  const readme = read("README.md");
+  const audit = read("SECURITY_AUDIT.md");
   assert(!/\.innerHTML\s*=|insertAdjacentHTML|document\.write|eval\s*\(|new Function\s*\(/.test(app), "unsafe HTML/eval sink found in app.js");
   assert(/Content-Security-Policy/.test(html), "index.html needs a CSP");
   assert(/Content-Security-Policy/.test(vercel), "vercel.json needs a CSP response header");
@@ -71,6 +73,16 @@ function validateSecuritySurface() {
   assert(!/Access-Control-Allow-Origin", "\*"/.test(api), "API CORS must not allow wildcard origins");
   assert(/allowedApiOrigins/.test(api), "API needs explicit allowed origins");
   assert(/status\(403\)\.json\(\{ error: "Origin not allowed" \}\)/.test(api), "API OPTIONS should reject unknown origins");
+  assert(/rateLimitWindowMs/.test(api), "API needs a bounded rate limit window");
+  assert(/X-RateLimit-Limit/.test(api), "API must expose rate limit headers");
+  assert(/status\(429\)\.json\(\{ error: "Rate limit exceeded" \}\)/.test(api), "API must return 429 when rate limited");
+  assert(/isAllowedQuery/.test(api), "API query parameters must be allowlisted");
+  assert(/status\(400\)\.json\(\{ error: "Unsupported query parameter" \}\)/.test(api), "API must reject unsupported query parameters");
+  assert(fs.existsSync(path.join(root, "PRIVACY.md")), "privacy note is missing");
+  assert(/PRIVACY\.md/.test(readme), "README must link the privacy note");
+  assert(/GitHub Actions/.test(audit), "security audit must document CI coverage");
+  assert(fs.existsSync(path.join(root, ".github/workflows/security.yml")), "security workflow is missing");
+  assert(packageJson.scripts?.["check:security:live"], "live security check script is missing from package.json");
 }
 
 function validateShareAssets() {

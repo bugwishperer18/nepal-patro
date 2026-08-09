@@ -74,6 +74,12 @@ async function main() {
   assert(api.headers["access-control-allow-origin"] === allowedOrigin, "API did not reflect allowed origin");
   assert(includes(api.headers["cache-control"], "public"), "API cache-control missing public cache policy");
   assert(api.headers["x-vercel-cache"], "API response missing Vercel cache status header");
+  assert(api.headers["x-ratelimit-limit"], "API missing X-RateLimit-Limit");
+  assert(api.headers["x-ratelimit-remaining"], "API missing X-RateLimit-Remaining");
+  assert(api.headers["x-ratelimit-reset"], "API missing X-RateLimit-Reset");
+
+  const badQuery = await request("GET", `${baseUrl}/api/daily-data?source=https://example.com`, { Origin: allowedOrigin });
+  assert(badQuery.status === 400, `unsupported query returned ${badQuery.status}`);
 
   console.log(`Live security checks passed for ${baseUrl}`);
 }

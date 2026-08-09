@@ -12,6 +12,11 @@ const allowedApiOrigins = new Set([
   "https://nepal-patro-git-main-sbs-projects-93a463f3.vercel.app"
 ]);
 
+const requestBuckets = new Map();
+const rateLimitWindowMs = 10 * 60 * 1000;
+const defaultRateLimit = 180;
+const manualRefreshRateLimit = 20;
+
 function isAllowedApiOrigin(origin = "") {
   if (!origin) {
     return false;
@@ -33,6 +38,49 @@ function setCorsHeaders(request, response) {
   response.setHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
   response.setHeader("Access-Control-Allow-Headers", "Content-Type");
   response.setHeader("Access-Control-Max-Age", "86400");
+}
+
+function getClientIdentifier(request) {
+  const forwardedFor = String(request?.headers?.["x-forwarded-for"] || "").split(",")[0].trim();
+  const realIp = String(request?.headers?.["x-real-ip"] || "").trim();
+  const candidate = forwardedFor || realIp || "anonymous";
+  return candidate.replace(/[^a-zA-Z0-9:._-]/g, "").slice(0, 80) || "anonymous";
+}
+
+function enforceRateLimit(request, response, limit = defaultRateLimit) {
+  const now = Date.now();
+  const identifier = getClientIdentifier(request);
+  const current = requestBuckets.get(identifier) || { count: 0, resetAt: now + rateLimitWindowMs };
+  if (current.resetAt <= now) {
+    current.count = 0;
+    current.resetAt = now + rateLimitWindowMs;
+  }
+  current.count += 1;
+  requestBuckets.set(identifier, current);
+
+  for (const [key, bucket] of requestBuckets.entries()) {
+    if (bucket.resetAt <= now) {
+      requestBuckets.delete(key);
+    }
+  }
+
+  response.setHeader("X-RateLimit-Limit", String(limit));
+  response.setHeader("X-RateLimit-Remaining", String(Math.max(0, limit - current.count)));
+  response.setHeader("X-RateLimit-Reset", String(Math.ceil(current.resetAt / 1000)));
+  if (current.count > limit) {
+    response.setHeader("Retry-After", String(Math.ceil((current.resetAt - now) / 1000)));
+    response.status(429).json({ error: "Rate limit exceeded" });
+    return false;
+  }
+  return true;
+}
+
+function getRequestSearchParams(request) {
+  return new URL(request?.url || "/", "https://nepal-patro.vercel.app").searchParams;
+}
+
+function isAllowedQuery(searchParams) {
+  return Array.from(searchParams.keys()).every((key) => key === "refresh");
 }
 
 const currencyOrder = ["USD", "CNY", "EUR", "GBP", "JPY", "AUD", "CAD"];
@@ -471,8 +519,18 @@ module.exports = async function handler(request, response) {
     return;
   }
 
+  const searchParams = getRequestSearchParams(request);
+  if (!isAllowedQuery(searchParams)) {
+    response.status(400).json({ error: "Unsupported query parameter" });
+    return;
+  }
+
   const isManualRefresh = Boolean(request?.query?.refresh)
-    || new URL(request?.url || "/", "https://nepal-patro.vercel.app").searchParams.has("refresh");
+    || searchParams.has("refresh");
+  if (!enforceRateLimit(request, response, isManualRefresh ? manualRefreshRateLimit : defaultRateLimit)) {
+    return;
+  }
+
   try {
     const data = await buildDailyData();
     response.setHeader("Cache-Control", isManualRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=43200");

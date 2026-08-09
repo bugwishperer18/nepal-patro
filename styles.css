@@ -938,6 +938,13 @@ textarea:focus {
   box-shadow: none;
 }
 
+.share-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
 .day-cell.outside-month {
   color: color-mix(in srgb, var(--muted) 62%, transparent);
   background: rgba(255, 255, 255, 0.38);
@@ -3314,12 +3321,15 @@ textarea {
 
 .secondary-button {
   min-height: 42px;
+  display: inline-grid;
+  place-items: center;
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0 16px;
   color: var(--ink);
   background: rgba(255, 255, 255, 0.82);
   font-weight: 750;
+  text-decoration: none;
   box-shadow: var(--shadow-sm);
 }
 
@@ -3563,6 +3573,11 @@ textarea {
   }
 
   .share-tool-strip {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .share-actions {
     align-items: stretch;
     flex-direction: column;
   }

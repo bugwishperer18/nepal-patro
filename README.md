@@ -50,9 +50,11 @@ The first macOS package target is an unsigned DMG for personal use and testing.
 
 ```sh
 npm run check:all
+npm run check:security:live
+npm audit --audit-level=moderate
 ```
 
-The guardrail script validates daily data shape, required forex ordering, parser validators, CSP presence, Electron hardening flags, vendored converter presence, and converter-range claims.
+The guardrail script validates daily data shape, required forex ordering, parser validators, security headers, API CORS/rate-limit protections, Electron hardening flags, vendored converter presence, and converter-range claims.
 
 ## Deploy
 
@@ -61,6 +63,10 @@ Deploy this repo to Vercel. The static app is served from the project root and t
 ## Developer
 
 Built and maintained by BugWhisperer.
+
+## Privacy
+
+Nepal Patro does not require login or analytics. Browser preferences, same-day daily-data cache, and personal day notes are stored locally in browser storage. See [PRIVACY.md](PRIVACY.md).
 
 ## Data Confidence
 
