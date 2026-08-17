@@ -91,8 +91,8 @@ Nepal Patro is a modern Nepali calendar and daily utility app built as a static 
   - Moonrise/moonset
   - Abhijit Muhurta
   - Rahu Kalam
-- Hamro Patro remains a Rashifal reference/status source.
-- Rashifal page shows live source availability/status.
+- Free Horoscope API is used for hosted English daily, weekly, and monthly Rashifal refresh when available.
+- Rashifal page shows live source availability/status and keeps Nepali/yearly guidance original.
 - In-app rashifal text remains advisory/original guidance unless a licensed content feed is configured.
 - Panchang and Shubha Sait include clear advice to confirm high-stakes religious decisions with an official patro or priest.
 
@@ -174,8 +174,8 @@ Implemented protections:
 - If a source cannot be fetched or parsed safely, bundled fallback data is used and the UI marks the source as needing review.
 - Panchang/rashifal status is transparent:
   - Panchang is calculated with `panchang-ts` for Kathmandu, Nepal.
-  - Rashifal uses original in-app advisory guidance and live reference/status from Hamro Patro when reachable.
-  - No free, reliable, license-clear monthly Nepali Rashifal feed suitable for republishing was found during research.
+  - Rashifal uses Free Horoscope API for hosted English daily, weekly, and monthly text when available.
+  - No free, reliable, license-clear Nepali Rashifal feed suitable for republishing was found during research; Nepali/yearly guidance remains original advisory content.
 - BS/AD converter uses a vendored MIT-licensed conversion table, but official records should be used for legal documents.
 
 ## Run Locally

@@ -14,7 +14,7 @@ Nepal Patro is a no-login Nepali calendar and utility app for everyday Nepal-foc
 - Dedicated pages for Calendar, Events, Tools, Rates, Gold/Silver, Market, Fuel, Horoscope, Date Converter, Land Converter, Finance Calculators, Panchang, and Shubha Sait.
 - Finance calculators cover EMI, affordability, loan comparison, amendment impact, SIP, RD, cumulative FD, payout FD, and one local snapshot profile.
 - Auspicious time planner for purchase, investment, study, travel, and griha puja with avoid filters.
-- Advisory Rashifal with daily, weekly, monthly, and yearly views plus detailed rashi pages.
+- Rashifal with hosted English daily/weekly/monthly refresh, original Nepali/yearly advisory guidance, and detailed rashi pages.
 - Cmd/Ctrl+K quick jump for pages, tools, and rashi detail pages.
 - Daily data refresh using Vercel API plus local fallback for static/Electron.
 
@@ -53,7 +53,7 @@ The client checks browser storage before fetching. If the app has already refres
 | Fuel | NOC | `Kathmandu, Pokhara, Dipayal`; petrol, diesel, LP Gas |
 | Vegetables/Fruit | Kalimati | Daily wholesale section |
 | Panchang | `panchang-ts` | MIT, Kathmandu calculation |
-| Rashifal | Original app guidance | Third-party full text requires license |
+| Rashifal | Free Horoscope API + original app guidance | English daily/weekly/monthly refresh when hosted; Nepali/yearly guidance remains original advisory content |
 | BS/AD | Vendored converter | MIT, BS 1975-2099 |
 
 ## UX Principles
@@ -68,7 +68,7 @@ The client checks browser storage before fetching. If the app has already refres
 
 - BS/AD conversion is limited to BS 1975-2099.
 - Full official 2084 lunar festival data should be updated only when a public patro is announced.
-- Free licensed monthly Nepali Rashifal feed has not been found; do not republish third-party horoscope text.
+- Free licensed monthly Nepali Rashifal feed has not been found; do not republish Nepali publisher horoscope text without permission.
 - Current macOS package is unsigned and not notarized.
 
 ## Verification

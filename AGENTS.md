@@ -43,7 +43,7 @@ Do not run Vercel from `~`; it tries to deploy the home directory.
 - Fuel: NOC petrol page; use the `Kathmandu, Pokhara, Dipayal` section and include petrol, diesel, and LP Gas.
 - Market: Kalimati daily wholesale section; preserve large readable produce cards and search.
 - Panchang: `panchang-ts` MIT calculation for Kathmandu, Nepal.
-- Rashifal: original advisory text only unless a licensed feed is configured. Do not copy full third-party horoscope text into the app.
+- Rashifal: Free Horoscope API can provide hosted English daily/weekly/monthly text. Nepali/yearly guidance remains original advisory content unless a license-clear Nepali feed is configured. Do not copy Nepali publisher horoscope text into the app.
 
 All remote data must show source-health/fallback state instead of silently presenting stale bundled data as live.
 

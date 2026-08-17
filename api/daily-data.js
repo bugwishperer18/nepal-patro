@@ -3,6 +3,7 @@ const fallback = require("../data/daily-data.json");
 const allowedHosts = new Set([
   "www.nrb.org.np",
   "www.hamropatro.com",
+  "freehoroscopeapi.com",
   "noc.org.np",
   "kalimatimarket.gov.np"
 ]);
@@ -84,6 +85,21 @@ function isAllowedQuery(searchParams) {
 }
 
 const currencyOrder = ["USD", "CNY", "EUR", "GBP", "JPY", "AUD", "CAD"];
+const horoscopePeriods = ["daily", "weekly", "monthly"];
+const horoscopeSigns = [
+  ["mesh", "aries"],
+  ["brish", "taurus"],
+  ["mithun", "gemini"],
+  ["karkat", "cancer"],
+  ["singha", "leo"],
+  ["kanya", "virgo"],
+  ["tula", "libra"],
+  ["brischik", "scorpio"],
+  ["dhanu", "sagittarius"],
+  ["makar", "capricorn"],
+  ["kumbha", "aquarius"],
+  ["meen", "pisces"]
+];
 const currencyLabels = {
   USD: "U.S. Dollar",
   CNY: "Chinese Yuan",
@@ -403,6 +419,98 @@ function validateHoroscopeReference(data) {
   return Boolean(data?.sourceUrl) && data?.referenceAvailable === true;
 }
 
+function validateHoroscopeText(value) {
+  const text = String(value || "").trim();
+  return text.length >= 80
+    && text.length <= 1400
+    && !/<[^>]+>/.test(text)
+    && !/copyright|all rights reserved/i.test(text);
+}
+
+function normalizeHoroscopeText(text) {
+  return cleanText(text)
+    .replace(/\*\*/g, "")
+    .replace(/\s+([.,;:!?])/g, "$1")
+    .trim()
+    .slice(0, 1400);
+}
+
+async function fetchFreeHoroscope(sign, period) {
+  const encodedSign = encodeURIComponent(sign);
+  const encodedPeriod = encodeURIComponent(period);
+  const text = await safeFetch(`https://freehoroscopeapi.com/api/v1/get-horoscope/${encodedPeriod}?sign=${encodedSign}`);
+  const payload = JSON.parse(text);
+  const data = payload?.data || {};
+  const horoscope = normalizeHoroscopeText(data.horoscope);
+  if (String(data.period || "").toLowerCase() !== period || !validateHoroscopeText(horoscope)) {
+    throw new Error(`Invalid ${period} horoscope for ${sign}`);
+  }
+  return {
+    date: String(data.date || todayInNepal()),
+    horoscope
+  };
+}
+
+async function fetchFreeHoroscopeFeed() {
+  const entries = await Promise.allSettled(
+    horoscopeSigns.map(async ([key, sign]) => {
+      const periodEntries = await Promise.allSettled(
+        horoscopePeriods.map(async (period) => [period, await fetchFreeHoroscope(sign, period)])
+      );
+      const item = {};
+      const dates = [];
+      periodEntries.forEach((result) => {
+        if (result.status !== "fulfilled") {
+          return;
+        }
+        const [period, value] = result.value;
+        const fieldName = `${period}En`;
+        item[fieldName] = value.horoscope;
+        dates.push(value.date);
+      });
+      if (!item.dailyEn && !item.weeklyEn && !item.monthlyEn) {
+        throw new Error(`No usable horoscope periods for ${sign}`);
+      }
+      item.liveSource = "Free Horoscope API";
+      item.liveSourceUrl = "https://www.freehoroscopeapi.com/";
+      return [key, item, dates];
+    })
+  );
+
+  const items = {};
+  const dates = new Set();
+  entries.forEach((result) => {
+    if (result.status !== "fulfilled") {
+      return;
+    }
+    const [key, item, itemDates] = result.value;
+    items[key] = item;
+    itemDates.forEach((date) => dates.add(date));
+  });
+
+  return {
+    updatedAt: todayInNepal(),
+    source: "Free Horoscope API",
+    sourceUrl: "https://www.freehoroscopeapi.com/",
+    providerNote: "Daily, weekly and monthly English horoscope text is refreshed from Free Horoscope API. Formal republication terms were not found, so the app attributes the source, caches daily, and keeps Nepali/yearly guidance original.",
+    referenceAvailable: Object.keys(items).length === horoscopeSigns.length,
+    periods: horoscopePeriods,
+    itemCount: Object.keys(items).length,
+    sourceDates: Array.from(dates).sort(),
+    items
+  };
+}
+
+function validateFreeHoroscopeFeed(data) {
+  return Boolean(data?.sourceUrl)
+    && data?.referenceAvailable === true
+    && data?.itemCount === horoscopeSigns.length
+    && Object.keys(data.items || {}).length === horoscopeSigns.length
+    && Object.values(data.items || {}).every((item) => validateHoroscopeText(item.dailyEn)
+      && validateHoroscopeText(item.weeklyEn)
+      && validateHoroscopeText(item.monthlyEn));
+}
+
 function healthOk(source, details = {}) {
   return {
     source,
@@ -478,12 +586,33 @@ async function buildDailyData() {
     panchang = useParsedSource(rashifalHtml, parsePanchangReference, validatePanchang, fallback.panchang, "Hamro Patro panchang");
     panchang.health.reason = `Calculated panchang unavailable: ${error.message}`;
   }
-  const horoscope = useParsedSource(rashifalHtml, parseHoroscopeReference, validateHoroscopeReference, fallback.horoscope, "Hamro Patro rashifal");
+  let horoscope;
+  try {
+    const freeFeed = await fetchFreeHoroscopeFeed();
+    if (!validateFreeHoroscopeFeed(freeFeed)) {
+      throw new Error("Free horoscope feed failed validation");
+    }
+    horoscope = {
+      value: {
+        ...fallback.horoscope,
+        ...freeFeed,
+        items: freeFeed.items
+      },
+      health: healthOk("Free Horoscope API", {
+        updatedAt: freeFeed.updatedAt,
+        rowCount: freeFeed.itemCount,
+        periods: freeFeed.periods.join(", ")
+      })
+    };
+  } catch (error) {
+    horoscope = useParsedSource(rashifalHtml, parseHoroscopeReference, validateHoroscopeReference, fallback.horoscope, "Hamro Patro rashifal reference");
+    horoscope.health.reason = `Free horoscope feed unavailable: ${error.message}`;
+  }
 
   return {
     ...fallback,
     updatedAt: todayInNepal(),
-    sourceNote: "Daily snapshot from allowlisted NRB, Hamro Patro, NOC, and Kalimati sources.",
+    sourceNote: "Daily snapshot from allowlisted NRB, Hamro Patro, NOC, Kalimati, and Free Horoscope API sources.",
     forex: forex.value,
     gold: gold.value,
     fuel: fuel.value,
@@ -548,7 +677,7 @@ module.exports = async function handler(request, response) {
         fuel: healthFallback("NOC fuel", "API-level fallback"),
         market: healthFallback("Kalimati market", "API-level fallback"),
         panchang: healthFallback("panchang-ts calculation", "API-level fallback"),
-        horoscope: healthFallback("Hamro Patro rashifal", "API-level fallback")
+        horoscope: healthFallback("Free Horoscope API", "API-level fallback")
       }
     });
   }
@@ -562,11 +691,13 @@ module.exports._internal = {
   parsePanchangReference,
   calculatePanchangReference,
   parseHoroscopeReference,
+  fetchFreeHoroscopeFeed,
   validateForex,
   validateGold,
   validateFuel,
   validateMarket,
   validatePanchang,
   validateHoroscopeReference,
+  validateFreeHoroscopeFeed,
   useParsedSource
 };

@@ -1110,6 +1110,9 @@ const translations = {
     sourceLive: "Live source checked",
     sourceFallback: "Offline fallback",
     noLicensedHoroscope: "Full third-party rashifal text needs publisher permission. This app shows original advisory guidance and links to the source.",
+    freeHoroscopeNotice: "English daily, weekly and monthly forecasts use the free API when available. Nepali and yearly guidance stay original advisory content.",
+    liveForecast: "Live forecast",
+    refreshedToday: "Refreshed today",
     panchangAuthorityNote: "Nepal Panchang Nirnayak Bikas Samiti-approved patro should override app guidance for religious decisions.",
     converterNotice: "Converter uses the MIT-licensed @remotemerge/nepali-date-converter table for BS 1975-2099. Confirm official records for legal documents.",
     exportCalendar: "Export calendar",
@@ -1410,6 +1413,9 @@ const translations = {
     sourceLive: "लाइभ स्रोत जाँच भयो",
     sourceFallback: "अफलाइन वैकल्पिक",
     noLicensedHoroscope: "तेस्रो पक्षको पूरा राशिफल पुनःप्रकाशन गर्न प्रकाशकको अनुमति चाहिन्छ। यो एपले आफ्नै सल्लाहात्मक मार्गदर्शन र स्रोत लिङ्क देखाउँछ।",
+    freeHoroscopeNotice: "अंग्रेजी दैनिक, साप्ताहिक र मासिक फलादेश उपलब्ध हुँदा निःशुल्क API बाट आउँछ। नेपाली र वार्षिक मार्गदर्शन आफ्नै सल्लाहात्मक सामग्री हो।",
+    liveForecast: "लाइभ फलादेश",
+    refreshedToday: "आज रिफ्रेस भयो",
     panchangAuthorityNote: "धार्मिक निर्णयका लागि नेपाल पञ्चाङ्ग निर्णायक विकास समितिबाट स्वीकृत पात्रोलाई प्राथमिकता दिनुहोस्।",
     converterNotice: "मिति परिवर्तनले MIT-licensed @remotemerge/nepali-date-converter तालिका प्रयोग गर्छ: वि.सं. १९७५-२०९९। कानूनी कागजातका लागि आधिकारिक रेकर्डसँग पुष्टि गर्नुहोस्।",
     exportCalendar: "क्यालेन्डर एक्सपोर्ट",
@@ -2487,7 +2493,15 @@ function applyDailyData(data) {
   }
 
   if (data.horoscope?.items) {
-    Object.assign(horoscopeData, data.horoscope.items);
+    Object.entries(data.horoscope.items).forEach(([key, value]) => {
+      if (!horoscopeData[key] || !value || typeof value !== "object") {
+        return;
+      }
+      horoscopeData[key] = {
+        ...horoscopeData[key],
+        ...value
+      };
+    });
   }
 
   if (data.horoscope) {
@@ -3326,10 +3340,13 @@ function getLocalizedRashi(data) {
 
 function getHoroscopePeriodText(data, period) {
   const focus = appLanguage === "ne" ? data.focusNe : data.focusEn;
+  const daily = appLanguage === "ne" ? data.dailyNe : data.dailyEn;
+  const weekly = appLanguage === "ne" ? data.weeklyNe : data.weeklyEn;
   const monthly = appLanguage === "ne" ? data.monthlyNe : data.monthlyEn;
   const yearly = appLanguage === "ne" ? data.yearlyNe : data.yearlyEn;
   const remedy = appLanguage === "ne" ? data.remedyNe : data.remedyEn;
   if (period === "weekly") {
+    if (weekly) return weekly;
     return appLanguage === "ne"
       ? `${focus}लाई प्राथमिकता दिनुहोस्। यो हप्ता अधुरा काम टुंग्याउने, संवाद स्पष्ट गर्ने र स्वास्थ्य लय मिलाउने समय हो।`
       : `Prioritize ${focus.toLowerCase()}. This week favors closing loose ends, clarifying conversations, and resetting health rhythm.`;
@@ -3340,6 +3357,7 @@ function getHoroscopePeriodText(data, period) {
   if (period === "yearly") {
     return yearly;
   }
+  if (daily) return daily;
   return appLanguage === "ne"
     ? `आज ${focus}मा सानो तर ठोस कदम राम्रो। हतारो प्रतिक्रिया घटाउनुहोस्। ${remedy}`
     : `Today rewards one small, concrete move around ${focus.toLowerCase()}. Reduce reactive choices. ${remedy}`;
@@ -3432,6 +3450,15 @@ function getHoroscopeCardInsights(data, period) {
   if (period === "yearly") {
     return [`Annual theme: ${focus}`, "90-day reviews", `Lucky number: ${data.number}`];
   }
+  if (data.liveSource && ["daily", "weekly", "monthly"].includes(period)) {
+    if (period === "monthly") {
+      return [t("liveForecast"), `Main focus: ${focus}`, `Lucky color: ${data.color}`];
+    }
+    if (period === "weekly") {
+      return [t("liveForecast"), `Focus: ${focus}`, "3 priorities"];
+    }
+    return [t("liveForecast"), `Number ${data.number}`, data.color];
+  }
   if (period === "monthly") {
     return [`Main focus: ${focus}`, "Budget and boundaries", `Lucky color: ${data.color}`];
   }
@@ -3444,21 +3471,23 @@ function getHoroscopeCardInsights(data, period) {
 function getHoroscopeDetailBlocks(data, period) {
   const focus = appLanguage === "ne" ? data.focusNe : data.focusEn;
   const remedy = appLanguage === "ne" ? data.remedyNe : data.remedyEn;
+  const daily = appLanguage === "ne" ? data.dailyNe : data.dailyEn;
+  const weekly = appLanguage === "ne" ? data.weeklyNe : data.weeklyEn;
   const monthly = appLanguage === "ne" ? data.monthlyNe : data.monthlyEn;
   const yearly = appLanguage === "ne" ? data.yearlyNe : data.yearlyEn;
   const dasha = appLanguage === "ne" ? localizeToolText(data.dasha) : data.dasha;
   const selectedForecasts = {
     daily: {
       title: t("todayForecast"),
-      body: appLanguage === "ne"
+      body: daily || (appLanguage === "ne"
         ? `आजको मुख्य ऊर्जा ${focus}तर्फ छ। यसको अर्थ नयाँ ठूलो काम सुरु गर्नुभन्दा सुरु भइसकेको कामलाई सफा, समयमै र लिखित रूपमा अगाडि बढाउनु हो। भावनात्मक वा आवेगपूर्ण निर्णय साँझसम्म रोक्नु बुद्धिमानी हुन्छ।`
-        : `Today's energy leans toward ${focus.toLowerCase()}. In plain terms, this is better for clean follow-through than a major new start. Keep decisions written and delay emotional commitments until the evening.`
+        : `Today's energy leans toward ${focus.toLowerCase()}. In plain terms, this is better for clean follow-through than a major new start. Keep decisions written and delay emotional commitments until the evening.`)
     },
     weekly: {
       title: t("weekForecast"),
-      body: appLanguage === "ne"
+      body: weekly || (appLanguage === "ne"
         ? `यो हप्ता ${focus}सँग सम्बन्धित विषयमा सानो अनुशासनले ठूलो फरक पार्छ। तीन प्राथमिकता मात्र राख्नुहोस्, अनावश्यक खर्च रोक्नुहोस्, र बुधबार/बिहीबार योजना वा वार्ताका लागि राम्रो प्रयोग गर्नुहोस्।`
-        : `This week, small discipline around ${focus.toLowerCase()} changes the outcome. Keep only three priorities, pause unnecessary spending, and use Wednesday or Thursday for planning and negotiations.`
+        : `This week, small discipline around ${focus.toLowerCase()} changes the outcome. Keep only three priorities, pause unnecessary spending, and use Wednesday or Thursday for planning and negotiations.`)
     },
     monthly: { title: t("monthForecast"), body: monthly },
     yearly: { title: t("yearForecast"), body: yearly }
@@ -3574,6 +3603,11 @@ function renderHoroscope() {
   const grid = document.querySelector("#horoscopeGrid");
   clearNode(grid);
   const health = dailyDataSnapshot?.sourceHealth?.horoscope;
+  const livePeriods = Array.isArray(horoscopeReference?.periods) ? horoscopeReference.periods.join(", ") : "";
+  const sourceDates = Array.isArray(horoscopeReference?.sourceDates) ? horoscopeReference.sourceDates.join(", ") : "";
+  document.querySelector("#horoscopeUpdatedText").textContent = horoscopeReference?.source === "Free Horoscope API" && health?.status === "live"
+    ? `${t("refreshedToday")} · ${livePeriods || "daily, weekly, monthly"}${sourceDates ? ` · ${sourceDates}` : ""}`
+    : t("horoscopeNotice");
   renderSourcePanel("#horoscopeSourcePanel", [
     {
       label: t("sourceStatus"),
@@ -3585,7 +3619,7 @@ function renderHoroscope() {
     {
       label: t("licensedContent"),
       title: t("advisoryOnly"),
-      note: t("noLicensedHoroscope")
+      note: horoscopeReference?.source === "Free Horoscope API" ? t("freeHoroscopeNotice") : t("noLicensedHoroscope")
     }
   ]);
   horoscopePeriodButtons.forEach((button) => {

@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-05-09",
-  "sourceNote": "Daily snapshot from allowlisted NRB, Hamro Patro, NOC, and Kalimati sources.",
+  "sourceNote": "Daily snapshot from allowlisted NRB, Hamro Patro, NOC, Kalimati, and Free Horoscope API sources.",
   "gold": {
     "insight": "Nrs. 299,900.00",
     "updatedAt": "Friday, May 08,2026 - 10:45 AM",
@@ -522,9 +522,9 @@
   },
   "horoscope": {
     "updatedAt": "2083 Baisakh",
-    "source": "Advisory in-app rashifal with Hamro Patro reference link",
-    "sourceUrl": "https://www.hamropatro.com/rashifal",
-    "providerNote": "Use a licensed rashifal feed before republishing third-party horoscope text.",
+    "source": "Advisory in-app rashifal with Free Horoscope API live feed when hosted",
+    "sourceUrl": "https://www.freehoroscopeapi.com/",
+    "providerNote": "Hosted daily refresh uses Free Horoscope API for English daily, weekly and monthly text when available. Nepali and yearly guidance remain original in-app advisory content.",
     "items": {}
   },
   "sourceHealth": {
@@ -559,10 +559,10 @@
       "reason": "Bundled offline snapshot"
     },
     "horoscope": {
-      "source": "Hamro Patro rashifal",
+      "source": "Free Horoscope API",
       "status": "fallback",
       "checkedAt": "2026-05-09",
-      "reason": "Reference link only until licensed content feed is configured"
+      "reason": "Bundled advisory snapshot; hosted API refresh adds free daily, weekly and monthly horoscope text when available"
     }
   }
 }

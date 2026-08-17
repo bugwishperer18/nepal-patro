@@ -14,7 +14,7 @@ A modern Nepali calendar, panchang, forex, bullion, market-rate, and date-conver
 - BS to AD and AD to BS date converter for BS 1975-2099 using a vendored MIT-licensed converter library.
 - Panchang source integration using the MIT-licensed `panchang-ts` calculation library for Kathmandu, Nepal.
 - Auspicious time planner for purchase, investment, study, travel, and griha puja windows with configurable avoid filters.
-- Daily, weekly, monthly, and yearly advisory Rashifal views for every rashi, with timing, focus, and remedy guidance.
+- Daily, weekly, monthly, and yearly Rashifal views for every rashi, with free English daily/weekly/monthly refresh and original Nepali/yearly advisory guidance.
 - Quick jump command palette for pages, tools, and rashi detail pages.
 - Accessible light/dark appearance with remembered theme preference.
 - Clear confidence notes for shubha sait, horoscope, and supported converter range.
@@ -70,9 +70,10 @@ Nepal Patro does not require login or analytics. Browser preferences, same-day d
 
 ## Data Confidence
 
-Forex uses NRB as the preferred source. Gold/silver, fuel, and Kalimati market data are fetched from named public pages and cached daily. If a public source cannot be fetched or parsed safely, the app uses bundled fallback data and marks the source as needing review. Panchang is calculated with the MIT-licensed `panchang-ts` library for Kathmandu, Nepal, with Hamro Patro retained as a Rashifal reference source. In-app Rashifal guidance remains advisory/original unless a licensed content feed is configured. Shubha sait is advisory. The BS/AD converter uses the vendored MIT-licensed `@remotemerge/nepali-date-converter` browser build for BS 1975-2099; confirm official records for legal documents.
+Forex uses NRB as the preferred source. Gold/silver, fuel, and Kalimati market data are fetched from named public pages and cached daily. If a public source cannot be fetched or parsed safely, the app uses bundled fallback data and marks the source as needing review. Panchang is calculated with the MIT-licensed `panchang-ts` library for Kathmandu, Nepal. English daily, weekly, and monthly Rashifal can refresh from Free Horoscope API when hosted; Nepali/yearly guidance remains original advisory content. Shubha sait is advisory. The BS/AD converter uses the vendored MIT-licensed `@remotemerge/nepali-date-converter` browser build for BS 1975-2099; confirm official records for legal documents.
 
 ## Third-Party Notices
 
 - `@remotemerge/nepali-date-converter` by Madan Sapkota, MIT License. Vendored at `vendor/remotemerge-nepali-date-converter/`.
 - `panchang-ts` by Ishank, MIT License. Used as the free offline Panchang calculation source.
+- Free Horoscope API is used for hosted English daily, weekly, and monthly Rashifal refresh when available.
