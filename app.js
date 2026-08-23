@@ -4317,6 +4317,36 @@ monthSelect.addEventListener("change", () => {
   syncMonthView(Number(monthSelect.value));
 });
 
+let calendarTouchStart = null;
+
+calendarGrid.addEventListener("touchstart", (event) => {
+  if (event.touches.length !== 1) {
+    calendarTouchStart = null;
+    return;
+  }
+  const touch = event.touches[0];
+  calendarTouchStart = {
+    x: touch.clientX,
+    y: touch.clientY
+  };
+}, { passive: true });
+
+calendarGrid.addEventListener("touchend", (event) => {
+  if (!calendarTouchStart || event.changedTouches.length !== 1) {
+    calendarTouchStart = null;
+    return;
+  }
+  const touch = event.changedTouches[0];
+  const deltaX = touch.clientX - calendarTouchStart.x;
+  const deltaY = touch.clientY - calendarTouchStart.y;
+  calendarTouchStart = null;
+  if (Math.abs(deltaX) < 58 || Math.abs(deltaX) < Math.abs(deltaY) * 1.35) {
+    return;
+  }
+  const direction = deltaX < 0 ? 1 : -1;
+  syncMonthView((activeMonthIndex + direction + months.length) % months.length);
+}, { passive: true });
+
 sectionLinks.forEach((link) => {
   link.addEventListener("click", (event) => {
     event.preventDefault();

@@ -3896,27 +3896,32 @@ html[data-theme="dark"] .day-cell.today {
   #loan-calculator,
   #panchang,
   #shubha-sait {
-    scroll-margin-top: 190px;
+    scroll-margin-top: 124px;
   }
 
   .app-shell {
-    padding: 8px;
+    padding: 8px 8px calc(82px + env(safe-area-inset-bottom));
   }
 
   .topbar {
     top: 6px;
     align-items: stretch;
-    border-radius: 22px;
+    border-radius: 24px;
     flex-wrap: wrap;
     gap: 8px;
+    padding: 8px;
+    background: color-mix(in srgb, var(--paper-solid) 88%, transparent);
+    backdrop-filter: none;
   }
 
   .brand {
     flex: 1 1 auto;
+    min-width: 150px;
   }
 
   .header-controls {
     min-width: 0;
+    gap: 6px;
   }
 
   .command-button {
@@ -3929,25 +3934,37 @@ html[data-theme="dark"] .day-cell.today {
   }
 
   .nav-pills {
-    width: 100%;
-    order: 3;
+    position: fixed;
+    right: 10px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    left: 10px;
+    z-index: 25;
+    width: auto;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 5px;
+    border: 1px solid var(--topbar-border);
+    border-radius: 26px;
     gap: 0;
     overflow-x: auto;
     justify-content: flex-start;
+    background: color-mix(in srgb, var(--paper-solid) 88%, transparent);
+    box-shadow: 0 18px 48px rgba(42, 42, 46, 0.14), inset 0 0 0 1px rgba(29, 29, 31, 0.04);
+    backdrop-filter: blur(18px) saturate(1.18);
     scrollbar-width: none;
   }
 
   .nav-pills a {
-    min-height: 34px;
-    padding: 0 7px;
-    font-size: 0.68rem;
+    min-height: 38px;
+    padding: 0 11px;
+    font-size: 0.74rem;
     white-space: nowrap;
   }
 
   .nav-more-button {
-    min-height: 34px;
-    padding: 0 7px;
-    font-size: 0.68rem;
+    min-height: 38px;
+    padding: 0 11px;
+    font-size: 0.74rem;
   }
 
   .nav-more {
@@ -3956,24 +3973,31 @@ html[data-theme="dark"] .day-cell.today {
 
   .nav-more-menu {
     position: fixed;
-    top: 104px;
+    top: auto;
     right: 14px;
+    bottom: calc(72px + env(safe-area-inset-bottom));
     left: 14px;
     transform: none;
     width: auto;
-    max-height: calc(100vh - 132px);
+    max-height: min(460px, calc(100vh - 150px));
     overflow-y: auto;
+    border-radius: 24px;
   }
 
   .layout {
     gap: 10px;
-    margin-top: 10px;
+    margin-top: 12px;
   }
 
   .main-panel,
   .page-panel,
   .side-section {
     border-radius: 22px;
+  }
+
+  #calendar .main-panel {
+    display: flex;
+    flex-direction: column;
   }
 
   .page-panel {
@@ -3987,19 +4011,23 @@ html[data-theme="dark"] .day-cell.today {
   }
 
   .hero-strip {
-    min-height: 118px;
+    min-height: 104px;
     align-items: flex-start;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 16px;
+    gap: 10px;
+    padding: 14px;
   }
 
   .hero-strip h1 {
-    font-size: clamp(1.8rem, 10vw, 2.65rem);
+    font-size: clamp(1.55rem, 8.4vw, 2.25rem);
   }
 
   .weather-card {
     width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 16px;
   }
 
   .insight-grid,
@@ -4084,41 +4112,182 @@ html[data-theme="dark"] .day-cell.today {
   .calendar-toolbar {
     grid-template-columns: 40px minmax(0, 1fr) 40px;
     gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  #prevMonth {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .month-heading {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  #nextMonth {
+    grid-column: 3;
+    grid-row: 1;
   }
 
   .month-select {
     grid-column: 1 / -1;
-  }
-
-  .weekday-grid {
-    gap: 4px;
-  }
-
-  .calendar-grid {
-    gap: 5px;
-  }
-
-  .day-cell {
-    min-height: 64px;
-    padding: 7px;
+    grid-row: 2;
+    min-height: 38px;
     border-radius: 13px;
   }
 
+  .weekday-grid {
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 18px 18px 0 0;
+    background: color-mix(in srgb, var(--paper-solid) 82%, transparent);
+  }
+
+  .weekday-grid span {
+    min-height: 30px;
+    border-right: 1px solid var(--line);
+    color: var(--muted-strong);
+    font-size: 0.66rem;
+    font-weight: 760;
+    letter-spacing: 0;
+  }
+
+  .weekday-grid span:nth-child(7n) {
+    border-right: 0;
+  }
+
+  .calendar-grid {
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 0 0 18px 18px;
+    background: var(--paper-solid);
+  }
+
+  #calendarNotice {
+    order: 8;
+    margin: 10px 0 0;
+    padding: 9px 11px;
+    border-radius: 14px;
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  .day-cell {
+    min-height: 76px;
+    padding: 7px 7px 6px;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--paper-solid) 92%, white 8%);
+    box-shadow: none;
+  }
+
+  .day-cell:nth-child(7n) {
+    border-right: 0;
+  }
+
+  .day-cell:hover,
+  .day-cell:focus-visible {
+    transform: none;
+    box-shadow: inset 0 0 0 2px rgba(0, 122, 255, 0.22);
+  }
+
+  .day-top {
+    gap: 4px;
+  }
+
   .nepali-day {
-    font-size: 1.2rem;
+    font-size: 1.34rem;
+    font-weight: 720;
   }
 
   .english-day,
   .tithi {
-    font-size: 0.61rem;
+    font-size: 0.64rem;
   }
 
   .event-chip {
-    margin-top: 6px;
-    font-size: 0.61rem;
+    min-height: 1.35em;
+    margin-top: 5px;
+    color: #c9303c;
+    font-size: 0.62rem;
+    line-height: 1.18;
+    -webkit-line-clamp: 1;
+  }
+
+  .tithi {
+    padding-top: 3px;
+    font-size: 0.62rem;
+    line-height: 1.15;
+  }
+
+  .day-cell.outside-month {
+    background: color-mix(in srgb, var(--paper-solid) 78%, transparent);
+    box-shadow: none;
+  }
+
+  .day-cell.outside-month .nepali-day,
+  .day-cell.outside-month .english-day,
+  .day-cell.outside-month .event-chip,
+  .day-cell.outside-month .tithi {
+    opacity: 0.34;
+  }
+
+  html[data-theme="dark"] .calendar-grid {
+    background: rgba(18, 20, 27, 0.96);
+  }
+
+  html[data-theme="dark"] .topbar .icon-button,
+  html[data-theme="dark"] .calendar-toolbar .icon-button {
+    color: #eef2f8;
+    background: rgba(34, 38, 48, 0.94);
+    box-shadow: inset 0 0 0 1px rgba(232, 238, 247, 0.14);
+  }
+
+  html[data-theme="dark"] .topbar .icon-button:hover,
+  html[data-theme="dark"] .topbar .icon-button:focus-visible,
+  html[data-theme="dark"] .calendar-toolbar .icon-button:hover,
+  html[data-theme="dark"] .calendar-toolbar .icon-button:focus-visible {
+    background: rgba(48, 54, 68, 0.98);
+    box-shadow: inset 0 0 0 1px rgba(116, 185, 255, 0.3);
+  }
+
+  html[data-theme="dark"] .day-cell {
+    background:
+      linear-gradient(180deg, rgba(34, 37, 47, 0.94), rgba(25, 28, 36, 0.98)),
+      var(--paper-solid);
+  }
+
+  html[data-theme="dark"] .day-cell.weekend:not(.today) {
+    background:
+      linear-gradient(180deg, rgba(40, 36, 42, 0.9), rgba(29, 28, 36, 0.96)),
+      var(--paper-solid);
+  }
+
+  html[data-theme="dark"] .day-cell.outside-month,
+  html[data-theme="dark"] .day-cell.outside-month.weekend:not(.today) {
+    color: color-mix(in srgb, var(--muted) 74%, transparent);
+    background: rgba(18, 20, 27, 0.62);
+    box-shadow: none;
+  }
+
+  html[data-theme="dark"] .day-cell.outside-month .nepali-day,
+  html[data-theme="dark"] .day-cell.outside-month .english-day,
+  html[data-theme="dark"] .day-cell.outside-month .event-chip,
+  html[data-theme="dark"] .day-cell.outside-month .tithi {
+    opacity: 0.38;
+  }
+
+  html[data-theme="dark"] .day-cell.today {
+    background: linear-gradient(145deg, #bd3e45, #2f67a9);
   }
 
   .monthly-holidays {
+    order: 9;
     margin-top: 12px;
     padding: 14px;
     border-radius: 20px;
@@ -4216,8 +4385,32 @@ html[data-theme="dark"] .day-cell.today {
     font-size: 15px;
   }
 
+  #calendar,
+  #events,
+  #tools,
+  #rates,
+  #gold-silver,
+  #market,
+  #fuel,
+  #horoscope,
+  #horoscope-detail,
+  #date-converter,
+  #land-converter,
+  #loan-calculator,
+  #panchang,
+  #shubha-sait {
+    scroll-margin-top: 112px;
+  }
+
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
   .brand {
     min-width: 0;
+    width: 100%;
   }
 
   .brand strong {
@@ -4235,27 +4428,63 @@ html[data-theme="dark"] .day-cell.today {
 
   .header-controls {
     width: 100%;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(62px, 0.85fr) auto auto 38px 38px;
+    gap: 6px;
+    justify-content: stretch;
+  }
+
+  .header-controls .icon-button {
+    min-width: 38px;
+    min-height: 38px;
+  }
+
+  .header-controls .icon-button span {
+    font-size: 1.16rem;
   }
 
   .segmented-control {
-    min-height: 34px;
+    min-height: 36px;
+    padding: 3px;
   }
 
   .segment {
-    min-width: 34px;
-    min-height: 28px;
-    padding: 0 8px;
+    min-width: 32px;
+    min-height: 30px;
+    padding: 0 7px;
+    font-size: 0.78rem;
   }
 
   .command-button {
-    order: 4;
     width: 100%;
     justify-content: center;
+    min-height: 38px;
+    padding: 0 10px;
+    border-radius: 999px;
   }
 
   .command-button span {
     display: inline;
+    font-size: 0.78rem;
+  }
+
+  .command-button kbd {
+    display: none;
+  }
+
+  .nav-pills {
+    right: 8px;
+    bottom: calc(7px + env(safe-area-inset-bottom));
+    left: 8px;
+    padding: 4px;
+    border-radius: 24px;
+  }
+
+  .nav-pills a,
+  .nav-more-button {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 0.7rem;
   }
 
   .main-panel {
@@ -4263,28 +4492,32 @@ html[data-theme="dark"] .day-cell.today {
   }
 
   .calendar-grid {
-    gap: 4px;
+    gap: 0;
   }
 
   .weekday-grid span {
-    font-size: 0.62rem;
+    min-height: 28px;
+    font-size: 0.58rem;
   }
 
   .day-cell {
-    min-height: 58px;
-    border-radius: 11px;
+    min-height: 70px;
+    padding: 6px 5px 5px;
   }
 
   .nepali-day {
-    font-size: 1rem;
+    font-size: 1.18rem;
   }
 
   .event-chip {
-    display: none;
+    display: -webkit-box;
+    margin-top: 4px;
+    font-size: 0.56rem;
   }
 
   .tithi {
     padding-top: 2px;
+    font-size: 0.56rem;
   }
 
   .page-hero h1 {
