@@ -19,6 +19,9 @@
   ],
   "author": "BugWhisperer",
   "license": "MIT",
+  "engines": {
+    "node": "22.x"
+  },
   "devDependencies": {
     "electron": "^42.0.0",
     "electron-builder": "^26.0.12"
