@@ -280,6 +280,12 @@ Latest completed release work:
 
 - Add a licensed/official panchang and rashifal content feed if the app should republish full religious/astrology content.
 - Add Apple Developer signing and notarization for public macOS distribution.
-- Add automated visual regression tests for desktop, tablet, and mobile.
-- Add Vercel deployment URL/status to this file after final production deployment is confirmed.
-- Add optional PWA service worker for offline installability if desired.
+- Replace provisional BS 2084 lunar events only after an official patro is published.
+
+## Production Automation
+
+- Production: `https://nepal-patro.vercel.app`
+- GitHub Actions runs project guardrails and dependency auditing on every push and pull request.
+- Responsive Playwright smoke checks cover desktop, tablet, and mobile layouts in light and dark themes.
+- A daily scheduled production check validates security headers, CORS, rate limits, current API dates, payload shape, and source-health metadata.
+- The PWA service worker caches the static shell for offline launch and deliberately excludes `/api/` responses.

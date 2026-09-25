@@ -32,37 +32,37 @@
     ]
   },
   "fuel": {
-    "insight": "Rs. 217.0",
-    "updatedAt": "2026-05-02",
+    "insight": "Rs. 200.0",
+    "updatedAt": "2026-09-01",
     "rows": [
       [
         "Petrol",
-        "NRs 217.0/L",
+        "NRs 200.0/L",
         "Kathmandu, Pokhara, Dipayal"
       ],
       [
         "Diesel",
-        "NRs 225.0/L",
+        "NRs 200.0/L",
         "Kathmandu, Pokhara, Dipayal"
       ],
       [
         "LP Gas",
-        "NRs 2160.0/cyl",
+        "NRs 2060.0/cyl",
         "Nationwide domestic cylinder"
       ]
     ],
     "preview": [
       [
         "Petrol",
-        "NRs 217.0/L"
+        "NRs 200.0/L"
       ],
       [
         "Diesel",
-        "NRs 225.0/L"
+        "NRs 200.0/L"
       ],
       [
         "LP Gas",
-        "NRs 2160.0/cyl"
+        "NRs 2060.0/cyl"
       ],
       [
         "Applies to",
@@ -70,7 +70,7 @@
       ],
       [
         "Updated",
-        "2026-05-02"
+        "2026-09-01"
       ]
     ]
   },

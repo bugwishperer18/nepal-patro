@@ -1,6 +1,6 @@
 # Nepal Patro Security Audit
 
-Last reviewed: 2026-08-09
+Last reviewed: 2026-09-25
 
 ## Scope
 
@@ -27,6 +27,16 @@ Hardening continuation on 2026-08-09:
 - Added public `PRIVACY.md`.
 - Re-ran `npm audit fix` for a new Electron advisory; final `electron` is `42.8.1` and `npm audit --audit-level=moderate` reports 0 vulnerabilities.
 
+Release hardening on 2026-09-25:
+
+- Updated vulnerable transitive `@xmldom/xmldom`, `fast-uri`, and `js-yaml` packages; the full dependency audit reports 0 vulnerabilities.
+- Aligned GitHub Actions and Vercel with the project's Node.js 22 runtime.
+- Added responsive Playwright checks for desktop, tablet, mobile, light mode, dark mode, dedicated routes, and offline launch.
+- Added daily production validation for security headers, CORS, API rate-limit headers, snapshot freshness, data shape, and source-health metadata.
+- Added an offline service worker that excludes `/api/` responses from its cache.
+- Replaced the obsolete NOC `/petrol` source path with the official `/retailprice` page and added parser regression checks.
+- Rebuilt and checksum-verified the unsigned arm64 macOS DMG.
+
 ## Controls In Place
 
 - Restrictive CSP in `index.html` and Vercel response headers.
@@ -43,6 +53,7 @@ Hardening continuation on 2026-08-09:
 - API rejects unsupported query parameters.
 - API returns `X-RateLimit-*` headers and throttles excessive requests per function instance.
 - Remote data is validated/normalized before returning.
+- Service-worker caching is same-origin and excludes the live-data API.
 - Frontend rendering avoids unsafe HTML sinks.
 - Electron keeps `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, and `webSecurity: true`.
 - Electron denies permission prompts by default.
@@ -54,6 +65,7 @@ Run local static checks:
 
 ```sh
 npm run check:all
+npm run check:ui
 ```
 
 Run live production security checks after deployment:
@@ -68,19 +80,18 @@ Run dependency advisory checks:
 npm audit --audit-level=moderate
 ```
 
-GitHub Actions also runs local guardrails and dependency audit on pushes and pull requests. A scheduled/manual job can check live production security headers.
+GitHub Actions runs local guardrails, dependency auditing, and responsive UI checks on pushes and pull requests. A daily scheduled/manual job checks production headers and data-source health. Dependabot monitors npm and workflow dependencies.
 
 ## Remaining Risks
 
 - Dependency advisories depend on npm registry availability and can change over time. Re-run `npm audit` before each release.
 - `electron-builder` and `electron` are development/packaging dependencies with a larger dependency tree. Keep them updated.
 - The macOS app is unsigned unless built with a signing and notarization workflow.
-- Public data scraping can break when upstream websites change. Source health panels should remain visible.
+- Public data scraping can break when upstream websites change. Daily monitoring and visible source-health panels reduce, but do not eliminate, this risk.
 - Daily-data API rate limiting is per warm function instance. Vercel/CDN caching reduces risk, but distributed abuse is better handled by Vercel Firewall or platform-level rate limits.
 - Local notes are stored in browser `localStorage`; they are not encrypted and should not be used for sensitive personal data.
 
 ## Future Hardening
 
 - Add Vercel Firewall or platform-level rate limiting for `/api/daily-data` if traffic grows.
-- Enable GitHub Dependabot alerts and security updates.
 - Sign and notarize the macOS build before public desktop distribution.

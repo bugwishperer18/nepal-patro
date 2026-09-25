@@ -20,6 +20,8 @@ A modern Nepali calendar, panchang, forex, bullion, market-rate, and date-conver
 - Clear confidence notes for shubha sait, horoscope, and supported converter range.
 - Source-health checks that mark stale or parser-fallback data instead of silently presenting it as live.
 - Daily data refresh through a Vercel serverless endpoint with local cache fallback.
+- Installable offline web shell; live API responses remain outside service-worker caches.
+- Automated security, source-health, and responsive-layout checks through GitHub Actions.
 - Optional Electron desktop shell for macOS.
 
 ## Run Locally

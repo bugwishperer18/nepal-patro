@@ -43,6 +43,40 @@ function includes(value, expected) {
   return String(value || "").toLowerCase().includes(expected.toLowerCase());
 }
 
+function todayInNepal() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kathmandu",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
+}
+
+function validateDailyData(data) {
+  assert(data && typeof data === "object", "API response is not an object");
+  assert(data.updatedAt === todayInNepal(), `API snapshot is stale: ${data.updatedAt || "missing date"}`);
+  assert(Array.isArray(data.forex?.rates) && data.forex.rates.length === 7, "forex payload is incomplete");
+  assert(Array.isArray(data.gold?.preview) && data.gold.preview.length >= 3, "gold payload is incomplete");
+  assert(Array.isArray(data.fuel?.rows) && data.fuel.rows.length >= 3, "fuel payload is incomplete");
+  assert(Array.isArray(data.market?.preview) && data.market.preview.length > 1, "market payload is incomplete");
+  assert(data.panchang && typeof data.panchang === "object", "panchang payload is missing");
+  assert(data.horoscope && typeof data.horoscope === "object", "horoscope payload is missing");
+
+  const expectedSources = ["forex", "gold", "fuel", "market", "panchang", "horoscope"];
+  const fallbackSources = [];
+  expectedSources.forEach((key) => {
+    const health = data.sourceHealth?.[key];
+    assert(health && ["live", "fallback"].includes(health.status), `${key} source health is invalid`);
+    assert(health.checkedAt === todayInNepal(), `${key} source health is stale`);
+    if (health.status === "fallback") fallbackSources.push(key);
+  });
+
+  assert(fallbackSources.length < expectedSources.length, "all live data sources are using fallback data");
+  if (fallbackSources.length) {
+    console.warn(`Source fallback warning: ${fallbackSources.join(", ")}`);
+  }
+}
+
 async function main() {
   const home = await request("GET", `${baseUrl}/`);
   assert(home.status === 200, `home returned ${home.status}`);
@@ -77,6 +111,7 @@ async function main() {
   assert(api.headers["x-ratelimit-limit"], "API missing X-RateLimit-Limit");
   assert(api.headers["x-ratelimit-remaining"], "API missing X-RateLimit-Remaining");
   assert(api.headers["x-ratelimit-reset"], "API missing X-RateLimit-Reset");
+  validateDailyData(JSON.parse(api.body));
 
   const badQuery = await request("GET", `${baseUrl}/api/daily-data?source=https://example.com`, { Origin: allowedOrigin });
   assert(badQuery.status === 400, `unsupported query returned ${badQuery.status}`);

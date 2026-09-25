@@ -17,6 +17,8 @@ Nepal Patro is a no-login Nepali calendar and utility app for everyday Nepal-foc
 - Rashifal with hosted English daily/weekly/monthly refresh, original Nepali/yearly advisory guidance, and detailed rashi pages.
 - Cmd/Ctrl+K quick jump for pages, tools, and rashi detail pages.
 - Daily data refresh using Vercel API plus local fallback for static/Electron.
+- Installable offline web shell with live-data requests excluded from service-worker caching.
+- Automated desktop, tablet, and mobile route/layout checks in GitHub Actions.
 
 ## Stack
 
@@ -77,6 +79,7 @@ Required before release-like handoff:
 
 ```sh
 npm run check:all
+npm run check:ui
 npm audit --audit-level=moderate
 ```
 

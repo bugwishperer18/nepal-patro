@@ -29,6 +29,11 @@ function validateDailyData() {
   assert(dailyApi._internal.validateForex(dailyData.forex), "forex data failed validation");
   assert(dailyApi._internal.validateGold(dailyData.gold), "gold data failed validation");
   assert(dailyApi._internal.validateFuel(dailyData.fuel), "fuel data failed validation");
+  const fuelFixture = dailyApi._internal.parseFuel("(Kathmandu, Pokhara, Dipayal) Petrol(MS):NRs 200.0/L Diesel(HSD):NRs 200.0/L LP Gas:NRs 2060.0/cyl (Price applicable within 15KM) Retail Selling Price effective Date 2083.04.17(2026.08.02)");
+  assert(fuelFixture.rows[0][1] === "NRs 200.0/L", "NOC petrol parser changed");
+  assert(fuelFixture.rows[1][1] === "NRs 200.0/L", "NOC diesel parser changed");
+  assert(fuelFixture.rows[2][1] === "NRs 2060.0/cyl", "NOC LPG parser changed");
+  assert(fuelFixture.updatedAt === "2026-08-02", "NOC effective-date parser changed");
   assert(dailyApi._internal.validateMarket(dailyData.market), "market data failed validation");
   assert(dailyApi._internal.validatePanchang(dailyData.panchang), "panchang data failed validation");
   assert(packageJson.dependencies?.["panchang-ts"], "panchang-ts dependency is required for calculated Panchang");
@@ -44,6 +49,7 @@ function validateSecuritySurface() {
   const html = read("index.html");
   const electron = read("electron/main.cjs");
   const api = read("api/daily-data.js");
+  const serviceWorker = read("service-worker.js");
   const vercel = read("vercel.json");
   const readme = read("README.md");
   const audit = read("SECURITY_AUDIT.md");
@@ -62,6 +68,9 @@ function validateSecuritySurface() {
   assert(/manifest\.webmanifest/.test(html), "index.html must reference the PWA manifest");
   assert(/vendor\/remotemerge-nepali-date-converter\/ndc-browser\.js/.test(html), "index.html must load the vendored BS/AD converter");
   assert(fs.existsSync(path.join(root, "manifest.webmanifest")), "PWA manifest is missing");
+  assert(/serviceWorker\.register\("\.\/service-worker\.js"\)/.test(app), "app must register the offline service worker");
+  assert(/url\.pathname\.startsWith\("\/api\/"\)/.test(serviceWorker), "service worker must exclude live API responses");
+  assert(!/"\.\/api\//.test(serviceWorker), "service worker app shell must not precache API responses");
   assert(fs.existsSync(path.join(root, "vendor/remotemerge-nepali-date-converter/LICENSE")), "vendored converter license is missing");
   assert(/contextIsolation:\s*true/.test(electron), "Electron contextIsolation must stay enabled");
   assert(/nodeIntegration:\s*false/.test(electron), "Electron nodeIntegration must stay disabled");
@@ -70,6 +79,7 @@ function validateSecuritySurface() {
   assert(/function openExternalSafely/.test(electron), "Electron external links must go through a safe protocol check");
   assert(!/shell\.openExternal\(url\)/.test(electron), "Electron must not open unvalidated URLs");
   assert(/parsed\.protocol !== "https:"/.test(api), "API safeFetch must enforce HTTPS sources");
+  assert(/https:\/\/noc\.org\.np\/retailprice/.test(api), "fuel source must use NOC's canonical retail-price page");
   assert(!/Access-Control-Allow-Origin", "\*"/.test(api), "API CORS must not allow wildcard origins");
   assert(/allowedApiOrigins/.test(api), "API needs explicit allowed origins");
   assert(/status\(403\)\.json\(\{ error: "Origin not allowed" \}\)/.test(api), "API OPTIONS should reject unknown origins");

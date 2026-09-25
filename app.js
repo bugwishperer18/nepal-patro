@@ -617,7 +617,7 @@ const tools = [
     title: "Fuel Prices",
     category: "Rates",
     description: "Petrol, diesel and LP gas rates",
-    preview: [["Petrol", "NRs 217.0/L"], ["Applies to", "Kathmandu, Pokhara, Dipayal"], ["Updated", "2026-05-02"]]
+    preview: [["Petrol", "NRs 200.0/L"], ["Applies to", "Kathmandu, Pokhara, Dipayal"], ["Updated", "2026-09-01"]]
   }
 ];
 
@@ -632,12 +632,12 @@ let exchangeRates = [
 ];
 
 let fuelRows = [
-  ["Petrol", "NRs 217.0/L", "Kathmandu, Pokhara, Dipayal"],
-  ["Diesel", "NRs 225.0/L", "Kathmandu, Pokhara, Dipayal"],
-  ["LP Gas", "NRs 2160.0/cyl", "Nationwide domestic cylinder"]
+  ["Petrol", "NRs 200.0/L", "Kathmandu, Pokhara, Dipayal"],
+  ["Diesel", "NRs 200.0/L", "Kathmandu, Pokhara, Dipayal"],
+  ["LP Gas", "NRs 2060.0/cyl", "Nationwide domestic cylinder"]
 ];
 
-let fuelUpdatedAt = window.NEPAL_PATRO_DAILY_DATA?.fuel?.updatedAt || "2026-05-08";
+let fuelUpdatedAt = window.NEPAL_PATRO_DAILY_DATA?.fuel?.updatedAt || "2026-09-01";
 let marketRows = tools.find((tool) => tool.market)?.preview || [];
 let marketUpdatedAt = window.NEPAL_PATRO_DAILY_DATA?.market?.updatedAt || "बैशाख २४, २०८३";
 let panchangReference = window.NEPAL_PATRO_DAILY_DATA?.panchang || null;
@@ -4580,3 +4580,11 @@ activeMonthIndex = getCurrentCalendarDay().monthIndex;
 renderAll();
 refreshDailyDataOncePerDay();
 setInterval(renderNepalClock, 60 * 1000);
+
+if ("serviceWorker" in navigator && ["http:", "https:"].includes(window.location.protocol)) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {
+      // Offline installation is optional; the app remains fully usable without it.
+    });
+  });
+}

@@ -9,6 +9,7 @@ Nepal Patro is a static-first Nepali calendar and daily utility app with an opti
 ```sh
 npm run serve          # Static local server at http://localhost:5173
 npm run check:all      # JS syntax, data/source/security/converter guardrails
+npm run check:ui       # Responsive Playwright checks at desktop/tablet/mobile sizes
 npm run electron       # Launch Electron shell
 npm run dist:mac       # Build unsigned macOS DMG
 ```
@@ -26,10 +27,12 @@ vercel deploy --prod --yes
 ```
 
 Do not run Vercel from `~`; it tries to deploy the home directory.
+For private-repository deployments, use the GitHub-verified commit identity `bugwishperer18 <134715597+bugwishperer18@users.noreply.github.com>` so Vercel does not block the build as an unknown collaborator.
 
 ## Architecture
 
 - `index.html`, `styles.css`, and `app.js` are the primary static app. This is intentionally zero-build for the web surface.
+- `service-worker.js` caches only the static app shell for offline launch. Never cache `/api/` responses there; the client owns daily-data freshness and fallback behavior.
 - `api/daily-data.js` is the Vercel serverless data endpoint and also exports parser validators for `scripts/validate-data.cjs`.
 - `data/daily-data.json` and `data/daily-data.js` are bundled offline fallback data for static file/Electron use.
 - `vendor/remotemerge-nepali-date-converter/` contains the vendored MIT BS/AD converter and license. Do not replace it with a network dependency unless the offline app path is redesigned.
@@ -40,7 +43,7 @@ Do not run Vercel from `~`; it tries to deploy the home directory.
 
 - Forex: NRB, only `USD`, `CNY`, `EUR`, `GBP`, `JPY`, `AUD`, `CAD`; keep `USD` and `CNY` first.
 - Gold/silver: Hamro Patro gold page; primary value is `Gold Hallmark - tola`.
-- Fuel: NOC petrol page; use the `Kathmandu, Pokhara, Dipayal` section and include petrol, diesel, and LP Gas.
+- Fuel: NOC retail-price page; use the `Kathmandu, Pokhara, Dipayal` section and include petrol, diesel, and LP Gas.
 - Market: Kalimati daily wholesale section; preserve large readable produce cards and search.
 - Panchang: `panchang-ts` MIT calculation for Kathmandu, Nepal.
 - Rashifal: Free Horoscope API can provide hosted English daily/weekly/monthly text. Nepali/yearly guidance remains original advisory content unless a license-clear Nepali feed is configured. Do not copy Nepali publisher horoscope text into the app.

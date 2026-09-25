@@ -234,7 +234,8 @@ function parseFuel(text) {
   const petrol = section.match(/Petrol\(MS\):\s*NRs\s*(\d+(?:\.\d+)?)/i)?.[1];
   const diesel = section.match(/Diesel\(HSD\):\s*NRs\s*(\d+(?:\.\d+)?)/i)?.[1];
   const lpg = section.match(/LP Gas:\s*NRs\s*(\d+(?:\.\d+)?)/i)?.[1];
-  const updated = normalized.match(/Kathmandu,\s*Pokhara,\s*Dipayal[\s\S]{0,900}?(\d{4}-\d{2}-\d{2})/i)?.[1] || todayInNepal();
+  const effectiveDate = normalized.match(/effective Date[\s\S]{0,400}?\((20\d{2}[.-]\d{2}[.-]\d{2})\)/i)?.[1];
+  const updated = effectiveDate ? effectiveDate.replaceAll(".", "-") : todayInNepal();
   const rows = [
     ["Petrol", petrol ? `NRs ${petrol}/L` : fallback.fuel.rows?.[0]?.[1] || fallback.fuel.preview[0][1], "Kathmandu, Pokhara, Dipayal"],
     ["Diesel", diesel ? `NRs ${diesel}/L` : fallback.fuel.rows?.[1]?.[1] || "NRs 225.0/L", "Kathmandu, Pokhara, Dipayal"],
@@ -564,7 +565,7 @@ async function buildDailyData() {
   const [forexHtml, goldHtml, fuelHtml, marketHtml, rashifalHtml] = await Promise.allSettled([
     safeFetch("https://www.nrb.org.np/forex/"),
     safeFetch("https://www.hamropatro.com/gold"),
-    safeFetch("https://noc.org.np/petrol"),
+    safeFetch("https://noc.org.np/retailprice"),
     safeFetch("https://kalimatimarket.gov.np/price"),
     safeFetch("https://www.hamropatro.com/rashifal")
   ]);
