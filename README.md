@@ -72,7 +72,7 @@ Nepal Patro does not require login or analytics. Browser preferences, same-day d
 
 ## Data Confidence
 
-Forex uses NRB as the preferred source. Gold/silver, fuel, and Kalimati market data are fetched from named public pages and cached daily. If a public source cannot be fetched or parsed safely, the app uses bundled fallback data and marks the source as needing review. Panchang is calculated with the MIT-licensed `panchang-ts` library for Kathmandu, Nepal. English daily, weekly, and monthly Rashifal can refresh from Free Horoscope API when hosted; Nepali/yearly guidance remains original advisory content. Shubha sait is advisory. The BS/AD converter uses the vendored MIT-licensed `@remotemerge/nepali-date-converter` browser build for BS 1975-2099; confirm official records for legal documents.
+Forex uses NRB as the preferred source. Fuel uses NOC's structured retail-price API first and its public retail-price pages as official fallback. Gold/silver and Kalimati market data are fetched from named public pages and cached daily. If a public source cannot be fetched or parsed safely, the app uses bundled fallback data and marks the source as needing review. Panchang is calculated with the MIT-licensed `panchang-ts` library for Kathmandu, Nepal. English daily, weekly, and monthly Rashifal can refresh from Free Horoscope API when hosted; Nepali/yearly guidance remains original advisory content. Shubha sait is advisory. The BS/AD converter uses the vendored MIT-licensed `@remotemerge/nepali-date-converter` browser build for BS 1975-2099; confirm official records for legal documents.
 
 ## Third-Party Notices
 

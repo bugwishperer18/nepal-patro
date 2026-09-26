@@ -4,6 +4,7 @@ const allowedHosts = new Set([
   "www.nrb.org.np",
   "www.hamropatro.com",
   "freehoroscopeapi.com",
+  "beta.noc.org.np",
   "noc.org.np",
   "www.noc.org.np",
   "kalimatimarket.gov.np"
@@ -241,18 +242,11 @@ function validateGold(data) {
   return hallmark > 100000 && silver > 1000 && Boolean(data?.updatedAt);
 }
 
-function parseFuel(text) {
-  const normalized = cleanText(text);
-  const section = normalized.match(/Kathmandu,\s*Pokhara,\s*Dipayal[\s\S]{0,420}?(?:Price applicable|Petrol Prices)/i)?.[0] || normalized;
-  const petrol = section.match(/Petrol\(MS\):\s*NRs\s*(\d+(?:\.\d+)?)/i)?.[1];
-  const diesel = section.match(/Diesel\(HSD\):\s*NRs\s*(\d+(?:\.\d+)?)/i)?.[1];
-  const lpg = section.match(/LP Gas:\s*NRs\s*(\d+(?:\.\d+)?)/i)?.[1];
-  const effectiveDate = normalized.match(/effective Date[\s\S]{0,400}?\((20\d{2}[.-]\d{2}[.-]\d{2})\)/i)?.[1];
-  const updated = effectiveDate ? effectiveDate.replaceAll(".", "-") : todayInNepal();
+function buildFuelData(petrol, diesel, lpg, updated) {
   const rows = [
-    ["Petrol", petrol ? `NRs ${petrol}/L` : fallback.fuel.rows?.[0]?.[1] || fallback.fuel.preview[0][1], "Kathmandu, Pokhara, Dipayal"],
-    ["Diesel", diesel ? `NRs ${diesel}/L` : fallback.fuel.rows?.[1]?.[1] || "NRs 225.0/L", "Kathmandu, Pokhara, Dipayal"],
-    ["LP Gas", lpg ? `NRs ${lpg}/cyl` : fallback.fuel.rows?.[2]?.[1] || "NRs 2160.0/cyl", "Nationwide domestic cylinder"]
+    ["Petrol", `NRs ${petrol}/L`, "Kathmandu, Pokhara, Dipayal"],
+    ["Diesel", `NRs ${diesel}/L`, "Kathmandu, Pokhara, Dipayal"],
+    ["LP Gas", `NRs ${lpg}/cyl`, "Nationwide domestic cylinder"]
   ];
   return {
     insight: rows[0][1].replace("NRs ", "Rs. ").replace("/L", ""),
@@ -268,11 +262,60 @@ function parseFuel(text) {
   };
 }
 
+function parseNocFuelJson(text) {
+  const payload = JSON.parse(text);
+  if (payload?.success !== true || !Array.isArray(payload.data) || !payload.data.length) {
+    throw new Error("NOC fuel API returned an invalid payload");
+  }
+
+  const latest = payload.data[0];
+  if (!Array.isArray(latest?.prices)) {
+    throw new Error("NOC fuel API omitted the latest price list");
+  }
+
+  const valueFor = (slug) => latest.prices.find((item) => item?.fuel_type?.slug === slug)?.price;
+  const petrol = valueFor("petrol");
+  const diesel = valueFor("diesel");
+  const lpg = valueFor("lp-gas");
+  const updated = String(latest.effective_date || "").match(/^20\d{2}-\d{2}-\d{2}/)?.[0];
+  if (!petrol || !diesel || !lpg || !updated) {
+    throw new Error("NOC fuel API omitted a required price or effective date");
+  }
+
+  return buildFuelData(petrol, diesel, lpg, updated);
+}
+
+function parseFuel(text) {
+  const source = String(text || "").trim();
+  if (source.startsWith("{")) {
+    return parseNocFuelJson(source);
+  }
+
+  const normalized = cleanText(source);
+  const section = normalized.match(/Kathmandu,\s*Pokhara,\s*Dipayal[\s\S]{0,420}?(?:Price applicable|Petrol Prices)/i)?.[0] || normalized;
+  const petrol = section.match(/Petrol\(MS\):\s*NRs\s*(\d+(?:\.\d+)?)/i)?.[1];
+  const diesel = section.match(/Diesel\(HSD\):\s*NRs\s*(\d+(?:\.\d+)?)/i)?.[1];
+  const lpg = section.match(/LP Gas:\s*NRs\s*(\d+(?:\.\d+)?)/i)?.[1];
+  const effectiveDate = normalized.match(/effective Date[\s\S]{0,400}?\((20\d{2}[.-]\d{2}[.-]\d{2})\)/i)?.[1];
+  if (!petrol || !diesel || !lpg || !effectiveDate) {
+    throw new Error("NOC retail page omitted a required price or effective date");
+  }
+  return buildFuelData(petrol, diesel, lpg, effectiveDate.replaceAll(".", "-"));
+}
+
 function validateFuel(data) {
+  const values = Object.fromEntries((data?.rows || []).map(([label, price]) => [label, numberFromPrice(price)]));
+  const updated = /^20\d{2}-\d{2}-\d{2}$/.test(data?.updatedAt || "")
+    ? new Date(`${data.updatedAt}T00:00:00Z`)
+    : null;
   return Array.isArray(data?.rows)
     && data.rows.length >= 3
-    && data.rows.every((row) => numberFromPrice(row[1]) > 0)
-    && Boolean(data?.updatedAt);
+    && values.Petrol >= 50 && values.Petrol <= 500
+    && values.Diesel >= 50 && values.Diesel <= 500
+    && values["LP Gas"] >= 500 && values["LP Gas"] <= 5000
+    && updated instanceof Date
+    && !Number.isNaN(updated.valueOf())
+    && updated.getUTCFullYear() >= 2020;
 }
 
 function parseMarket(text) {
@@ -579,6 +622,7 @@ async function buildDailyData() {
     safeFetch("https://www.nrb.org.np/forex/"),
     safeFetch("https://www.hamropatro.com/gold"),
     safeFetchFirst([
+      "https://beta.noc.org.np/api/retail-prices",
       "https://www.noc.org.np/retailprice",
       "https://noc.org.np/retailprice",
       "https://www.noc.org.np/pages?id=2"
@@ -705,6 +749,7 @@ module.exports._internal = {
   parseForex,
   parseGold,
   parseFuel,
+  parseNocFuelJson,
   parseMarket,
   parsePanchangReference,
   calculatePanchangReference,

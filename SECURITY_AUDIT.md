@@ -36,6 +36,7 @@ Release hardening on 2026-09-25:
 - Added an offline service worker that excludes `/api/` responses from its cache.
 - Replaced the obsolete NOC `/petrol` source path with the official `/retailprice` page and added parser regression checks.
 - Added bounded failover across official NOC HTTPS routes because NOC intermittently blocks individual serverless-source requests.
+- Added NOC's structured `beta.noc.org.np/api/retail-prices` endpoint as the primary fuel source with strict schema, slug, price-range, and effective-date validation.
 - Rebuilt and checksum-verified the unsigned arm64 macOS DMG.
 
 ## Controls In Place

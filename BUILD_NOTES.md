@@ -170,7 +170,7 @@ Implemented protections:
 
 ## Data Confidence Rules
 
-- Forex, gold/silver, fuel, and Kalimati market data are fetched from named public pages and cached daily.
+- Forex, gold/silver, and Kalimati market data are fetched from named public sources and cached daily. Fuel prefers NOC's structured retail-price API, then falls back across NOC's public retail-price pages.
 - If a source cannot be fetched or parsed safely, bundled fallback data is used and the UI marks the source as needing review.
 - Panchang/rashifal status is transparent:
   - Panchang is calculated with `panchang-ts` for Kathmandu, Nepal.

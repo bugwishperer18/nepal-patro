@@ -34,6 +34,19 @@ function validateDailyData() {
   assert(fuelFixture.rows[1][1] === "NRs 200.0/L", "NOC diesel parser changed");
   assert(fuelFixture.rows[2][1] === "NRs 2060.0/cyl", "NOC LPG parser changed");
   assert(fuelFixture.updatedAt === "2026-08-02", "NOC effective-date parser changed");
+  const fuelApiFixture = dailyApi._internal.parseNocFuelJson(JSON.stringify({
+    success: true,
+    data: [{
+      effective_date: "2026-09-01 10:05:00",
+      prices: [
+        { price: "200.00", fuel_type: { slug: "petrol" } },
+        { price: "200.00", fuel_type: { slug: "diesel" } },
+        { price: "2060.00", fuel_type: { slug: "lp-gas" } }
+      ]
+    }]
+  }));
+  assert(dailyApi._internal.validateFuel(fuelApiFixture), "NOC fuel API fixture failed validation");
+  assert(fuelApiFixture.updatedAt === "2026-09-01", "NOC fuel API effective date changed");
   assert(dailyApi._internal.validateMarket(dailyData.market), "market data failed validation");
   assert(dailyApi._internal.validatePanchang(dailyData.panchang), "panchang data failed validation");
   assert(packageJson.dependencies?.["panchang-ts"], "panchang-ts dependency is required for calculated Panchang");
@@ -80,6 +93,8 @@ function validateSecuritySurface() {
   assert(!/shell\.openExternal\(url\)/.test(electron), "Electron must not open unvalidated URLs");
   assert(/parsed\.protocol !== "https:"/.test(api), "API safeFetch must enforce HTTPS sources");
   assert(/https:\/\/noc\.org\.np\/retailprice/.test(api), "fuel source must use NOC's canonical retail-price page");
+  assert(/https:\/\/beta\.noc\.org\.np\/api\/retail-prices/.test(api), "fuel source must prefer NOC's structured retail-price API");
+  assert(/"beta\.noc\.org\.np"/.test(api), "NOC's official API hostname must be allowlisted");
   assert(/"www\.noc\.org\.np"/.test(api), "NOC's official www hostname must be allowlisted");
   assert(/safeFetchFirst/.test(api), "NOC source should fail over only across official allowlisted routes");
   assert(!/Access-Control-Allow-Origin", "\*"/.test(api), "API CORS must not allow wildcard origins");

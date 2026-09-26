@@ -52,7 +52,7 @@ The client checks browser storage before fetching. If the app has already refres
 | --- | --- | --- |
 | Forex | NRB | `USD`, `CNY`, `EUR`, `GBP`, `JPY`, `AUD`, `CAD`; no INR |
 | Gold/Silver | Hamro Patro | Use `Gold Hallmark - tola` as primary |
-| Fuel | NOC | `Kathmandu, Pokhara, Dipayal`; petrol, diesel, LP Gas |
+| Fuel | NOC structured retail-price API with official page fallback | `Kathmandu, Pokhara, Dipayal`; petrol, diesel, LP Gas |
 | Vegetables/Fruit | Kalimati | Daily wholesale section |
 | Panchang | `panchang-ts` | MIT, Kathmandu calculation |
 | Rashifal | Free Horoscope API + original app guidance | English daily/weekly/monthly refresh when hosted; Nepali/yearly guidance remains original advisory content |
