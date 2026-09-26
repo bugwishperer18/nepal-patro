@@ -80,6 +80,8 @@ function validateSecuritySurface() {
   assert(!/shell\.openExternal\(url\)/.test(electron), "Electron must not open unvalidated URLs");
   assert(/parsed\.protocol !== "https:"/.test(api), "API safeFetch must enforce HTTPS sources");
   assert(/https:\/\/noc\.org\.np\/retailprice/.test(api), "fuel source must use NOC's canonical retail-price page");
+  assert(/"www\.noc\.org\.np"/.test(api), "NOC's official www hostname must be allowlisted");
+  assert(/safeFetchFirst/.test(api), "NOC source should fail over only across official allowlisted routes");
   assert(!/Access-Control-Allow-Origin", "\*"/.test(api), "API CORS must not allow wildcard origins");
   assert(/allowedApiOrigins/.test(api), "API needs explicit allowed origins");
   assert(/status\(403\)\.json\(\{ error: "Origin not allowed" \}\)/.test(api), "API OPTIONS should reject unknown origins");

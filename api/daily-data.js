@@ -5,6 +5,7 @@ const allowedHosts = new Set([
   "www.hamropatro.com",
   "freehoroscopeapi.com",
   "noc.org.np",
+  "www.noc.org.np",
   "kalimatimarket.gov.np"
 ]);
 
@@ -148,6 +149,18 @@ async function safeFetch(url) {
   } finally {
     clearTimeout(timeout);
   }
+}
+
+async function safeFetchFirst(urls) {
+  let lastError;
+  for (const url of urls) {
+    try {
+      return await safeFetch(url);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || new Error("No source URL was available");
 }
 
 function cleanText(value) {
@@ -565,7 +578,11 @@ async function buildDailyData() {
   const [forexHtml, goldHtml, fuelHtml, marketHtml, rashifalHtml] = await Promise.allSettled([
     safeFetch("https://www.nrb.org.np/forex/"),
     safeFetch("https://www.hamropatro.com/gold"),
-    safeFetch("https://noc.org.np/retailprice"),
+    safeFetchFirst([
+      "https://www.noc.org.np/retailprice",
+      "https://noc.org.np/retailprice",
+      "https://www.noc.org.np/pages?id=2"
+    ]),
     safeFetch("https://kalimatimarket.gov.np/price"),
     safeFetch("https://www.hamropatro.com/rashifal")
   ]);
