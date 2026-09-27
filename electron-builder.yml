@@ -13,6 +13,7 @@ files:
 mac:
   category: public.app-category.productivity
   icon: build/icon.png
+  minimumSystemVersion: "13.0.0"
   target:
     - target: dmg
       arch:

@@ -24,11 +24,11 @@
     "node": "22.x"
   },
   "devDependencies": {
-    "@playwright/test": "1.57.0",
-    "electron": "^42.0.0",
+    "@playwright/test": "1.63.0",
+    "electron": "^44.4.5",
     "electron-builder": "^26.0.12"
   },
   "dependencies": {
-    "panchang-ts": "^4.3.1"
+    "panchang-ts": "^5.3.0"
   }
 }

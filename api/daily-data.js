@@ -353,7 +353,11 @@ function validateMarket(data) {
     && data.preview[0]?.[0] === "Published";
 }
 
-function formatPanchangTime(date) {
+function formatPanchangTime(localValue, date) {
+  const localTime = String(localValue || "").match(/T(\d{2}:\d{2})/)?.[1];
+  if (localTime) {
+    return localTime;
+  }
   if (!date) {
     return "";
   }
@@ -361,25 +365,29 @@ function formatPanchangTime(date) {
 }
 
 function formatPanchangWindow(window) {
-  if (!window?.start || !window?.end) {
+  const period = Array.isArray(window) ? window[0] : window;
+  if (!period?.start || !period?.end) {
     return "";
   }
-  return `${formatPanchangTime(window.start)} - ${formatPanchangTime(window.end)}`;
+  return `${formatPanchangTime(period.startLocal, period.start)} - ${formatPanchangTime(period.endLocal, period.end)}`;
 }
 
 async function calculatePanchangReference() {
   const { getDailyPanchang } = await import("panchang-ts");
   const date = new Date(`${todayInNepal()}T00:00:00+05:45`);
-  const result = getDailyPanchang(date, kathmanduLocation, { timezone: nepalTimezoneMinutes });
+  const result = getDailyPanchang(date, kathmanduLocation, {
+    timezone: nepalTimezoneMinutes,
+    region: "nepal"
+  });
   if (!result) {
     throw new Error("Panchang calculation unavailable for location");
   }
 
-  const tithi = result.tithis?.find((item) => item.isActiveAtSunrise) || result.tithis?.[0];
-  const nakshatra = result.nakshatras?.find((item) => item.isActiveAtSunrise) || result.nakshatras?.[0];
-  const yoga = result.yogas?.find((item) => item.isActiveAtSunrise) || result.yogas?.[0];
-  const karana = result.karanas?.find((item) => item.isActiveAtSunrise) || result.karanas?.[0];
-  const tithiLine = [result.chandramasa?.name, tithi?.name].filter(Boolean).join(" ");
+  const tithi = result.angas?.tithis?.find((item) => item.isActiveAtSunrise) || result.angas?.tithis?.[0];
+  const nakshatra = result.angas?.nakshatras?.find((item) => item.isActiveAtSunrise) || result.angas?.nakshatras?.[0];
+  const yoga = result.angas?.yogas?.find((item) => item.isActiveAtSunrise) || result.angas?.yogas?.[0];
+  const karana = result.angas?.karanas?.find((item) => item.isActiveAtSunrise) || result.angas?.karanas?.[0];
+  const tithiLine = [result.calendar?.chandramasa?.name, tithi?.name].filter(Boolean).join(" ");
   const panchangText = [yoga?.name, karana?.name, nakshatra?.name].filter(Boolean).join(" ");
 
   return {
@@ -395,22 +403,22 @@ async function calculatePanchangReference() {
       yoga: yoga?.name || "",
       karana: karana?.name || "",
       nakshatra: nakshatra?.name || "",
-      vara: result.vara?.englishName || result.vara?.name || "",
+      vara: result.angas?.vara?.englishName || result.angas?.vara?.name || "",
       paksha: tithi?.paksha || ""
     },
     timings: {
-      sunrise: formatPanchangTime(result.sunrise),
-      sunset: formatPanchangTime(result.sunset),
-      moonrise: formatPanchangTime(result.moonrise),
-      moonset: formatPanchangTime(result.moonset),
-      rahuKalam: formatPanchangWindow(result.rahuKalam),
-      gulikaKalam: formatPanchangWindow(result.gulikaKalam),
-      yamaganda: formatPanchangWindow(result.yamaganda),
-      abhijitMuhurta: formatPanchangWindow(result.abhijitMuhurta),
-      brahmaMuhurta: formatPanchangWindow(result.brahmaMuhurta),
-      vijayaMuhurta: formatPanchangWindow(result.vijayaMuhurta),
-      godhuliMuhurta: formatPanchangWindow(result.godhuliMuhurta),
-      amritKala: formatPanchangWindow(result.amritKala)
+      sunrise: formatPanchangTime(result.sun?.riseLocal, result.sun?.rise),
+      sunset: formatPanchangTime(result.sun?.setLocal, result.sun?.set),
+      moonrise: formatPanchangTime(result.moon?.riseLocal, result.moon?.rise),
+      moonset: formatPanchangTime(result.moon?.setLocal, result.moon?.set),
+      rahuKalam: formatPanchangWindow(result.inauspicious?.rahuKalam),
+      gulikaKalam: formatPanchangWindow(result.inauspicious?.gulikaKalam),
+      yamaganda: formatPanchangWindow(result.inauspicious?.yamaganda),
+      abhijitMuhurta: formatPanchangWindow(result.muhurtas?.abhijit),
+      brahmaMuhurta: formatPanchangWindow(result.muhurtas?.brahma),
+      vijayaMuhurta: formatPanchangWindow(result.muhurtas?.vijaya),
+      godhuliMuhurta: formatPanchangWindow(result.muhurtas?.godhuli),
+      amritKala: formatPanchangWindow(result.muhurtas?.amritKala)
     },
     festivals: (result.festivals || []).slice(0, 8).map((festival) => festival.name || festival.englishName || String(festival)),
     note: "Calculated offline with the MIT-licensed panchang-ts library for Kathmandu, Nepal. Confirm sanskar-level decisions with an official patro or priest."

@@ -208,13 +208,14 @@ cd /path/to/nepal-patro
 env ELECTRON_BUILDER_CACHE="$PWD/.cache/electron-builder" npm run dist:mac
 ```
 
-Expected arm64 artifact:
+Expected artifacts:
 
 ```text
 dist/Nepal-Patro-1.0.0-arm64.dmg
+dist/Nepal-Patro-1.0.0-x64.dmg
 ```
 
-The current package is unsigned and not notarized. Apple Developer signing and notarization should be added before public macOS distribution outside personal testing.
+The current Electron 44 package requires macOS 13 Ventura or later. It is unsigned and not notarized. Apple Developer signing and notarization should be added before public macOS distribution outside personal testing.
 
 ## Quality Checks
 
@@ -268,11 +269,15 @@ Generated folders are ignored:
 
 Latest completed release work:
 
+- Upgraded to `panchang-ts` 5.3 and migrated the grouped result schema and Nepal-local time handling.
+- Added a live calculation guardrail that requires tithi, nakshatra, sunrise, and Rahu Kalam output.
+- Upgraded Playwright to 1.63 and Electron to 44.4.5.
+- Built and checksum-verified both arm64 and x64 DMGs with a macOS 13 minimum.
 - Expanded BS/AD conversion to BS 1975-2099.
 - Vendored `@remotemerge/nepali-date-converter` browser build and MIT license.
 - Added `panchang-ts` as the free MIT-licensed Panchang calculation source.
 - Added package assets to Electron build config.
-- Built macOS arm64 DMG locally.
+- Built macOS arm64 and x64 DMGs locally.
 - Pushed latest converter/package changes to GitHub.
 - Verified project checks and dependency audit from the repo directory.
 

@@ -88,6 +88,7 @@ function validateSecuritySurface() {
   assert(/contextIsolation:\s*true/.test(electron), "Electron contextIsolation must stay enabled");
   assert(/nodeIntegration:\s*false/.test(electron), "Electron nodeIntegration must stay disabled");
   assert(/sandbox:\s*true/.test(electron), "Electron sandbox must stay enabled");
+  assert(/minimumSystemVersion:\s*"13\.0\.0"/.test(read("electron-builder.yml")), "Electron 44 package must declare macOS 13 minimum support");
   assert(/setPermissionRequestHandler/.test(electron), "Electron must deny unexpected permission requests");
   assert(/function openExternalSafely/.test(electron), "Electron external links must go through a safe protocol check");
   assert(!/shell\.openExternal\(url\)/.test(electron), "Electron must not open unvalidated URLs");
@@ -180,6 +181,15 @@ function validateCalendarEvents() {
   validateMajor2083Events(monthSeed);
 }
 
+async function validateCalculatedPanchang() {
+  const result = await dailyApi._internal.calculatePanchangReference();
+  assert(dailyApi._internal.validatePanchang(result), "calculated Panchang failed validation");
+  assert(result.tithiLine, "calculated Panchang must include a lunar month and tithi");
+  assert(result.components?.nakshatra, "calculated Panchang must include nakshatra");
+  assert(/^\d{2}:\d{2}$/.test(result.timings?.sunrise || ""), "calculated Panchang sunrise is invalid");
+  assert(/^\d{2}:\d{2} - \d{2}:\d{2}$/.test(result.timings?.rahuKalam || ""), "calculated Panchang Rahu Kalam is invalid");
+}
+
 function validateMonthLengths(monthSeed, DateConverter) {
   monthSeed.forEach((month) => {
     const monthNumber = monthSeedMonthNumber(month.name);
@@ -240,9 +250,17 @@ function monthSeedMonthNumber(name) {
   return index + 1;
 }
 
-validateDailyData();
-validateSecuritySurface();
-validateShareAssets();
-validateConverterClaims();
-validateCalendarEvents();
-console.log("World-class guardrails passed");
+async function main() {
+  validateDailyData();
+  validateSecuritySurface();
+  validateShareAssets();
+  validateConverterClaims();
+  validateCalendarEvents();
+  await validateCalculatedPanchang();
+  console.log("World-class guardrails passed");
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

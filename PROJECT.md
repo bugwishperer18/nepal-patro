@@ -71,7 +71,7 @@ The client checks browser storage before fetching. If the app has already refres
 - BS/AD conversion is limited to BS 1975-2099.
 - Full official 2084 lunar festival data should be updated only when a public patro is announced.
 - Free licensed monthly Nepali Rashifal feed has not been found; do not republish Nepali publisher horoscope text without permission.
-- Current macOS package is unsigned and not notarized.
+- Current macOS package targets macOS 13 Ventura or later and is unsigned and not notarized.
 
 ## Verification
 

@@ -46,7 +46,7 @@ npm install
 npm run dist:mac
 ```
 
-The first macOS package target is an unsigned DMG for personal use and testing.
+The first macOS package target is an unsigned DMG for personal use and testing. Electron 44 requires macOS 13 Ventura or later.
 
 ## Quality Checks
 
