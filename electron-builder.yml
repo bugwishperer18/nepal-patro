@@ -14,12 +14,15 @@ mac:
   category: public.app-category.productivity
   icon: build/icon.png
   minimumSystemVersion: "13.0.0"
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: electron/entitlements.mac.plist
+  entitlementsInherit: electron/entitlements.mac.plist
   target:
     - target: dmg
       arch:
         - arm64
         - x64
-  hardenedRuntime: false
 dmg:
   sign: false
   artifactName: Nepal-Patro-${version}-${arch}.${ext}

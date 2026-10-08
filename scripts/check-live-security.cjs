@@ -64,16 +64,21 @@ function validateDailyData(data) {
 
   const expectedSources = ["forex", "gold", "fuel", "market", "panchang", "horoscope"];
   const fallbackSources = [];
+  const staleSources = [];
   expectedSources.forEach((key) => {
     const health = data.sourceHealth?.[key];
-    assert(health && ["live", "fallback"].includes(health.status), `${key} source health is invalid`);
+    assert(health && ["live", "stale", "fallback"].includes(health.status), `${key} source health is invalid`);
     assert(health.checkedAt === todayInNepal(), `${key} source health is stale`);
     if (health.status === "fallback") fallbackSources.push(key);
+    if (health.status === "stale") staleSources.push(key);
   });
 
   assert(fallbackSources.length < expectedSources.length, "all live data sources are using fallback data");
   if (fallbackSources.length) {
     console.warn(`Source fallback warning: ${fallbackSources.join(", ")}`);
+  }
+  if (staleSources.length) {
+    console.warn(`Published data freshness warning: ${staleSources.join(", ")}`);
   }
 }
 

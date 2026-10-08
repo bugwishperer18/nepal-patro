@@ -29,9 +29,10 @@
     <link rel="icon" type="image/png" href="build/icon.png">
     <link rel="apple-touch-icon" href="build/icon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="styles.css?v=28">
+    <link rel="stylesheet" href="styles.css?v=29">
   </head>
   <body>
+    <a class="skip-link" href="#mainContent" data-i18n="skipToContent">Skip to main content</a>
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="#calendar" aria-label="Nepal Patro home" data-section-link="calendar">
@@ -87,7 +88,7 @@
         </div>
       </header>
 
-      <main class="app-pages">
+      <main class="app-pages" id="mainContent" tabindex="-1">
         <section class="page active" id="calendar" data-page="calendar" aria-labelledby="calendarTitle" tabindex="-1">
           <div class="layout">
             <section class="main-panel">
@@ -864,6 +865,6 @@
 
     <script src="data/daily-data.js?v=26"></script>
     <script src="vendor/remotemerge-nepali-date-converter/ndc-browser.js"></script>
-    <script src="app.js?v=28"></script>
+    <script src="app.js?v=29"></script>
   </body>
 </html>

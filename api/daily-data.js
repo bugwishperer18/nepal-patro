@@ -585,6 +585,68 @@ function healthOk(source, details = {}) {
   };
 }
 
+function parsePublishedDate(value) {
+  const normalized = String(value || "")
+    .replace(/^(?:Last updated|Updated)\s*:?\s*/i, "")
+    .replace(/(\d{1,2}),\s*(\d{4})/, "$1, $2")
+    .split(/\s+-\s+\d{1,2}:\d{2}/)[0]
+    .trim();
+  if (!normalized) {
+    return null;
+  }
+  const timestamp = Date.parse(normalized);
+  return Number.isNaN(timestamp) ? null : new Date(timestamp);
+}
+
+function evaluateFreshness(updatedAt, maxAgeDays, now = new Date()) {
+  if (!Number.isFinite(maxAgeDays)) {
+    return null;
+  }
+  const published = parsePublishedDate(updatedAt);
+  if (!published) {
+    return null;
+  }
+  const today = new Date(`${new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kathmandu",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(now)}T00:00:00Z`);
+  const publishedDay = new Date(Date.UTC(
+    published.getUTCFullYear(),
+    published.getUTCMonth(),
+    published.getUTCDate()
+  ));
+  const ageDays = Math.floor((today - publishedDay) / 86400000);
+  return {
+    ageDays,
+    maxAgeDays,
+    stale: ageDays > maxAgeDays || ageDays < -1
+  };
+}
+
+function healthParsed(source, parsed, maxAgeDays) {
+  const details = {
+    updatedAt: parsed.updatedAt,
+    rowCount: parsed.rates?.length || parsed.rows?.length || parsed.preview?.length || undefined
+  };
+  const freshness = evaluateFreshness(parsed.updatedAt, maxAgeDays);
+  if (freshness?.stale) {
+    return {
+      source,
+      status: "stale",
+      checkedAt: todayInNepal(),
+      ...details,
+      ageDays: freshness.ageDays,
+      maxAgeDays: freshness.maxAgeDays,
+      reason: freshness.ageDays < 0
+        ? "Source published a future-dated timestamp"
+        : `Source data is ${freshness.ageDays} days old`
+    };
+  }
+  return healthOk(source, details);
+}
+
 function healthFallback(source, reason) {
   return {
     source,
@@ -594,7 +656,7 @@ function healthFallback(source, reason) {
   };
 }
 
-function useParsedSource(result, parser, validator, fallbackValue, sourceName) {
+function useParsedSource(result, parser, validator, fallbackValue, sourceName, maxAgeDays) {
   if (result.status !== "fulfilled") {
     return {
       value: fallbackValue,
@@ -612,10 +674,7 @@ function useParsedSource(result, parser, validator, fallbackValue, sourceName) {
     }
     return {
       value: parsed,
-      health: healthOk(sourceName, {
-        updatedAt: parsed.updatedAt,
-        rowCount: parsed.rates?.length || parsed.rows?.length || parsed.preview?.length || undefined
-      })
+      health: healthParsed(sourceName, parsed, maxAgeDays)
     };
   } catch (error) {
     return {
@@ -639,7 +698,7 @@ async function buildDailyData() {
     safeFetch("https://www.hamropatro.com/rashifal")
   ]);
   const forex = useParsedSource(forexHtml, parseForex, validateForex, fallback.forex, "NRB forex");
-  const gold = useParsedSource(goldHtml, parseGold, validateGold, fallback.gold, "Hamro Patro gold");
+  const gold = useParsedSource(goldHtml, parseGold, validateGold, fallback.gold, "Hamro Patro gold", 4);
   const fuel = useParsedSource(fuelHtml, parseFuel, validateFuel, fallback.fuel, "NOC fuel");
   const market = useParsedSource(marketHtml, parseMarket, validateMarket, fallback.market, "Kalimati market");
   let panchang;
@@ -770,5 +829,8 @@ module.exports._internal = {
   validatePanchang,
   validateHoroscopeReference,
   validateFreeHoroscopeFeed,
+  parsePublishedDate,
+  evaluateFreshness,
+  healthParsed,
   useParsedSource
 };

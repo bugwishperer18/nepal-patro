@@ -32,8 +32,11 @@ jobs:
       - name: Run project guardrails
         run: npm run check:all
 
-      - name: Run dependency audit
-        run: npm audit --audit-level=moderate
+      - name: Audit production dependencies
+        run: npm run audit:prod
+
+      - name: Audit build tooling
+        run: npm run audit:tooling
 
       - name: Check live security script syntax
         run: node --check scripts/check-live-security.cjs

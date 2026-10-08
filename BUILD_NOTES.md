@@ -222,8 +222,11 @@ The current Electron 44 package requires macOS 13 Ventura or later. It is unsign
 ```sh
 cd /path/to/nepal-patro
 npm run check:all
-npm audit --audit-level=moderate
+npm run audit:prod
+npm run audit:tooling
 ```
+
+The production dependency surface must remain clear at moderate severity. Build tooling must remain clear at high severity. As of October 8, 2026, Electron Builder's development-only dependency chain includes `sprintf-js` 1.1.3 under GHSA-hp3w-g68c-fv3c; the reviewed advisory lists no patched version. This dependency is not shipped in the website or packaged app runtime and should be upgraded as soon as its upstream chain publishes a fix.
 
 Additional converter smoke checks were run for:
 
@@ -283,9 +286,13 @@ Latest completed release work:
 
 ## Remaining Improvements
 
-- Add a licensed/official panchang and rashifal content feed if the app should republish full religious/astrology content.
-- Add Apple Developer signing and notarization for public macOS distribution.
+- Add a licensed/official panchang and rashifal content feed only after written redistribution rights are secured. [DevDarsha's terms](https://platform.devdarsha.com/terms) require a white-label agreement for pass-through apps; [ShubhAI's developer page](https://www.shubh.live/developers) does not publish clear enough redistribution terms for this use.
+- Add Apple Developer signing and notarization for public macOS distribution. Hardened-runtime entitlements are now configured; completion requires the owner's Apple Developer certificate and notarization credentials.
 - Replace provisional BS 2084 lunar events only after an official patro is published.
+
+The app now distinguishes source reachability from publisher freshness. Daily gold data older than four days is returned as `stale`, displayed with an accessible warning in English and Nepali, and reported by production checks without substituting fallback values.
+
+Keyboard accessibility now includes a bilingual skip link, dialog focus entry and return, focus containment, and automated control-label coverage. Responsive browser coverage includes these checks alongside light/dark desktop, tablet, mobile, and offline-shell tests.
 
 ## Production Automation
 

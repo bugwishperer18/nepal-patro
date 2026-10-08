@@ -10,6 +10,8 @@
     "check:js": "node --check app.js && node --check service-worker.js && node --check api/daily-data.js && node --check electron/main.cjs && node --check scripts/validate-data.cjs && node --check scripts/check-live-security.cjs",
     "check:data": "node scripts/validate-data.cjs",
     "check:all": "npm run check:js && npm run check:data",
+    "audit:prod": "npm audit --omit=dev --audit-level=moderate",
+    "audit:tooling": "npm audit --audit-level=high",
     "check:security:live": "node scripts/check-live-security.cjs",
     "check:ui": "playwright test"
   },

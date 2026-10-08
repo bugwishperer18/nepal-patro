@@ -46,3 +46,41 @@ test("installed web shell opens without a network connection", async ({ page, co
   await expect(page.locator("#calendar")).toBeVisible();
   await expect(page.locator("#calendarGrid [role='gridcell']").first()).toBeVisible();
 });
+
+test("keyboard navigation reaches content and keeps dialog focus contained", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".skip-link")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#mainContent")).toBeFocused();
+
+  const day = page.locator("#calendarGrid [role='gridcell']:not(.outside-month)").first();
+  await day.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.locator("#modalBackdrop [role='dialog']");
+  await expect(dialog).toBeVisible();
+  await expect(page.locator("#closeModal")).toBeFocused();
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.locator("button:visible, a[href]:visible, input:visible, select:visible, textarea:visible").last()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(day).toBeFocused();
+});
+
+test("visible interactive controls have an accessible label", async ({ page }) => {
+  await page.goto("/#calendar");
+  const unnamed = await page.locator("button:visible, a:visible, input:visible, select:visible, textarea:visible").evaluateAll((elements) => elements
+    .filter((element) => {
+      const labelledBy = element.getAttribute("aria-labelledby");
+      const labelledText = labelledBy
+        ? labelledBy.split(/\s+/).map((id) => document.getElementById(id)?.textContent || "").join(" ")
+        : "";
+      const ownText = element.textContent || "";
+      const associatedLabel = element.id ? document.querySelector(`label[for="${CSS.escape(element.id)}"]`)?.textContent || "" : "";
+      return ![element.getAttribute("aria-label"), labelledText, ownText, associatedLabel, element.getAttribute("title"), element.getAttribute("placeholder")]
+        .some((value) => String(value || "").trim());
+    })
+    .map((element) => `${element.tagName.toLowerCase()}#${element.id}.${element.className}`));
+  expect(unnamed).toEqual([]);
+});

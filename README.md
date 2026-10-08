@@ -46,17 +46,20 @@ npm install
 npm run dist:mac
 ```
 
-The first macOS package target is an unsigned DMG for personal use and testing. Electron 44 requires macOS 13 Ventura or later.
+The first macOS package target is an unsigned DMG for personal use and testing. Electron 44 requires macOS 13 Ventura or later. Hardened-runtime entitlements are included so the same package configuration can be signed and notarized later with the owner's Apple Developer credentials.
 
 ## Quality Checks
 
 ```sh
 npm run check:all
 npm run check:security:live
-npm audit --audit-level=moderate
+npm run audit:prod
+npm run audit:tooling
 ```
 
 The guardrail script validates daily data shape, required forex ordering, parser validators, security headers, API CORS/rate-limit protections, Electron hardening flags, vendored converter presence, and converter-range claims.
+
+The production audit blocks moderate-or-higher findings. The tooling audit blocks high-or-critical findings; Electron Builder currently carries a development-only `sprintf-js` moderate advisory for which the reviewed advisory lists no patched release. It is not included in the deployed website or packaged application runtime.
 
 ## Deploy
 
@@ -72,7 +75,7 @@ Nepal Patro does not require login or analytics. Browser preferences, same-day d
 
 ## Data Confidence
 
-Forex uses NRB as the preferred source. Fuel uses NOC's structured retail-price API first and its public retail-price pages as official fallback. Gold/silver and Kalimati market data are fetched from named public pages and cached daily. If a public source cannot be fetched or parsed safely, the app uses bundled fallback data and marks the source as needing review. Panchang is calculated with the MIT-licensed `panchang-ts` library for Kathmandu, Nepal. English daily, weekly, and monthly Rashifal can refresh from Free Horoscope API when hosted; Nepali/yearly guidance remains original advisory content. Shubha sait is advisory. The BS/AD converter uses the vendored MIT-licensed `@remotemerge/nepali-date-converter` browser build for BS 1975-2099; confirm official records for legal documents.
+Forex uses NRB as the preferred source. Fuel uses NOC's structured retail-price API first and its public retail-price pages as official fallback. Gold/silver and Kalimati market data are fetched from named public pages and cached daily. If a public source cannot be fetched or parsed safely, the app uses bundled fallback data and marks the source as needing review. Daily gold data older than four days is marked stale even when the publisher page remains reachable. Panchang is calculated with the MIT-licensed `panchang-ts` library for Kathmandu, Nepal. English daily, weekly, and monthly Rashifal can refresh from Free Horoscope API when hosted; Nepali/yearly guidance remains original advisory content. Shubha sait is advisory. The BS/AD converter uses the vendored MIT-licensed `@remotemerge/nepali-date-converter` browser build for BS 1975-2099; confirm official records for legal documents.
 
 ## Third-Party Notices
 

@@ -1343,6 +1343,17 @@ textarea:focus {
   color: var(--red);
 }
 
+.freshness-item.is-stale,
+.source-card.is-stale {
+  border-color: rgba(171, 106, 0, 0.28);
+  background: rgba(255, 248, 231, 0.82);
+}
+
+.freshness-item.is-stale strong,
+.source-card.is-stale .eyebrow {
+  color: #8a5700;
+}
+
 .refresh-status {
   margin-top: 10px;
   font-weight: 650;
@@ -3690,6 +3701,20 @@ html[data-theme="dark"] .freshness-item.needs-review {
     var(--paper-solid);
 }
 
+html[data-theme="dark"] .source-card.is-stale,
+html[data-theme="dark"] .freshness-item.is-stale {
+  color: var(--ink-soft);
+  border-color: rgba(255, 194, 92, 0.34);
+  background:
+    linear-gradient(180deg, rgba(67, 53, 30, 0.72), rgba(30, 33, 42, 0.94)),
+    var(--paper-solid);
+}
+
+html[data-theme="dark"] .freshness-item.is-stale strong,
+html[data-theme="dark"] .source-card.is-stale .eyebrow {
+  color: #ffd28a;
+}
+
 html[data-theme="dark"] .sait-result-card.best {
   border-color: rgba(255, 122, 122, 0.34);
   background:
@@ -4542,4 +4567,23 @@ html[data-theme="dark"] .day-cell.today {
   .horoscope-meta-card {
     grid-template-columns: 1fr;
   }
+}
+ .skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 12px;
+  left: 12px;
+  padding: 10px 14px;
+  color: #ffffff;
+  background: #172554;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(10, 18, 38, 0.24);
+  transform: translateY(-160%);
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
 }

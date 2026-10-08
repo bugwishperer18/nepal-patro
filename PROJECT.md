@@ -71,7 +71,9 @@ The client checks browser storage before fetching. If the app has already refres
 - BS/AD conversion is limited to BS 1975-2099.
 - Full official 2084 lunar festival data should be updated only when a public patro is announced.
 - Free licensed monthly Nepali Rashifal feed has not been found; do not republish Nepali publisher horoscope text without permission.
-- Current macOS package targets macOS 13 Ventura or later and is unsigned and not notarized.
+- September 2026 research found free DevDarsha Rashifal/Panchang endpoints, but its [terms](https://platform.devdarsha.com/terms) require a white-label agreement for applications that pass API calls through to users. [ShubhAI](https://www.shubh.live/developers) publishes a free keyed Panchang API without sufficiently explicit redistribution terms. Neither is enabled without written rights and a server-side key.
+- No authoritative BS 2084 government/patro release was located as of September 27, 2026. Keep 2084 lunar festivals visibly provisional until one is published.
+- Current macOS package targets macOS 13 Ventura or later and is unsigned and not notarized. Hardened runtime and Electron JIT entitlements are configured for a future signed build.
 
 ## Verification
 

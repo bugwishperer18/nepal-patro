@@ -1005,6 +1005,9 @@ let calendarMode = ["bs", "ad"].includes(storedCalendarMode) ? storedCalendarMod
 let appTheme = ["light", "dark"].includes(storedTheme) ? storedTheme : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 let sidebarConverterMode = "bs";
 let activeHoroscopePeriod = "daily";
+let dayModalReturnFocus = null;
+let toolModalReturnFocus = null;
+let commandModalReturnFocus = null;
 
 const calendarGrid = document.querySelector("#calendarGrid");
 const monthLabel = document.querySelector("#monthLabel");
@@ -1093,6 +1096,8 @@ const translations = {
     cachedToday: "Cached today",
     fallbackData: "Fallback data",
     sourceNeedsReview: "Source needs review",
+    sourceStale: "Published data is stale",
+    skipToContent: "Skip to main content",
     verifiedRangeShort: "Verified: BS 1975 - 2099",
     advisory: "Advisory",
     calendarReliabilityNotice: "Major 2083 public holidays are aligned with Nepal's Ministry of Home Affairs notice where available. Panchanga and lunar-festival detail is still advisory and should be confirmed with an official patro for religious decisions.",
@@ -1396,6 +1401,8 @@ const translations = {
     cachedToday: "आजको क्यास",
     fallbackData: "बैकल्पिक डाटा",
     sourceNeedsReview: "स्रोत जाँच आवश्यक",
+    sourceStale: "प्रकाशित डाटा पुरानो छ",
+    skipToContent: "मुख्य सामग्रीमा जानुहोस्",
     verifiedRangeShort: "प्रमाणित: वि.सं. १९७५ - २०९९",
     advisory: "सल्लाह",
     calendarReliabilityNotice: "उपलब्ध ठाउँमा प्रमुख २०८३ सार्वजनिक बिदा नेपाल सरकार गृह मन्त्रालयको सूचनासँग मिलाइएको छ। पञ्चाङ्ग र चन्द्रमाससँग जोडिएका चाडपर्व विवरण सल्लाहात्मक छन्; धार्मिक निर्णयका लागि आधिकारिक पात्रोसँग पुष्टि गर्नुहोस्।",
@@ -3297,14 +3304,27 @@ function renderFreshness() {
     ["Rashifal", horoscopeReference?.updatedAt || "", health.horoscope]
   ];
   rows.forEach(([label, value, sourceHealth]) => {
-    const item = makeElement("div", `freshness-item ${sourceHealth?.status === "fallback" ? "needs-review" : ""}`);
+    const healthClass = sourceHealth?.status === "fallback" ? "needs-review" : sourceHealth?.status === "stale" ? "is-stale" : "";
+    const item = makeElement("div", `freshness-item ${healthClass}`.trim());
     item.append(makeElement("span", "", localizeToolText(label)));
     const valueText = value ? localizeToolPreviewValue(value) : today ? t("cachedToday") : t("fallbackData");
-    item.append(makeElement("strong", "", sourceHealth?.status === "fallback" ? `${valueText} · ${t("sourceNeedsReview")}` : valueText));
+    const healthMessage = sourceHealth?.status === "fallback"
+      ? t("sourceNeedsReview")
+      : sourceHealth?.status === "stale"
+        ? t("sourceStale")
+        : "";
+    item.append(makeElement("strong", "", healthMessage ? `${valueText} · ${healthMessage}` : valueText));
     container.append(item);
   });
   const hasFallbackSource = Object.values(health).some((item) => item?.status === "fallback");
-  const status = hasFallbackSource ? t("sourceNeedsReview") : source.includes("api") || source === "live-api" ? t("freshToday") : today ? t("cachedToday") : t("fallbackData");
+  const hasStaleSource = Object.values(health).some((item) => item?.status === "stale");
+  const status = hasFallbackSource
+    ? t("sourceNeedsReview")
+    : hasStaleSource
+      ? t("sourceStale")
+      : source.includes("api") || source === "live-api"
+        ? t("freshToday")
+        : today ? t("cachedToday") : t("fallbackData");
   document.querySelector("#refreshStatus").textContent = status;
 }
 
@@ -3315,7 +3335,8 @@ function renderSourcePanel(targetId, rows) {
   }
   clearNode(panel);
   rows.filter(Boolean).forEach((row) => {
-    const card = makeElement("article", `source-card ${row.status === "fallback" ? "needs-review" : ""}`);
+    const healthClass = row.status === "fallback" ? "needs-review" : row.status === "stale" ? "is-stale" : "";
+    const card = makeElement("article", `source-card ${healthClass}`.trim());
     const text = document.createElement("div");
     text.append(makeElement("span", "eyebrow", row.label));
     text.append(makeElement("strong", "", row.title));
@@ -3587,6 +3608,7 @@ function renderCommandList() {
 }
 
 function openCommandPalette() {
+  commandModalReturnFocus = document.activeElement;
   commandBackdrop.hidden = false;
   document.body.style.overflow = "hidden";
   commandSearch.value = "";
@@ -3597,6 +3619,8 @@ function openCommandPalette() {
 function closeCommandPalette() {
   commandBackdrop.hidden = true;
   document.body.style.overflow = "";
+  commandModalReturnFocus?.isConnected && commandModalReturnFocus.focus();
+  commandModalReturnFocus = null;
 }
 
 function renderHoroscope() {
@@ -4109,6 +4133,7 @@ function runSidebarConversion() {
 }
 
 function openToolModal(tool) {
+  toolModalReturnFocus = document.activeElement;
   const previewGrid = document.querySelector("#toolPreviewGrid");
   document.querySelector("#toolTitle").textContent = localizeToolText(tool.title);
   document.querySelector("#toolDescription").textContent = localizeToolText(tool.description);
@@ -4127,9 +4152,11 @@ function openToolModal(tool) {
   });
   toolBackdrop.hidden = false;
   document.body.style.overflow = "hidden";
+  requestAnimationFrame(() => document.querySelector("#closeToolModal")?.focus());
 }
 
 function openDayModal(month, data) {
+  dayModalReturnFocus = document.activeElement;
   activeDay = `${month.year}-${month.name}-${data.day}`;
   document.querySelector("#modalNepaliDay").textContent = calendarMode === "ad" ? data.englishDay : formatBsNumber(data.day);
   document.querySelector("#modalMonth").textContent = calendarMode === "ad"
@@ -4154,16 +4181,41 @@ function openDayModal(month, data) {
   document.querySelector("#saveNote").textContent = t("saveNote");
   modalBackdrop.hidden = false;
   document.body.style.overflow = "hidden";
+  requestAnimationFrame(() => document.querySelector("#closeModal")?.focus());
 }
 
 function closeModal() {
   modalBackdrop.hidden = true;
   document.body.style.overflow = "";
+  dayModalReturnFocus?.isConnected && dayModalReturnFocus.focus();
+  dayModalReturnFocus = null;
 }
 
 function closeToolModal() {
   toolBackdrop.hidden = true;
   document.body.style.overflow = "";
+  toolModalReturnFocus?.isConnected && toolModalReturnFocus.focus();
+  toolModalReturnFocus = null;
+}
+
+function trapDialogFocus(event, backdrop) {
+  if (event.key !== "Tab" || backdrop.hidden) {
+    return;
+  }
+  const focusable = [...backdrop.querySelectorAll("button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])")]
+    .filter((element) => !element.hidden && element.getClientRects().length);
+  if (!focusable.length) {
+    return;
+  }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 function syncMonthView(index) {
@@ -4301,7 +4353,9 @@ function navigateToSection(sectionId, options = {}) {
   });
   target.classList.add("section-focus");
   window.scrollTo({ top: 0, left: 0, behavior: options.instant ? "auto" : "smooth" });
-  target.focus({ preventScroll: true });
+  if (options.focus !== false) {
+    target.focus({ preventScroll: true });
+  }
   updateActiveNav();
 }
 
@@ -4451,6 +4505,10 @@ toolBackdrop.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  const activeBackdrop = !commandBackdrop.hidden ? commandBackdrop : !modalBackdrop.hidden ? modalBackdrop : !toolBackdrop.hidden ? toolBackdrop : null;
+  if (activeBackdrop) {
+    trapDialogFocus(event, activeBackdrop);
+  }
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
     openCommandPalette();
@@ -4566,13 +4624,13 @@ document.querySelectorAll("[data-refresh-button]").forEach((button) => {
 });
 
 window.addEventListener("hashchange", () => {
-  navigateToSection(getCurrentSectionId(), { instant: true });
+  navigateToSection(getCurrentSectionId(), { instant: true, focus: false });
 });
 window.addEventListener("load", () => {
   if (!window.location.hash || window.location.hash === "#") {
     window.scrollTo({ top: 0, left: 0 });
   } else {
-    navigateToSection(getCurrentSectionId(), { instant: true });
+    navigateToSection(getCurrentSectionId(), { instant: true, focus: false });
   }
 });
 

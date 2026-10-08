@@ -1,9 +1,9 @@
-const SHELL_CACHE = "nepal-patro-shell-v1";
+const SHELL_CACHE = "nepal-patro-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=28",
-  "./app.js?v=28",
+  "./styles.css?v=29",
+  "./app.js?v=29",
   "./data/daily-data.js?v=26",
   "./vendor/remotemerge-nepali-date-converter/ndc-browser.js",
   "./manifest.webmanifest",

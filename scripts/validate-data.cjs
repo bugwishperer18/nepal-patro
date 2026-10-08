@@ -28,6 +28,16 @@ function validateDailyData() {
   assert(JSON.stringify(dailyData.forex.rates.map(([code]) => code)) === JSON.stringify(requiredCurrencies), "forex ordering changed");
   assert(dailyApi._internal.validateForex(dailyData.forex), "forex data failed validation");
   assert(dailyApi._internal.validateGold(dailyData.gold), "gold data failed validation");
+  const staleGold = dailyApi._internal.healthParsed("Gold fixture", {
+    updatedAt: "Friday, May 08, 2026 - 10:45 AM",
+    preview: [["Gold Hallmark - tola", "Nrs. 298,600.00"]]
+  }, 4);
+  assert(staleGold.status === "stale", "old daily gold data must be marked stale");
+  const currentGold = dailyApi._internal.healthParsed("Gold fixture", {
+    updatedAt: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kathmandu" }).format(new Date()),
+    preview: [["Gold Hallmark - tola", "Nrs. 298,600.00"]]
+  }, 4);
+  assert(currentGold.status === "live", "current gold data must remain live");
   assert(dailyApi._internal.validateFuel(dailyData.fuel), "fuel data failed validation");
   const fuelFixture = dailyApi._internal.parseFuel("(Kathmandu, Pokhara, Dipayal) Petrol(MS):NRs 200.0/L Diesel(HSD):NRs 200.0/L LP Gas:NRs 2060.0/cyl (Price applicable within 15KM) Retail Selling Price effective Date 2083.04.17(2026.08.02)");
   assert(fuelFixture.rows[0][1] === "NRs 200.0/L", "NOC petrol parser changed");
@@ -89,6 +99,9 @@ function validateSecuritySurface() {
   assert(/nodeIntegration:\s*false/.test(electron), "Electron nodeIntegration must stay disabled");
   assert(/sandbox:\s*true/.test(electron), "Electron sandbox must stay enabled");
   assert(/minimumSystemVersion:\s*"13\.0\.0"/.test(read("electron-builder.yml")), "Electron 44 package must declare macOS 13 minimum support");
+  assert(/hardenedRuntime:\s*true/.test(read("electron-builder.yml")), "macOS packages must keep hardened runtime enabled");
+  assert(fs.existsSync(path.join(root, "electron/entitlements.mac.plist")), "macOS signing entitlements are missing");
+  assert(/com\.apple\.security\.cs\.allow-jit/.test(read("electron/entitlements.mac.plist")), "Electron macOS entitlements must allow JIT");
   assert(/setPermissionRequestHandler/.test(electron), "Electron must deny unexpected permission requests");
   assert(/function openExternalSafely/.test(electron), "Electron external links must go through a safe protocol check");
   assert(!/shell\.openExternal\(url\)/.test(electron), "Electron must not open unvalidated URLs");
