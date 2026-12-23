@@ -3242,6 +3242,10 @@ dd {
   backdrop-filter: none;
 }
 
+#shubha-sait [hidden] {
+  display: none;
+}
+
 .modal-backdrop[hidden] {
   display: none;
 }

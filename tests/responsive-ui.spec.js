@@ -134,3 +134,10 @@ test("loan and land calculators show correct results", async ({ page }) => {
   await page.goto("/#loan-calculator");
   await expect(page.locator("#loan-calculator")).toContainText(/NPR [1-9]/);
 });
+
+test("unreliable auspicious dates stay hidden behind a notice", async ({ page }) => {
+  await page.goto("/#shubha-sait");
+  await expect(page.locator("#saitCorrectionNotice")).toBeVisible();
+  await expect(page.locator(".sait-planner-panel")).toBeHidden();
+  await expect(page.locator("#saitRows")).toBeHidden();
+});
