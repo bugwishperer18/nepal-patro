@@ -402,12 +402,17 @@ function parseMarket(text) {
     || "";
   const section = normalized.match(/कृषि उपज ईकाइ न्यूनतम अधिकतम औसत([\s\S]*?)(?:कालीमाटी फलफूल|गणेशमान सिंह|द्रुत लिङ्कहरू)/)?.[1] || "";
   const rows = [["Published", updatedAt]];
-  const rowPattern = /(.+?)(के\.?जी\.?|केजी|के जी|दर्जन|प्रति गोटा)\s*रू\s*([०-९\d,.]+)\s*रू\s*([०-९\d,.]+)\s*रू\s*([०-९\d,.]+)/g;
+  // The source sometimes hides zero-width characters inside a unit. Item names can need them, so only units are cleaned.
+  const hidden = "[\\u200B-\\u200D\\u2060\\uFEFF]*";
+  const rowPattern = new RegExp(
+    `(.+?)(के${hidden}[. ]?${hidden}जी${hidden}\\.?|दर्जन|प्रति गोटा)${hidden}\\s*रू\\s*([०-९\\d,.]+)\\s*रू\\s*([०-९\\d,.]+)\\s*रू\\s*([०-९\\d,.]+)`,
+    "g"
+  );
   let match;
 
   while ((match = rowPattern.exec(section)) && rows.length < 140) {
     const label = match[1].trim();
-    const unit = match[2].replace(/\s+/g, " ").trim();
+    const unit = match[2].replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").replace(/\s+/g, " ").trim();
     const low = match[3].trim();
     const high = match[4].trim();
     const avg = match[5].trim();
