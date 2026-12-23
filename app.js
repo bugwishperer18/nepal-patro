@@ -1030,17 +1030,6 @@ const dailyDataVersionKey = "nepalPatro:dailyDataVersion:v2";
 const dailyDataCacheKey = "nepalPatro:dailyDataCache:v2";
 const incompleteDataRetryMs = 30 * 60 * 1000;
 const dataSourceStatusKey = "nepalPatro:dailyDataSource";
-const landUnitSqft = {
-  ropani: 5476,
-  aana: 342.25,
-  paisa: 85.5625,
-  daam: 21.390625,
-  bigha: 72900,
-  kattha: 3645,
-  dhur: 182.25,
-  sqft: 1,
-  sqm: 10.763910416709722
-};
 let dailyDataSnapshot = window.NEPAL_PATRO_DAILY_DATA || null;
 let goldSilverRows = window.NEPAL_PATRO_DAILY_DATA?.gold?.preview || tools.find((tool) => tool.title === "Gold & Silver Rate")?.preview || [];
 let goldUpdatedAt = window.NEPAL_PATRO_DAILY_DATA?.gold?.updatedAt || "Thursday, May 07, 2026 - 10:45 AM";
@@ -2244,75 +2233,6 @@ function addMonths(date, monthsToAdd) {
 
 function getNumberValue(id) {
   return Number(document.querySelector(`#${id}`)?.value || 0);
-}
-
-function calculateEmi(principal, annualRate, months) {
-  const safePrincipal = Math.max(0, Number(principal) || 0);
-  const safeMonths = Math.max(1, Math.round(Number(months) || 1));
-  const monthlyRate = Math.max(0, Number(annualRate) || 0) / 12 / 100;
-  const emi = monthlyRate === 0
-    ? safePrincipal / safeMonths
-    : safePrincipal * monthlyRate * ((1 + monthlyRate) ** safeMonths) / (((1 + monthlyRate) ** safeMonths) - 1);
-  const total = emi * safeMonths;
-  return {
-    emi,
-    interest: Math.max(0, total - safePrincipal),
-    total,
-    months: safeMonths
-  };
-}
-
-function calculateAffordablePrincipal(emi, annualRate, months) {
-  const safeEmi = Math.max(0, Number(emi) || 0);
-  const safeMonths = Math.max(1, Math.round(Number(months) || 1));
-  const monthlyRate = Math.max(0, Number(annualRate) || 0) / 12 / 100;
-  if (monthlyRate === 0) {
-    return safeEmi * safeMonths;
-  }
-  return safeEmi * ((((1 + monthlyRate) ** safeMonths) - 1) / (monthlyRate * ((1 + monthlyRate) ** safeMonths)));
-}
-
-function calculateRecurringFutureValue(payment, annualRate, periods, periodsPerYear) {
-  const safePayment = Math.max(0, Number(payment) || 0);
-  const safePeriods = Math.max(0, Math.round(Number(periods) || 0));
-  const safePeriodsPerYear = Math.max(1, Number(periodsPerYear) || 1);
-  const periodicRate = Math.max(0, Number(annualRate) || 0) / safePeriodsPerYear / 100;
-  const maturity = periodicRate === 0
-    ? safePayment * safePeriods
-    : safePayment * ((((1 + periodicRate) ** safePeriods) - 1) / periodicRate);
-  return {
-    maturity,
-    invested: safePayment * safePeriods,
-    returns: Math.max(0, maturity - (safePayment * safePeriods)),
-    periods: safePeriods
-  };
-}
-
-function calculateCumulativeFd(principal, annualRate, months, compoundsPerYear) {
-  const safePrincipal = Math.max(0, Number(principal) || 0);
-  const safeMonths = Math.max(1, Math.round(Number(months) || 1));
-  const frequency = Math.max(1, Number(compoundsPerYear) || 1);
-  const annual = Math.max(0, Number(annualRate) || 0) / 100;
-  const maturity = safePrincipal * ((1 + annual / frequency) ** (frequency * safeMonths / 12));
-  return {
-    maturity,
-    returns: Math.max(0, maturity - safePrincipal),
-    months: safeMonths
-  };
-}
-
-function calculatePayoutFd(principal, annualRate, months, payoutsPerYear) {
-  const safePrincipal = Math.max(0, Number(principal) || 0);
-  const safeMonths = Math.max(1, Math.round(Number(months) || 1));
-  const frequency = Math.max(1, Number(payoutsPerYear) || 1);
-  const annual = Math.max(0, Number(annualRate) || 0) / 100;
-  const payout = safePrincipal * annual / frequency;
-  const totalInterest = safePrincipal * annual * (safeMonths / 12);
-  return {
-    payout,
-    totalInterest,
-    months: safeMonths
-  };
 }
 
 function getFinanceDateValue(id) {
@@ -3755,12 +3675,6 @@ function renderPanchangDetails() {
     [t("panchangTimeWindows"), t("dailyGuidance"), t("panchangTimeWindowsNote")],
     [t("calendarEventsCoverage"), t("sourceReference"), t("calendarEventsCoverageNote")]
   ]);
-}
-
-function addDays(date, days) {
-  const next = new Date(date);
-  next.setDate(next.getDate() + days);
-  return next;
 }
 
 function getSaitAvoidOptions() {

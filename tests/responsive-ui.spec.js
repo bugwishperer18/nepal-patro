@@ -124,3 +124,13 @@ test("saved prices are labelled and rechecked after a source recovers", async ({
   await expect(page.locator("#fuelUpdatedText")).toContainText("via Hamro Patro");
   expect(calls).toBe(2);
 });
+
+test("loan and land calculators show correct results", async ({ page }) => {
+  await page.goto("/#land-converter");
+  await page.locator("[data-land-unit='ropani']").fill("2");
+  await expect(page.locator("[data-land-unit='aana']")).toHaveValue("32");
+  await expect(page.locator("#landSummary")).toContainText("10,952 sq.ft");
+
+  await page.goto("/#loan-calculator");
+  await expect(page.locator("#loan-calculator")).toContainText(/NPR [1-9]/);
+});
