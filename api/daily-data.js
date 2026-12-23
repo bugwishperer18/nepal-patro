@@ -209,24 +209,51 @@ function validateForex(data) {
       && Number(sell) >= Number(buy));
 }
 
+function findGoldPrice(node, symbol, unit) {
+  if (!node || typeof node !== "object") {
+    return null;
+  }
+  if (node.symbol === symbol && Array.isArray(node.prices)) {
+    const match = node.prices.find(({ name } = {}) => name === unit)?.price;
+    if (Number(match?.price) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(match.date || "")) {
+      return match;
+    }
+  }
+  for (const child of Object.values(node)) {
+    const found = findGoldPrice(child, symbol, unit);
+    if (found) return found;
+  }
+  return null;
+}
+
+function formatGoldPrice(entry) {
+  return entry
+    ? `Nrs. ${Number(entry.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    : "";
+}
+
 function parseGold(text) {
-  const normalized = cleanText(text);
-  const hallmark = normalized.match(/Gold Hallmark\s*-\s*tola[\s\S]{0,80}?(Nrs\.\s*[\d,]+(?:\.\d+)?)/i)?.[1];
-  const silver = normalized.match(/Silver\s*-\s*tola[\s\S]{0,80}?(Nrs\.\s*[\d,]+(?:\.\d+)?)/i)?.[1];
-  const hallmark10g = normalized.match(/Gold Hallmark\s*-\s*10g[\s\S]{0,80}?(Nrs\.\s*[\d,]+(?:\.\d+)?)/i)?.[1];
-  const silver10g = normalized.match(/Silver\s*-\s*10g[\s\S]{0,80}?(Nrs\.\s*[\d,]+(?:\.\d+)?)/i)?.[1];
-  const updated = normalized.match(/Last Updated:\s*([^]+?)(?:Gold Hallmark|$)/i)?.[1]?.trim();
+  // Hamro Patro ships its page data as JSON. English unit names carry AD dates; Nepali ones carry BS dates.
+  const json = String(text || "").match(/<script[^>]*id="hp-bootstrap"[^>]*>([\s\S]*?)<\/script>/i)?.[1];
+  if (!json) {
+    throw new Error("Hamro Patro page data was not found");
+  }
+  const pageData = JSON.parse(json);
+  const hallmark = findGoldPrice(pageData, "HALMARK", "1 tola");
+  const silver = findGoldPrice(pageData, "SILVER", "1 tola");
+  // Show the older date if gold and silver were published on different days.
+  const updated = hallmark && silver ? [hallmark.date, silver.date].sort()[0] : "";
   const preview = [
-    ["Gold Hallmark - tola", hallmark],
-    ["Silver - tola", silver],
-    ["Gold Hallmark - 10g", hallmark10g],
-    ["Silver - 10g", silver10g],
+    ["Gold Hallmark - tola", formatGoldPrice(hallmark)],
+    ["Silver - tola", formatGoldPrice(silver)],
+    ["Gold Hallmark - 10g", formatGoldPrice(findGoldPrice(pageData, "HALMARK", "10 gms"))],
+    ["Silver - 10g", formatGoldPrice(findGoldPrice(pageData, "SILVER", "10 gms"))],
     ["Last updated", updated]
   ].filter(([, value]) => value);
 
   return {
-    insight: hallmark || "",
-    updatedAt: updated || "",
+    insight: formatGoldPrice(hallmark),
+    updatedAt: updated,
     preview
   };
 }

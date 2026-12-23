@@ -98,6 +98,30 @@ function validateParserFallbacks() {
   assert(completeForex.value.rates[0][3] === "148.17", "forex buy rate parser changed");
   const partialForex = load(forexRows.slice(0, -1).join(" "), api.parseForex, api.validateForex);
   assert(partialForex.health.status === "fallback", "forex with a missing currency must report fallback");
+
+  const goldPage = (date) => {
+    const price = (name, value, day) => ({ name, price: { date: day, price: value }, history: [] });
+    const data = {
+      npSegment: { items: [{ symbol: "HALMARK", prices: [price("१ तोला", 245100, "2083-09-07")] }] },
+      enSegment: {
+        items: [
+          { symbol: "SILVER", prices: [price("1 tola", 3060, date), price("10 gms", 2623.5, date)] },
+          { symbol: "HALMARK", prices: [price("10 gms", 210135, date), price("1 tola", 245100, date)] }
+        ]
+      }
+    };
+    return `<main>Gold</main><script id="hp-bootstrap" type="application/json">${JSON.stringify(data)}</script>`;
+  };
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kathmandu" }).format(new Date());
+  const gold = load(goldPage(today), api.parseGold, api.validateGold, 4);
+  assert(gold.health.status === "live", "current gold page data must parse as live");
+  assert(gold.value.updatedAt === today, "gold must use the AD date");
+  const goldRows = Object.fromEntries(gold.value.preview);
+  assert(goldRows["Gold Hallmark - tola"] === "Nrs. 245,100.00", "gold tola price parser changed");
+  assert(goldRows["Gold Hallmark - 10g"] === "Nrs. 210,135.00", "gold 10g price parser changed");
+  assert(goldRows["Silver - tola"] === "Nrs. 3,060.00", "silver tola price parser changed");
+  assert(goldRows["Silver - 10g"] === "Nrs. 2,623.50", "silver 10g price parser changed");
+  assert(load(goldPage("2026-01-01"), api.parseGold, api.validateGold, 4).health.status === "stale", "old gold page data must be marked stale");
 }
 
 function validateSecuritySurface() {
