@@ -761,6 +761,51 @@ function useParsedSource(result, parser, validator, fallbackValue, sourceName, m
   }
 }
 
+const savedPriceTtlSeconds = 30 * 24 * 60 * 60;
+
+async function openPriceStore() {
+  const { getCache } = await import("@vercel/functions");
+  return getCache();
+}
+
+function withTimeLimit(work, limitMs) {
+  let timer;
+  const limit = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Price store timed out")), limitMs);
+  });
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer));
+}
+
+// Keeps each successful read, and returns the last one when a source fails.
+// The store can drop entries early, so the bundled prices stay as the final fallback.
+async function withLastGoodPrices(key, current, validator, { openStore = openPriceStore, limitMs = 1000 } = {}) {
+  const storeKey = `nepal-patro:last-good:v1:${key}`;
+  try {
+    if (current.health.status === "live") {
+      await withTimeLimit(openStore().then((store) => store.set(storeKey, { value: current.value, via: current.health.via }, { ttl: savedPriceTtlSeconds })), limitMs);
+      return current;
+    }
+    if (current.health.status !== "fallback") {
+      return current;
+    }
+    const saved = await withTimeLimit(openStore().then((store) => store.get(storeKey)), limitMs);
+    if (!validator(saved?.value)) {
+      return current;
+    }
+    return {
+      value: saved.value,
+      health: {
+        ...current.health,
+        savedCopy: "last-good",
+        updatedAt: saved.value.updatedAt,
+        ...(saved.via ? { via: saved.via } : {})
+      }
+    };
+  } catch {
+    return current;
+  }
+}
+
 function chooseFuelSource(nocResult, backupResult) {
   const official = useParsedSource(nocResult, parseFuel, validateFuel, fallback.fuel, "NOC fuel");
   if (official.health.status !== "fallback") {
@@ -799,10 +844,12 @@ async function buildDailyData() {
     safeFetch("https://kalimatimarket.gov.np/price"),
     safeFetch("https://www.hamropatro.com/rashifal")
   ]);
-  const forex = useParsedSource(forexHtml, parseForex, validateForex, fallback.forex, "NRB forex", 4);
-  const gold = useParsedSource(goldHtml, parseGold, validateGold, fallback.gold, "Hamro Patro gold", 4);
-  const fuel = chooseFuelSource(fuelHtml, fuelBackupHtml);
-  const market = useParsedSource(marketHtml, parseMarket, validateMarket, fallback.market, "Kalimati market");
+  const [forex, gold, fuel, market] = await Promise.all([
+    withLastGoodPrices("forex", useParsedSource(forexHtml, parseForex, validateForex, fallback.forex, "NRB forex", 4), validateForex),
+    withLastGoodPrices("gold", useParsedSource(goldHtml, parseGold, validateGold, fallback.gold, "Hamro Patro gold", 4), validateGold),
+    withLastGoodPrices("fuel", chooseFuelSource(fuelHtml, fuelBackupHtml), validateFuel),
+    withLastGoodPrices("market", useParsedSource(marketHtml, parseMarket, validateMarket, fallback.market, "Kalimati market"), validateMarket)
+  ]);
   let panchang;
   try {
     const calculated = await calculatePanchangReference();
@@ -924,6 +971,7 @@ module.exports._internal = {
   parseNocFuelJson,
   parseHamroFuel,
   chooseFuelSource,
+  withLastGoodPrices,
   cacheControlFor,
   parseMarket,
   parsePanchangReference,
