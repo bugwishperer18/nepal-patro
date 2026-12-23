@@ -60,7 +60,7 @@ npm run audit:tooling
 
 The guardrail script validates daily data shape, required forex ordering, parser validators, security headers, API CORS/rate-limit protections, Electron hardening flags, vendored converter presence, and converter-range claims.
 
-The production audit blocks moderate-or-higher findings. The tooling audit blocks high-or-critical findings; Electron Builder currently carries a development-only `sprintf-js` moderate advisory for which the reviewed advisory lists no patched release. It is not included in the deployed website or packaged application runtime.
+The production audit blocks moderate-or-higher findings. The tooling audit blocks high-or-critical findings. As of December 23, 2026, `npm audit` reports 0 vulnerabilities for both.
 
 ## Deploy
 
