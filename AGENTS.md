@@ -48,6 +48,8 @@ For private-repository deployments, use the GitHub-verified commit identity `bug
 - Panchang: `panchang-ts` MIT calculation for Kathmandu, Nepal.
 - Rashifal: Free Horoscope API can provide hosted English daily/weekly/monthly text. Nepali/yearly guidance remains original advisory content unless a license-clear Nepali feed is configured. Do not copy Nepali publisher horoscope text into the app.
 
+When forex, gold, fuel, or market data cannot be read, the API returns the last successful read from Vercel Runtime Cache (`withLastGoodPrices`), then the bundled data. Both keep the `fallback` status.
+
 All remote data must show source-health/fallback state instead of silently presenting stale bundled data as live.
 
 ## Product Patterns

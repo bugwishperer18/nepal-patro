@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- When a price source is down, the app shows the last prices it read successfully, with their real date, instead of the older prices built into the app
+
 ## 1.0.2 (2026-12-23)
 
 - Forex rates now come from Nepal Rastra Bank's official exchange rate API, with its web page as backup and up to three tries when the bank's site drops a connection
