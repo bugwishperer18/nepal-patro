@@ -642,10 +642,6 @@ let marketRows = tools.find((tool) => tool.market)?.preview || [];
 let marketUpdatedAt = window.NEPAL_PATRO_DAILY_DATA?.market?.updatedAt || "बैशाख २४, २०८३";
 let panchangReference = window.NEPAL_PATRO_DAILY_DATA?.panchang || null;
 let horoscopeReference = window.NEPAL_PATRO_DAILY_DATA?.horoscope || null;
-const goldHistory = [314000, 318000, 316000, 322000, 315000, 311000, 309000, 296000, 286000, 294000, 290000, 298600];
-const silverHistory = [4860, 4920, 5010, 4980, 5060, 5120, 5080, 5155, 5090, 5180, 5115, 5155];
-const bullionHistoryDates = ["Apr 27", "Apr 28", "Apr 29", "Apr 30", "May 1", "May 2", "May 3", "May 4", "May 5", "May 6", "May 7", "May 8"];
-
 const horoscopeData = {
   mesh: {
     ne: "मेष", en: "Mesh", icon: "♈", color: "Orange", number: "2", mantra: "ॐ हनुमते नमः", dasha: "Mars discipline",
@@ -1149,8 +1145,6 @@ const translations = {
     dailyBullion: "Daily bullion",
     goldSilverPrice: "Gold / Silver Price",
     nepaliRupees: "NPR",
-    goldHallmarkTola: "Gold Hallmark - Tola",
-    silverTola: "Silver - Tola",
     marketRates: "Kalimati wholesale",
     vegetableFruitRates: "Vegetable and Fruit wholesale rates",
     fuelPrices: "Nepal Oil Corporation",
@@ -1454,8 +1448,6 @@ const translations = {
     dailyBullion: "दैनिक सुनचाँदी",
     goldSilverPrice: "सुन / चाँदी मूल्य",
     nepaliRupees: "नेरु",
-    goldHallmarkTola: "छापावाल सुन - तोला",
-    silverTola: "चाँदी - तोला",
     marketRates: "कालीमाटी थोक",
     vegetableFruitRates: "तरकारी तथा फलफूल थोक दर",
     fuelPrices: "नेपाल आयल निगम",
@@ -3128,74 +3120,6 @@ function renderRates() {
   });
 }
 
-function drawLineChart(svg, values, color, unitPrefix = "", labels = []) {
-  clearNode(svg);
-  const width = 520;
-  const height = 220;
-  const pad = 34;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const spread = max - min || 1;
-  const points = values.map((value, index) => {
-    const x = pad + (index * (width - pad * 2)) / (values.length - 1);
-    const y = height - pad - ((value - min) / spread) * (height - pad * 2);
-    return [x, y, value];
-  });
-  [min, Math.round((min + max) / 2), max].forEach((tick) => {
-    const y = height - pad - ((tick - min) / spread) * (height - pad * 2);
-    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    line.setAttribute("x1", String(pad));
-    line.setAttribute("x2", String(width - pad));
-    line.setAttribute("y1", String(y));
-    line.setAttribute("y2", String(y));
-    line.setAttribute("class", "chart-grid-line");
-    svg.append(line);
-    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    text.setAttribute("x", "8");
-    text.setAttribute("y", String(y + 4));
-    text.setAttribute("class", "chart-tick");
-    text.textContent = `${unitPrefix}${tick.toLocaleString("en-US")}`;
-    svg.append(text);
-  });
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", points.map(([x, y], index) => `${index === 0 ? "M" : "L"} ${x} ${y}`).join(" "));
-  path.setAttribute("class", "chart-line");
-  path.setAttribute("stroke", color);
-  svg.append(path);
-  points.forEach(([x, y, value], index) => {
-    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    circle.setAttribute("cx", String(x));
-    circle.setAttribute("cy", String(y));
-    circle.setAttribute("r", "4.5");
-    circle.setAttribute("class", "chart-dot");
-    circle.setAttribute("fill", color);
-    circle.tabIndex = 0;
-    circle.style.cursor = "pointer";
-    circle.addEventListener("click", () => showChartTooltip(svg, x, y, labels[index] || `Day ${index + 1}`, `${unitPrefix}${value.toLocaleString("en-US")}`));
-    circle.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        showChartTooltip(svg, x, y, labels[index] || `Day ${index + 1}`, `${unitPrefix}${value.toLocaleString("en-US")}`);
-      }
-    });
-    svg.append(circle);
-  });
-}
-
-function showChartTooltip(svg, x, y, date, price) {
-  const host = svg.closest(".price-chart");
-  let tooltip = host.querySelector(".chart-tooltip");
-  if (!tooltip) {
-    tooltip = makeElement("div", "chart-tooltip");
-    host.append(tooltip);
-  }
-  tooltip.textContent = `${date} · ${price}`;
-  tooltip.style.left = `${Math.min(82, Math.max(12, (x / 520) * 100))}%`;
-  tooltip.style.top = `${Math.min(78, Math.max(16, (y / 220) * 100))}%`;
-  tooltip.classList.add("show");
-  setTimeout(() => tooltip.classList.remove("show"), 2800);
-}
-
 function renderGoldSilver() {
   const rows = document.querySelector("#goldSilverRows");
   clearNode(rows);
@@ -3210,13 +3134,7 @@ function renderGoldSilver() {
     rows.append(row);
   });
 
-  const firstPrice = goldSilverRows.find(([label]) => label === "Gold Hallmark - tola")?.[1] || "";
-  const silverPrice = goldSilverRows.find(([label]) => label === "Silver - tola")?.[1] || "";
   document.querySelector("#goldUpdatedText").textContent = `${localizeToolText("Last updated")}: ${localizeToolPreviewValue(goldUpdatedAt)}`;
-  document.querySelector("#goldChartValue").textContent = localizeToolPreviewValue(firstPrice);
-  document.querySelector("#silverChartValue").textContent = localizeToolPreviewValue(silverPrice);
-  drawLineChart(document.querySelector("#goldLineChart"), goldHistory, "#315f9f", "Rs ", bullionHistoryDates);
-  drawLineChart(document.querySelector("#silverLineChart"), silverHistory, "#767a86", "Rs ", bullionHistoryDates);
 }
 
 function renderMarket() {
