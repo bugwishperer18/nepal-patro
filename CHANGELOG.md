@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.0.0 (not yet tagged)
+## 1.0.0 (2026-12-23)
 
-First planned release of Nepal Patro, a no-login Nepali calendar and daily utility app.
+First tagged release of Nepal Patro, a no-login Nepali calendar and daily utility app.
 
 ### Included
 
@@ -13,16 +13,17 @@ First planned release of Nepal Patro, a no-login Nepali calendar and daily utili
 - Rashifal and auspicious time planner
 - English and Nepali interface, with light and dark themes
 - Installable web app that opens offline
-- Optional macOS desktop build for macOS 13 or later
+- Optional macOS desktop app for macOS 13 or later, built from source
 
 ### Reliability and privacy
 
 - Stale and fallback data is labelled instead of being shown as live
 - Notes and preferences stay in the browser, with no login or analytics
 - GitHub Actions checks data rules, dependencies, and desktop, tablet, and mobile layouts
+- Patched dependencies used to build the macOS app
 
 ### Known limits
 
 - BS 2084 lunar festivals are provisional until an official patro is published
-- The macOS build is unsigned and not notarized
+- The macOS app is unsigned and not notarized, and this release has no prebuilt download
 - Rates, panchang, and calculators are planning aids. Confirm important decisions with an official source
