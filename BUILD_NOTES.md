@@ -208,8 +208,8 @@ env ELECTRON_BUILDER_CACHE="$PWD/.cache/electron-builder" npm run dist:mac
 Expected artifacts:
 
 ```text
-dist/Nepal-Patro-1.0.2-arm64.dmg
-dist/Nepal-Patro-1.0.2-x64.dmg
+dist/Nepal-Patro-1.0.3-arm64.dmg
+dist/Nepal-Patro-1.0.3-x64.dmg
 ```
 
 The current Electron 44 package requires macOS 13 Ventura or later. It is unsigned and not notarized. Apple Developer signing and notarization should be added before public macOS distribution outside personal testing.
