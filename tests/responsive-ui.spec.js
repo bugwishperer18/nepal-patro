@@ -84,3 +84,43 @@ test("visible interactive controls have an accessible label", async ({ page }) =
     .map((element) => `${element.tagName.toLowerCase()}#${element.id}.${element.className}`));
   expect(unnamed).toEqual([]);
 });
+
+test("saved prices are labelled and rechecked after a source recovers", async ({ page }) => {
+  let calls = 0;
+  let recovered = false;
+  await page.route("**/api/daily-data*", async (route) => {
+    calls += 1;
+    const data = structuredClone(require("../data/daily-data.json"));
+    Object.values(data.sourceHealth).forEach((item) => { item.status = "live"; });
+    if (!recovered) {
+      data.sourceHealth.gold.status = "fallback";
+    }
+    data.sourceHealth.fuel.via = "Hamro Patro";
+    await route.fulfill({ json: data });
+  });
+
+  await page.goto("/#gold-silver");
+  await expect(page.locator("#fuelUpdatedText")).toContainText("via Hamro Patro");
+  await expect(page.locator("#goldUpdatedText .saved-price-note")).toHaveText("Saved prices, not live");
+  await expect(page.locator("#fuelUpdatedText .saved-price-note")).toHaveCount(0);
+  await expect.poll(() => calls).toBe(1);
+
+  await page.reload();
+  await expect(page.locator("#goldUpdatedText .saved-price-note")).toBeVisible();
+  expect(calls).toBe(1);
+
+  recovered = true;
+  await page.evaluate(() => {
+    const key = "nepalPatro:dailyDataCache:v2";
+    const cached = JSON.parse(localStorage.getItem(key));
+    cached.savedAt -= 31 * 60 * 1000;
+    localStorage.setItem(key, JSON.stringify(cached));
+  });
+  await page.reload();
+  await expect.poll(() => calls).toBe(2);
+  await expect(page.locator("#goldUpdatedText .saved-price-note")).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.locator("#fuelUpdatedText")).toContainText("via Hamro Patro");
+  expect(calls).toBe(2);
+});

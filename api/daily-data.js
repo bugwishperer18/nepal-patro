@@ -209,7 +209,7 @@ function validateForex(data) {
       && Number(sell) >= Number(buy));
 }
 
-function findGoldPrice(node, symbol, unit) {
+function findHamroPrice(node, symbol, unit) {
   if (!node || typeof node !== "object") {
     return null;
   }
@@ -220,39 +220,43 @@ function findGoldPrice(node, symbol, unit) {
     }
   }
   for (const child of Object.values(node)) {
-    const found = findGoldPrice(child, symbol, unit);
+    const found = findHamroPrice(child, symbol, unit);
     if (found) return found;
   }
   return null;
 }
 
-function formatGoldPrice(entry) {
+function formatNprPrice(entry) {
   return entry
     ? `Nrs. ${Number(entry.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     : "";
 }
 
-function parseGold(text) {
-  // Hamro Patro ships its page data as JSON. English unit names carry AD dates; Nepali ones carry BS dates.
+// Hamro Patro ships its page data as JSON. English unit names carry AD dates; Nepali ones carry BS dates.
+function parseHamroPageData(text) {
   const json = String(text || "").match(/<script[^>]*id="hp-bootstrap"[^>]*>([\s\S]*?)<\/script>/i)?.[1];
   if (!json) {
     throw new Error("Hamro Patro page data was not found");
   }
-  const pageData = JSON.parse(json);
-  const hallmark = findGoldPrice(pageData, "HALMARK", "1 tola");
-  const silver = findGoldPrice(pageData, "SILVER", "1 tola");
+  return JSON.parse(json);
+}
+
+function parseGold(text) {
+  const pageData = parseHamroPageData(text);
+  const hallmark = findHamroPrice(pageData, "HALMARK", "1 tola");
+  const silver = findHamroPrice(pageData, "SILVER", "1 tola");
   // Show the older date if gold and silver were published on different days.
   const updated = hallmark && silver ? [hallmark.date, silver.date].sort()[0] : "";
   const preview = [
-    ["Gold Hallmark - tola", formatGoldPrice(hallmark)],
-    ["Silver - tola", formatGoldPrice(silver)],
-    ["Gold Hallmark - 10g", formatGoldPrice(findGoldPrice(pageData, "HALMARK", "10 gms"))],
-    ["Silver - 10g", formatGoldPrice(findGoldPrice(pageData, "SILVER", "10 gms"))],
+    ["Gold Hallmark - tola", formatNprPrice(hallmark)],
+    ["Silver - tola", formatNprPrice(silver)],
+    ["Gold Hallmark - 10g", formatNprPrice(findHamroPrice(pageData, "HALMARK", "10 gms"))],
+    ["Silver - 10g", formatNprPrice(findHamroPrice(pageData, "SILVER", "10 gms"))],
     ["Last updated", updated]
   ].filter(([, value]) => value);
 
   return {
-    insight: formatGoldPrice(hallmark),
+    insight: formatNprPrice(hallmark),
     updatedAt: updated,
     preview
   };
@@ -323,6 +327,18 @@ function parseFuel(text) {
     throw new Error("NOC retail page omitted a required price or effective date");
   }
   return buildFuelData(petrol, diesel, lpg, effectiveDate.replaceAll(".", "-"));
+}
+
+// Backup for when NOC refuses the hosted app. Hamro Patro republishes NOC's prices.
+function parseHamroFuel(text) {
+  const pageData = parseHamroPageData(text);
+  const [petrol, diesel, lpg] = ["Petrol", "Diesel", "Lpg"]
+    .map((unit) => findHamroPrice(pageData, "Kathmandu_Pokhara_Dipayal", unit));
+  if (!petrol || !diesel || !lpg) {
+    throw new Error("Hamro Patro fuel page omitted a required price");
+  }
+  const updated = [petrol.date, diesel.date, lpg.date].sort()[0];
+  return buildFuelData(Number(petrol.price).toFixed(2), Number(diesel.price).toFixed(2), Number(lpg.price).toFixed(2), updated);
 }
 
 function validateFuel(data) {
@@ -705,8 +721,30 @@ function useParsedSource(result, parser, validator, fallbackValue, sourceName, m
   }
 }
 
+function chooseFuelSource(nocResult, backupResult) {
+  const official = useParsedSource(nocResult, parseFuel, validateFuel, fallback.fuel, "NOC fuel");
+  if (official.health.status !== "fallback") {
+    return official;
+  }
+  const backup = useParsedSource(backupResult, parseHamroFuel, validateFuel, fallback.fuel, "Hamro Patro fuel");
+  if (backup.health.status === "fallback") {
+    return official;
+  }
+  return {
+    value: backup.value,
+    health: { ...backup.health, via: "Hamro Patro", reason: `NOC unavailable: ${official.health.reason}` }
+  };
+}
+
+function cacheControlFor(data) {
+  const hasFallback = Object.values(data.sourceHealth).some((item) => item.status === "fallback");
+  return hasFallback
+    ? "public, s-maxage=600, stale-while-revalidate=60"
+    : "public, s-maxage=3600, stale-while-revalidate=600";
+}
+
 async function buildDailyData() {
-  const [forexHtml, goldHtml, fuelHtml, marketHtml, rashifalHtml] = await Promise.allSettled([
+  const [forexHtml, goldHtml, fuelHtml, fuelBackupHtml, marketHtml, rashifalHtml] = await Promise.allSettled([
     safeFetch("https://www.nrb.org.np/forex/"),
     safeFetch("https://www.hamropatro.com/gold"),
     safeFetchFirst([
@@ -715,12 +753,13 @@ async function buildDailyData() {
       "https://noc.org.np/retailprice",
       "https://www.noc.org.np/pages?id=2"
     ]),
+    safeFetch("https://www.hamropatro.com/en/fuel"),
     safeFetch("https://kalimatimarket.gov.np/price"),
     safeFetch("https://www.hamropatro.com/rashifal")
   ]);
   const forex = useParsedSource(forexHtml, parseForex, validateForex, fallback.forex, "NRB forex");
   const gold = useParsedSource(goldHtml, parseGold, validateGold, fallback.gold, "Hamro Patro gold", 4);
-  const fuel = useParsedSource(fuelHtml, parseFuel, validateFuel, fallback.fuel, "NOC fuel");
+  const fuel = chooseFuelSource(fuelHtml, fuelBackupHtml);
   const market = useParsedSource(marketHtml, parseMarket, validateMarket, fallback.market, "Kalimati market");
   let panchang;
   try {
@@ -812,11 +851,11 @@ module.exports = async function handler(request, response) {
 
   try {
     const data = await buildDailyData();
-    response.setHeader("Cache-Control", isManualRefresh ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=43200");
+    response.setHeader("Cache-Control", isManualRefresh ? "no-store" : cacheControlFor(data));
     response.setHeader("Content-Type", "application/json; charset=utf-8");
     response.status(200).json(data);
   } catch {
-    response.setHeader("Cache-Control", isManualRefresh ? "no-store" : "public, s-maxage=3600");
+    response.setHeader("Cache-Control", isManualRefresh ? "no-store" : "public, s-maxage=600");
     response.status(200).json({
       ...fallback,
       updatedAt: fallback.updatedAt,
@@ -838,6 +877,9 @@ module.exports._internal = {
   parseGold,
   parseFuel,
   parseNocFuelJson,
+  parseHamroFuel,
+  chooseFuelSource,
+  cacheControlFor,
   parseMarket,
   parsePanchangReference,
   calculatePanchangReference,
