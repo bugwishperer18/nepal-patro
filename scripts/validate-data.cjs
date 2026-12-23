@@ -175,6 +175,38 @@ function validateFuelBackup() {
   assert(seconds("live") <= 3600, "live responses must refresh at least hourly");
 }
 
+async function validateSavedPrices() {
+  const { withLastGoodPrices, validateForex, cacheControlFor } = dailyApi._internal;
+  const entries = new Map();
+  let ttl;
+  const openStore = async () => ({
+    get: async (key) => entries.get(key),
+    set: async (key, value, options) => { entries.set(key, value); ttl = options.ttl; }
+  });
+  const run = (current, open = openStore) => withLastGoodPrices("forex", current, validateForex, { openStore: open, limitMs: 20 });
+  const good = { ...dailyData.forex, updatedAt: "2026-12-20", badge: "Updated 2026-12-20" };
+  const live = { value: good, health: { source: "NRB forex", status: "live" } };
+  const failed = { value: dailyData.forex, health: { source: "NRB forex", status: "fallback", reason: "fetch failed" } };
+
+  assert((await run(failed)) === failed, "without a saved copy the bundled prices must be used");
+  assert((await run(live)) === live && entries.size === 1 && ttl === 2592000, "a live read must be saved for 30 days");
+  const restored = await run(failed);
+  assert(restored.value.updatedAt === "2026-12-20", "a failed source must use the last successful read");
+  assert(restored.health.status === "fallback" && restored.health.updatedAt === "2026-12-20", "a saved copy must keep its real date and never count as live");
+  assert(cacheControlFor({ sourceHealth: { forex: restored.health } }).includes("s-maxage=600"), "a saved copy must be checked again soon");
+
+  await run({ value: good, health: { source: "NRB forex", status: "live", via: "Backup site" } });
+  assert((await run(failed)).health.via === "Backup site", "a saved copy must keep naming the site it came from");
+
+  const stale = { value: good, health: { source: "NRB forex", status: "stale" } };
+  entries.clear();
+  assert((await run(stale)) === stale && entries.size === 0, "stale prices must not replace the saved copy");
+  entries.set("nepal-patro:last-good:v1:forex", { value: { updatedAt: "2026-12-20", rates: [] } });
+  assert((await run(failed)) === failed, "a damaged saved copy must be ignored");
+  assert((await run(failed, async () => { throw new Error("store down"); })) === failed, "a broken store must not break prices");
+  assert((await run(live, () => new Promise(() => {}))) === live, "a slow store must not hold up prices");
+}
+
 async function validateRetries() {
   const { safeFetchFirst } = dailyApi._internal;
   const tried = [];
@@ -403,6 +435,7 @@ async function main() {
   validateParserFallbacks();
   validateFuelBackup();
   await validateRetries();
+  await validateSavedPrices();
   validateSecuritySurface();
   validateShareAssets();
   validateConverterClaims();
