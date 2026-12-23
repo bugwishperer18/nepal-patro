@@ -73,7 +73,7 @@ function validateParserFallbacks() {
     { status: "fulfilled", value: text }, parser, validator, "bundled", "Fixture", maxAgeDays
   );
   const sources = [
-    ["forex", api.parseForex, api.validateForex],
+    ["forex", api.parseForex, api.validateForex, 4],
     ["gold", api.parseGold, api.validateGold, 4],
     ["fuel", api.parseFuel, api.validateFuel],
     ["market", api.parseMarket, api.validateMarket]
@@ -84,7 +84,10 @@ function validateParserFallbacks() {
     assert(result.value === "bundled", `${name} must return bundled data when no prices are found`);
   });
 
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kathmandu" }).format(new Date());
+  const longToday = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", month: "long", day: "numeric", year: "numeric" }).format(new Date());
   const forexRows = [
+    `Showing Exchange Rate for ${longToday}`,
     "USD (U.S. Dollar) 1 148.17 148.77",
     "EUR (European Euro) 1 158.76 159.41",
     "GBP (UK Pound Sterling) 1 189.43 190.20",
@@ -98,6 +101,27 @@ function validateParserFallbacks() {
   assert(completeForex.value.rates[0][3] === "148.17", "forex buy rate parser changed");
   const partialForex = load(forexRows.slice(0, -1).join(" "), api.parseForex, api.validateForex);
   assert(partialForex.health.status === "fallback", "forex with a missing currency must report fallback");
+  assert(completeForex.value.updatedAt === today, "forex page must use the date NRB published");
+  assert(load(forexRows.slice(1).join(" "), api.parseForex, api.validateForex).health.status === "fallback", "forex page without a date must report fallback");
+
+  const nrbDay = (date, usd, codes = ["JPY", "USD", "EUR", "GBP", "AUD", "CAD", "CNY", "INR"]) => ({
+    date,
+    rates: codes.map((iso3) => ({
+      currency: { iso3, unit: iso3 === "JPY" ? 10 : 1 },
+      buy: iso3 === "USD" ? usd : "9.17",
+      sell: iso3 === "USD" ? "200.00" : "9.21"
+    }))
+  });
+  const nrbFeed = (...payload) => JSON.stringify({ status: { code: 200 }, data: { payload } });
+  const loadForex = (text) => load(text, api.parseForex, api.validateForex, 4);
+  const feed = loadForex(nrbFeed(nrbDay("2026-01-01", "140.00"), nrbDay(today, "148.17"), nrbDay("2999-01-01", "199.00")));
+  assert(feed.health.status === "live" && feed.value.updatedAt === today, "NRB feed must use the latest day that is not in the future");
+  assert(feed.value.rates.map((row) => row[0]).join() === "USD,CNY,EUR,GBP,JPY,AUD,CAD", "NRB feed must keep the currency order without INR");
+  assert(feed.value.rates[0].slice(2).join() === "1,148.17,200.00" && feed.value.rates[4][2] === "10", "NRB feed rates or units changed");
+  assert(loadForex(nrbFeed(nrbDay("2026-01-01", "140.00"))).health.status === "stale", "old NRB rates must be marked stale");
+  assert(loadForex(nrbFeed(nrbDay(today, "148.17", ["USD"]))).health.status === "fallback", "incomplete NRB rates must report fallback");
+  assert(loadForex(nrbFeed()).health.status === "fallback", "an empty NRB feed must report fallback");
+  assert(api.nrbForexUrl("2027-01-03").endsWith("from=2026-12-27&to=2027-01-03"), "NRB feed must ask for the last seven days");
 
   const goldPage = (date) => {
     const price = (name, value, day) => ({ name, price: { date: day, price: value }, history: [] });
@@ -112,7 +136,6 @@ function validateParserFallbacks() {
     };
     return `<main>Gold</main><script id="hp-bootstrap" type="application/json">${JSON.stringify(data)}</script>`;
   };
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kathmandu" }).format(new Date());
   const gold = load(goldPage(today), api.parseGold, api.validateGold, 4);
   assert(gold.health.status === "live", "current gold page data must parse as live");
   assert(gold.value.updatedAt === today, "gold must use the AD date");
@@ -150,6 +173,23 @@ function validateFuelBackup() {
   const seconds = (status) => Number(api.cacheControlFor({ sourceHealth: { fuel: { status } } }).match(/s-maxage=(\d+)/)[1]);
   assert(seconds("fallback") <= 900, "responses with fallback data must not be cached for long");
   assert(seconds("live") <= 3600, "live responses must refresh at least hourly");
+}
+
+async function validateRetries() {
+  const { safeFetchFirst } = dailyApi._internal;
+  const tried = [];
+  const result = await safeFetchFirst(["a", "b", "a"], {
+    pauseMs: 1,
+    fetchUrl: async (url) => {
+      tried.push(url);
+      if (tried.length < 3) throw new Error("dropped");
+      return "ok";
+    }
+  });
+  assert(result === "ok" && tried.join() === "a,b,a", "a dropped source must be tried again in order");
+  let message = "";
+  await safeFetchFirst(["a", "b"], { fetchUrl: async (url) => { throw new Error(url); } }).catch((error) => { message = error.message; });
+  assert(message === "b", "when every try fails, the last error must be reported");
 }
 
 function validateSecuritySurface() {
@@ -352,6 +392,7 @@ async function main() {
   validateDailyData();
   validateParserFallbacks();
   validateFuelBackup();
+  await validateRetries();
   validateSecuritySurface();
   validateShareAssets();
   validateConverterClaims();
