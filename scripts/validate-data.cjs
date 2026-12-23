@@ -190,6 +190,16 @@ async function validateRetries() {
   let message = "";
   await safeFetchFirst(["a", "b"], { fetchUrl: async (url) => { throw new Error(url); } }).catch((error) => { message = error.message; });
   assert(message === "b", "when every try fails, the last error must be reported");
+  let slowTries = 0;
+  await safeFetchFirst(["a", "b", "c"], {
+    retryWithinMs: 5,
+    fetchUrl: async () => {
+      slowTries += 1;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      throw new Error("slow");
+    }
+  }).catch(() => {});
+  assert(slowTries === 1, "a slow source must not start new tries past the time limit");
 }
 
 function validateSecuritySurface() {
