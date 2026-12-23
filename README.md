@@ -4,7 +4,7 @@ A modern Nepali calendar, panchang, forex, bullion, market-rate, and date-conver
 
 ## Features
 
-- Full 2083 BS calendar views with the first month of 2084 BS.
+- Full 2083 and 2084 BS calendar views with the calculated tithi, nakshatra, yoga, karana and moon sign of every day. 2084 dates are marked as expected.
 - Clickable day details with festival, panchang, rashi, market notes, and personal notes.
 - Dedicated pages for Calendar, Events, Tools, Rates, Gold/Silver, Date Converter, and Panchang.
 - Nepali land metrics converter for Ropani, Aana, Paisa, Daam, Bigha, Kattha, Dhur, sq.ft, and sq.m.

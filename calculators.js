@@ -1,4 +1,4 @@
-// Pure loan, savings and land calculations. The page loads this file before app.js,
+// Pure loan, savings, land and day-window calculations. The page loads this file before app.js,
 // and scripts/validate-calculators.cjs tests it in Node.
 
 const landUnitSqft = {
@@ -82,6 +82,24 @@ function calculatePayoutFd(principal, annualRate, months, payoutsPerYear) {
   };
 }
 
+// Splits a day into its traditional windows. All values are minutes after midnight.
+function calculateDayWindows(sunrise, sunset, previousSunset, weekday) {
+  const dayMuhurta = (sunset - sunrise) / 15;
+  const nightMuhurta = (1440 - previousSunset + sunrise) / 15;
+  const eighth = (sunset - sunrise) / 8;
+  const span = (start, end) => [Math.round(start), Math.round(end)];
+  const part = (order) => span(sunrise + (order[weekday] - 1) * eighth, sunrise + order[weekday] * eighth);
+  return {
+    brahma: span(sunrise - 2 * nightMuhurta, sunrise - nightMuhurta),
+    abhijit: span(sunrise + 7 * dayMuhurta, sunrise + 8 * dayMuhurta),
+    vijaya: span(sunrise + 10 * dayMuhurta, sunrise + 11 * dayMuhurta),
+    godhuli: span(sunset - 24, sunset + 24),
+    rahu: part([8, 2, 7, 5, 6, 4, 3]),
+    yamaganda: part([5, 4, 3, 2, 1, 7, 6]),
+    gulika: part([7, 6, 5, 4, 3, 2, 1])
+  };
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     landUnitSqft,
@@ -89,6 +107,7 @@ if (typeof module !== "undefined") {
     calculateAffordablePrincipal,
     calculateRecurringFutureValue,
     calculateCumulativeFd,
-    calculatePayoutFd
+    calculatePayoutFd,
+    calculateDayWindows
   };
 }
