@@ -16,7 +16,7 @@ permissions:
 jobs:
   build-and-open:
     name: Build DMG and open the app
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - name: Check out repository
@@ -40,7 +40,8 @@ jobs:
         run: |
           ls -lh dist/*.dmg
           for dmg in dist/*.dmg; do hdiutil verify "$dmg"; done
-          hdiutil attach dist/Nepal-Patro-*-arm64.dmg -nobrowse -mountpoint /tmp/nepal-patro
+          arch=$([ "$(uname -m)" = "arm64" ] && echo arm64 || echo x64)
+          hdiutil attach dist/Nepal-Patro-*-"$arch".dmg -nobrowse -mountpoint /tmp/nepal-patro
           cp -R "/tmp/nepal-patro/Nepal Patro.app" "$RUNNER_TEMP/"
           hdiutil detach /tmp/nepal-patro
 
