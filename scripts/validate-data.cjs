@@ -67,6 +67,39 @@ function validateDailyData() {
   assert(dailyData.sourceHealth.horoscope, "horoscope sourceHealth is required");
 }
 
+function validateParserFallbacks() {
+  const api = dailyApi._internal;
+  const load = (text, parser, validator, maxAgeDays) => api.useParsedSource(
+    { status: "fulfilled", value: text }, parser, validator, "bundled", "Fixture", maxAgeDays
+  );
+  const sources = [
+    ["forex", api.parseForex, api.validateForex],
+    ["gold", api.parseGold, api.validateGold, 4],
+    ["fuel", api.parseFuel, api.validateFuel],
+    ["market", api.parseMarket, api.validateMarket]
+  ];
+  sources.forEach(([name, parser, validator, maxAgeDays]) => {
+    const result = load("<p>This page was redesigned.</p>", parser, validator, maxAgeDays);
+    assert(result.health.status === "fallback", `${name} must report fallback when no prices are found, got ${result.health.status}`);
+    assert(result.value === "bundled", `${name} must return bundled data when no prices are found`);
+  });
+
+  const forexRows = [
+    "USD (U.S. Dollar) 1 148.17 148.77",
+    "EUR (European Euro) 1 158.76 159.41",
+    "GBP (UK Pound Sterling) 1 189.43 190.20",
+    "AUD (Australian Dollar) 1 96.31 96.70",
+    "CAD (Canadian Dollar) 1 103.17 103.59",
+    "JPY (Japanese Yen) 10 9.17 9.21",
+    "CNY (Chinese Yuan) 1 22.10 22.19"
+  ];
+  const completeForex = load(forexRows.join(" "), api.parseForex, api.validateForex);
+  assert(completeForex.health.status === "live", "a complete forex table must parse as live");
+  assert(completeForex.value.rates[0][3] === "148.17", "forex buy rate parser changed");
+  const partialForex = load(forexRows.slice(0, -1).join(" "), api.parseForex, api.validateForex);
+  assert(partialForex.health.status === "fallback", "forex with a missing currency must report fallback");
+}
+
 function validateSecuritySurface() {
   const app = read("app.js");
   const html = read("index.html");
@@ -265,6 +298,7 @@ function monthSeedMonthNumber(name) {
 
 async function main() {
   validateDailyData();
+  validateParserFallbacks();
   validateSecuritySurface();
   validateShareAssets();
   validateConverterClaims();
