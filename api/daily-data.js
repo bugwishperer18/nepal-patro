@@ -140,7 +140,7 @@ async function safeFetch(url) {
       signal: controller.signal,
       headers: {
         "accept": "text/html,application/json,text/plain;q=0.9,*/*;q=0.8",
-        "user-agent": "NepalPatro/1.0 (+https://github.com/BugWhisperer/nepal-patro)"
+        "user-agent": "NepalPatro/1.0 (+https://github.com/bugwishperer18/nepal-patro)"
       }
     });
     if (!response.ok) {
@@ -152,11 +152,14 @@ async function safeFetch(url) {
   }
 }
 
-async function safeFetchFirst(urls) {
+async function safeFetchFirst(urls, { pauseMs = 0, fetchUrl = safeFetch } = {}) {
   let lastError;
-  for (const url of urls) {
+  for (const [index, url] of urls.entries()) {
+    if (index && pauseMs) {
+      await new Promise((resolve) => setTimeout(resolve, pauseMs));
+    }
     try {
-      return await safeFetch(url);
+      return await fetchUrl(url);
     } catch (error) {
       lastError = error;
     }
@@ -174,8 +177,44 @@ function cleanText(value) {
     .trim();
 }
 
+function buildForexData(rates, updated) {
+  return {
+    badge: updated ? `Updated ${updated}` : "",
+    updatedAt: updated,
+    rates
+  };
+}
+
+// Official feed: https://www.nrb.org.np/api-docs-v1/
+function nrbForexUrl(today = todayInNepal()) {
+  const from = new Date(Date.parse(`${today}T00:00:00Z`) - 7 * 86400000).toISOString().slice(0, 10);
+  return `https://www.nrb.org.np/api/forex/v1/rates?page=1&per_page=10&from=${from}&to=${today}`;
+}
+
+function parseNrbForexJson(text, today = todayInNepal()) {
+  const payload = JSON.parse(text)?.data?.payload;
+  const latest = (Array.isArray(payload) ? payload : [])
+    .filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day?.date || "") && day.date <= today && Array.isArray(day.rates))
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (!latest) {
+    throw new Error("NRB forex API returned no current rates");
+  }
+  const rates = currencyOrder.map((code) => {
+    const rate = latest.rates.find((item) => item?.currency?.iso3 === code);
+    return [code, currencyLabels[code], String(rate?.currency?.unit || ""), String(rate?.buy || ""), String(rate?.sell || "")];
+  });
+  return buildForexData(rates, latest.date);
+}
+
 function parseForex(text) {
-  const normalized = cleanText(text);
+  const source = String(text || "").trim();
+  if (source.startsWith("{")) {
+    return parseNrbForexJson(source);
+  }
+
+  const normalized = cleanText(source);
+  const published = Date.parse(`${normalized.match(/Exchange Rate for ([A-Z][a-z]+ \d{1,2}, 20\d{2})/)?.[1]} UTC`);
+  const updated = Number.isNaN(published) ? "" : new Date(published).toISOString().slice(0, 10);
   const rows = currencyOrder.map((code) => {
     const pattern = new RegExp(`${code}[\\s\\S]{0,160}?(\\d+)\\s+(\\d+(?:\\.\\d+)?)\\s+(\\d+(?:\\.\\d+)?)`, "i");
     const match = normalized.match(pattern);
@@ -188,11 +227,7 @@ function parseForex(text) {
     ];
   });
 
-  return {
-    badge: `Updated ${todayInNepal()}`,
-    updatedAt: todayInNepal(),
-    rates: rows
-  };
+  return buildForexData(rows, updated);
 }
 
 function numberFromPrice(value) {
@@ -201,7 +236,8 @@ function numberFromPrice(value) {
 }
 
 function validateForex(data) {
-  return Array.isArray(data?.rates)
+  return /^20\d{2}-\d{2}-\d{2}$/.test(data?.updatedAt || "")
+    && Array.isArray(data?.rates)
     && data.rates.length === currencyOrder.length
     && data.rates.every(([code, , unit, buy, sell]) => currencyOrder.includes(code)
       && Number(unit) > 0
@@ -745,7 +781,8 @@ function cacheControlFor(data) {
 
 async function buildDailyData() {
   const [forexHtml, goldHtml, fuelHtml, fuelBackupHtml, marketHtml, rashifalHtml] = await Promise.allSettled([
-    safeFetch("https://www.nrb.org.np/forex/"),
+    // NRB's server drops connections for a few seconds at a time, so pause and try again.
+    safeFetchFirst([nrbForexUrl(), "https://www.nrb.org.np/forex/", nrbForexUrl()], { pauseMs: 1500 }),
     safeFetch("https://www.hamropatro.com/gold"),
     safeFetchFirst([
       "https://beta.noc.org.np/api/retail-prices",
@@ -757,7 +794,7 @@ async function buildDailyData() {
     safeFetch("https://kalimatimarket.gov.np/price"),
     safeFetch("https://www.hamropatro.com/rashifal")
   ]);
-  const forex = useParsedSource(forexHtml, parseForex, validateForex, fallback.forex, "NRB forex");
+  const forex = useParsedSource(forexHtml, parseForex, validateForex, fallback.forex, "NRB forex", 4);
   const gold = useParsedSource(goldHtml, parseGold, validateGold, fallback.gold, "Hamro Patro gold", 4);
   const fuel = chooseFuelSource(fuelHtml, fuelBackupHtml);
   const market = useParsedSource(marketHtml, parseMarket, validateMarket, fallback.market, "Kalimati market");
@@ -874,6 +911,9 @@ module.exports = async function handler(request, response) {
 
 module.exports._internal = {
   parseForex,
+  parseNrbForexJson,
+  nrbForexUrl,
+  safeFetchFirst,
   parseGold,
   parseFuel,
   parseNocFuelJson,
