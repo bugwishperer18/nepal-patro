@@ -50,7 +50,7 @@ The client checks browser storage before fetching. If the app has complete data 
 
 | Area | Source | Notes |
 | --- | --- | --- |
-| Forex | NRB | `USD`, `CNY`, `EUR`, `GBP`, `JPY`, `AUD`, `CAD`; no INR |
+| Forex | NRB exchange rate API, then the NRB forex page | `USD`, `CNY`, `EUR`, `GBP`, `JPY`, `AUD`, `CAD`; no INR |
 | Gold/Silver | Hamro Patro | Use `Gold Hallmark - tola` as primary |
 | Fuel | NOC structured retail-price API, then official pages, then Hamro Patro's copy of NOC prices | `Kathmandu, Pokhara, Dipayal`; petrol, diesel, LP Gas |
 | Vegetables/Fruit | Kalimati | Daily wholesale section |
