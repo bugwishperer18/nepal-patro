@@ -179,14 +179,12 @@ function parseForex(text) {
   const rows = currencyOrder.map((code) => {
     const pattern = new RegExp(`${code}[\\s\\S]{0,160}?(\\d+)\\s+(\\d+(?:\\.\\d+)?)\\s+(\\d+(?:\\.\\d+)?)`, "i");
     const match = normalized.match(pattern);
-    const fallbackRow = fallback.forex.rates.find(([fallbackCode]) => fallbackCode === code);
-    const unit = code === "JPY" ? "10" : "1";
     return [
       code,
       currencyLabels[code],
-      match?.[1] || fallbackRow?.[2] || unit,
-      match?.[2] || fallbackRow?.[3] || "",
-      match?.[3] || fallbackRow?.[4] || ""
+      match?.[1] || "",
+      match?.[2] || "",
+      match?.[3] || ""
     ];
   });
 
@@ -218,20 +216,17 @@ function parseGold(text) {
   const hallmark10g = normalized.match(/Gold Hallmark\s*-\s*10g[\s\S]{0,80}?(Nrs\.\s*[\d,]+(?:\.\d+)?)/i)?.[1];
   const silver10g = normalized.match(/Silver\s*-\s*10g[\s\S]{0,80}?(Nrs\.\s*[\d,]+(?:\.\d+)?)/i)?.[1];
   const updated = normalized.match(/Last Updated:\s*([^]+?)(?:Gold Hallmark|$)/i)?.[1]?.trim();
-  const base = fallback.gold.preview;
-  const valueFor = (label) => base.find(([item]) => item === label)?.[1] || "";
   const preview = [
-    ["Gold Hallmark - tola", hallmark || valueFor("Gold Hallmark - tola")],
-    ["Gold Tajabi - tola", valueFor("Gold Tajabi - tola")],
-    ["Silver - tola", silver || valueFor("Silver - tola")],
-    ["Gold Hallmark - 10g", hallmark10g || valueFor("Gold Hallmark - 10g")],
-    ["Silver - 10g", silver10g || valueFor("Silver - 10g")],
-    ["Last updated", updated || valueFor("Last updated")]
-  ];
+    ["Gold Hallmark - tola", hallmark],
+    ["Silver - tola", silver],
+    ["Gold Hallmark - 10g", hallmark10g],
+    ["Silver - 10g", silver10g],
+    ["Last updated", updated]
+  ].filter(([, value]) => value);
 
   return {
-    insight: preview[0][1],
-    updatedAt: preview[5][1],
+    insight: hallmark || "",
+    updatedAt: updated || "",
     preview
   };
 }
@@ -321,8 +316,7 @@ function validateFuel(data) {
 function parseMarket(text) {
   const normalized = cleanText(text);
   const updatedAt = normalized.match(/संकलित दैनिक थोक मूल्य बारे जानकारी\s*-\s*वि\.सं\.\s*([^क]+?)\s*कृषि उपज/i)?.[1]?.trim()
-    || fallback.market.updatedAt
-    || todayInNepal();
+    || "";
   const section = normalized.match(/कृषि उपज ईकाइ न्यूनतम अधिकतम औसत([\s\S]*?)(?:कालीमाटी फलफूल|गणेशमान सिंह|द्रुत लिङ्कहरू)/)?.[1] || "";
   const rows = [["Published", updatedAt]];
   const rowPattern = /(.+?)(के\.?जी\.?|केजी|के जी|दर्जन|प्रति गोटा)\s*रू\s*([०-९\d,.]+)\s*रू\s*([०-९\d,.]+)\s*रू\s*([०-९\d,.]+)/g;
@@ -342,7 +336,7 @@ function parseMarket(text) {
   return {
     updatedAt,
     source: "https://kalimatimarket.gov.np/price",
-    preview: rows.length > 1 ? rows : fallback.market.preview || []
+    preview: rows
   };
 }
 
