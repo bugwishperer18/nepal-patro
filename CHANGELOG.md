@@ -3,6 +3,7 @@
 ## Unreleased
 
 - When a price source is down, the app shows the last prices it read successfully, with their real date, instead of the older prices built into the app
+- Custard apple and avocado appear as separate rows in market prices
 
 ## 1.0.2 (2026-12-23)
 

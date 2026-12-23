@@ -223,7 +223,7 @@ npm run audit:prod
 npm run audit:tooling
 ```
 
-The production dependency surface must remain clear at moderate severity. Build tooling must remain clear at high severity. As of October 8, 2026, Electron Builder's development-only dependency chain includes `sprintf-js` 1.1.3 under GHSA-hp3w-g68c-fv3c; the reviewed advisory lists no patched version. This dependency is not shipped in the website or packaged app runtime and should be upgraded as soon as its upstream chain publishes a fix.
+The production dependency surface must remain clear at moderate severity. Build tooling must remain clear at high severity. As of December 23, 2026, `npm audit` reports 0 vulnerabilities for both.
 
 Additional converter smoke checks were run for:
 
