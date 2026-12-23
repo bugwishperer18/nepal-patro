@@ -29,7 +29,7 @@
     <link rel="icon" type="image/png" href="build/icon.png">
     <link rel="apple-touch-icon" href="build/icon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="styles.css?v=31">
+    <link rel="stylesheet" href="styles.css?v=32">
   </head>
   <body>
     <a class="skip-link" href="#mainContent" data-i18n="skipToContent">Skip to main content</a>
@@ -704,7 +704,8 @@
             </div>
             <span class="section-badge">Kathmandu</span>
           </div>
-          <section class="sait-planner-panel" aria-labelledby="saitPlannerTitle">
+          <p class="notice-banner visible" id="saitCorrectionNotice" data-i18n="saitCorrecting">We found that the dates on this page did not follow the real tithi and nakshatra, so we have hidden them while we correct them. If you chose a date here, please check it with a priest or an official patro.</p>
+          <section class="sait-planner-panel" aria-labelledby="saitPlannerTitle" hidden>
             <div class="planner-panel-head">
               <div>
                 <h2 id="saitPlannerTitle" data-i18n="findAuspiciousDays">Find auspicious days</h2>
@@ -748,7 +749,7 @@
             <div class="sait-result-grid" id="saitPlannerResults"></div>
             <div class="sait-month-grid" id="saitMonthOutlook"></div>
           </section>
-          <div class="sait-grid" id="saitRows"></div>
+          <div class="sait-grid" id="saitRows" hidden></div>
           <p class="notice-banner visible" data-i18n="saitNotice">For marriage, bratabandha, griha prabesh and other sanskar-level decisions, confirm with a family priest or official patro before finalizing.</p>
         </section>
       </main>
@@ -850,6 +851,6 @@
     <script src="data/daily-data.js?v=26"></script>
     <script src="vendor/remotemerge-nepali-date-converter/ndc-browser.js"></script>
     <script src="calculators.js?v=1"></script>
-    <script src="app.js?v=32"></script>
+    <script src="app.js?v=33"></script>
   </body>
 </html>
