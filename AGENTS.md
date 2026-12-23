@@ -66,7 +66,8 @@ All remote data must show source-health/fallback state instead of silently prese
 
 - `scripts/validate-data.cjs` intentionally scans for unsafe sinks like `innerHTML`, `insertAdjacentHTML`, `eval`, and `new Function`. Build DOM nodes with `textContent`.
 - The BS/AD converter claim is limited to BS `1975-2099`; do not broaden marketing copy beyond the vendored library range.
-- 2084 lunar festivals should stay caveated until public patro data is available.
+- BS 2084 months carry `provisional: true` and must stay marked as expected until the government publishes the 2084 holiday list. Then correct the events and month lengths, and remove the flag.
+- Never derive tithi, nakshatra, yoga, karana or muhurat times from the day number. Use `data/panchang-days.js`, written by `npm run generate:panchang`. `scripts/validate-calendar.mjs` checks it and the festival dates against official lists.
 - Panchang/Shubha Sait are planning aids; high-stakes religious decisions must tell users to confirm with an official patro or priest.
 - Land and loan tools are calculators only; keep legal/financial confirmation notices.
 - If Playwright browser automation fails in the sandbox, use the already installed browser via an escalated shell command.
