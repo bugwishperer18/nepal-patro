@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 (2026-12-23)
+
+- Gold and silver prices are current again after Hamro Patro changed its page
+- Forex, gold, and market prices are labelled as fallback when a source page cannot be read
+- Removed the gold and silver charts, which showed fixed prices from April and May
+- Removed the Gold Tajabi row from live prices, because it always showed Nrs. 0.00
+- The Mac app is now built and opened on an Intel Mac before changes to it are merged. The Apple silicon app is built but has not been opened in testing
+
 ## 1.0.0 (2026-12-23)
 
 First tagged release of Nepal Patro, a no-login Nepali calendar and daily utility app.

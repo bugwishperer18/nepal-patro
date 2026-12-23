@@ -1446,15 +1446,10 @@ textarea:focus {
   font-weight: 600;
 }
 
-.gold-layout,
 .converter-page-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(320px, 0.92fr);
   gap: 24px;
-}
-
-.gold-layout {
-  grid-template-columns: minmax(320px, 0.82fr) minmax(0, 1fr);
 }
 
 .land-converter-grid {
@@ -1815,7 +1810,6 @@ textarea:focus {
 }
 
 .price-table,
-.price-chart,
 .converter-panel {
   border: 1px solid var(--line);
   border-radius: 24px;
@@ -1852,88 +1846,6 @@ textarea:focus {
   font-size: 1.08rem;
   font-weight: 700;
   text-align: right;
-}
-
-.price-chart {
-  min-height: 330px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 22px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(246, 250, 255, 0.78)),
-    var(--blue-tint);
-}
-
-.readable-chart {
-  min-height: 300px;
-}
-
-.chart-header span,
-.chart-header strong {
-  display: block;
-}
-
-.chart-header span {
-  color: var(--national-blue);
-  font-size: 1.24rem;
-  font-weight: 750;
-}
-
-.chart-header strong {
-  margin-top: 6px;
-  font-size: 1.7rem;
-  font-weight: 760;
-}
-
-.line-chart {
-  width: 100%;
-  height: auto;
-  margin-top: 12px;
-}
-
-.chart-grid-line {
-  stroke: rgba(49, 95, 159, 0.14);
-  stroke-width: 1;
-}
-
-.chart-tick {
-  fill: var(--muted);
-  font: 600 11px var(--font-ui);
-}
-
-.chart-line {
-  fill: none;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.chart-dot {
-  stroke: white;
-  stroke-width: 2.5;
-}
-
-.chart-tooltip {
-  position: absolute;
-  z-index: 3;
-  transform: translate(-50%, -115%);
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: var(--shadow-sm);
-  font-size: 0.78rem;
-  font-weight: 750;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 140ms ease, transform 140ms ease;
-}
-
-.chart-tooltip.show {
-  opacity: 1;
-  transform: translate(-50%, -130%);
 }
 
 .command-backdrop {
@@ -2597,12 +2509,10 @@ html[data-theme="dark"] .horoscope-plan-card {
 
 html[data-theme="dark"] .sait-score,
 html[data-theme="dark"] .eyebrow,
-html[data-theme="dark"] .last-updated,
-html[data-theme="dark"] .chart-tick {
+html[data-theme="dark"] .last-updated {
   color: var(--accent-strong);
 }
 
-html[data-theme="dark"] .chart-tooltip,
 html[data-theme="dark"] .modal-backdrop article,
 html[data-theme="dark"] .tool-modal,
 html[data-theme="dark"] .day-modal {
@@ -3631,7 +3541,6 @@ html[data-theme="dark"] .side-section,
 html[data-theme="dark"] .monthly-holidays,
 html[data-theme="dark"] .converter-panel,
 html[data-theme="dark"] .price-table,
-html[data-theme="dark"] .price-chart,
 html[data-theme="dark"] .table-shell,
 html[data-theme="dark"] .command-palette,
 html[data-theme="dark"] .nav-more-menu,
@@ -3646,8 +3555,7 @@ html[data-theme="dark"] .tool-modal {
 }
 
 html[data-theme="dark"] .hero-strip,
-html[data-theme="dark"] .sait-planner-panel,
-html[data-theme="dark"] .price-chart {
+html[data-theme="dark"] .sait-planner-panel {
   background:
     linear-gradient(135deg, rgba(54, 39, 45, 0.52), rgba(30, 45, 64, 0.56)),
     var(--paper-solid);
@@ -4068,7 +3976,6 @@ html[data-theme="dark"] .day-cell.today {
   .horoscope-detail-grid,
   .horoscope-meta,
   .horoscope-meta-card,
-  .gold-layout,
   .converter-page-grid,
   .land-converter-grid,
   .loan-compare-grid,

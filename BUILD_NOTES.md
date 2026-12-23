@@ -55,10 +55,7 @@ Nepal Patro is a modern Nepali calendar and daily utility app built as a static 
 - Uses `Gold Hallmark - tola` as the primary gold price.
 - Shows gold/silver rows in a table/card layout.
 - Includes last updated date/time.
-- Includes readable historical charts for:
-  - Gold Hallmark - Tola
-  - Silver - Tola
-- Chart points support hover/click tooltips with date and price.
+- Does not show price history until a source that allows reuse is available.
 
 ### Fuel
 
@@ -211,8 +208,8 @@ env ELECTRON_BUILDER_CACHE="$PWD/.cache/electron-builder" npm run dist:mac
 Expected artifacts:
 
 ```text
-dist/Nepal-Patro-1.0.0-arm64.dmg
-dist/Nepal-Patro-1.0.0-x64.dmg
+dist/Nepal-Patro-1.0.1-arm64.dmg
+dist/Nepal-Patro-1.0.1-x64.dmg
 ```
 
 The current Electron 44 package requires macOS 13 Ventura or later. It is unsigned and not notarized. Apple Developer signing and notarization should be added before public macOS distribution outside personal testing.
