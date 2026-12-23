@@ -27,7 +27,7 @@
     "node": "22.x"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
   },
