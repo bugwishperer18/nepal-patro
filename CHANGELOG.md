@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.0.3 (2026-12-23)
 
 - When a price source is down, the app shows the last prices it read successfully, with their real date, instead of the older prices built into the app
 - Custard apple and avocado appear as separate rows in market prices
+- Brahma Muhurta is now calculated from the length of the night. It was 25 to 68 minutes late before, depending on the season
+- The Mac app uses Electron 45
 
 ## 1.0.2 (2026-12-23)
 

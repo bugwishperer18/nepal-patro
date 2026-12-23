@@ -1,6 +1,6 @@
 {
   "name": "nepal-patro",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A modern Nepali calendar, rates, panchang, and date converter app.",
   "main": "electron/main.cjs",
   "scripts": {
@@ -27,19 +27,32 @@
     "node": "22.x"
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0",
-    "electron": "^44.4.5",
-    "electron-builder": "^26.0.12"
+    "@playwright/test": "1.66.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   },
   "dependencies": {
     "@vercel/functions": "^4.0.7",
-    "panchang-ts": "^5.3.0"
+    "panchang-ts": "5.4.0"
   },
   "overrides": {
     "tar@^7": "^8.1.12",
     "plist@^3": "^6.0.1",
     "minimatch@^9": "^11.0.22",
     "minimatch@^10": "^11.0.22",
-    "semver@^7": "^7.8.6"
+    "semver@^7": "^7.8.6",
+    "@electron/universal": {
+      "minimatch": "^11.0.22",
+      "plist": "^6.0.1",
+      "@electron/asar": {
+        "minimatch": "^3.1.5"
+      },
+      "dir-compare": {
+        "minimatch": "^3.1.5"
+      }
+    },
+    "@electron/osx-sign": {
+      "plist": "^6.0.1"
+    }
   }
 }

@@ -384,6 +384,9 @@ async function validateCalculatedPanchang() {
   assert(result.components?.nakshatra, "calculated Panchang must include nakshatra");
   assert(/^\d{2}:\d{2}$/.test(result.timings?.sunrise || ""), "calculated Panchang sunrise is invalid");
   assert(/^\d{2}:\d{2} - \d{2}:\d{2}$/.test(result.timings?.rahuKalam || ""), "calculated Panchang Rahu Kalam is invalid");
+  const minutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+  const brahmaLead = minutes(result.timings.sunrise) - minutes(result.timings.brahmaMuhurta || "");
+  assert(brahmaLead >= 80 && brahmaLead <= 115, "Brahma Muhurta must start two night muhurtas before sunrise");
 }
 
 function validateMonthLengths(monthSeed, DateConverter) {
