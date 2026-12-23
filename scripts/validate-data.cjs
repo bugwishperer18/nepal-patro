@@ -261,6 +261,22 @@ function validateSecuritySurface() {
   assert(packageJson.scripts?.["check:security:live"], "live security check script is missing from package.json");
 }
 
+function validateMarketUnits() {
+  const page = (rows) => `संकलित दैनिक थोक मूल्य बारे जानकारी - वि.सं. पुस ०८, २०८३ कृषि उपज ईकाइ न्यूनतम अधिकतम औसत ${rows} कालीमाटी फलफूल`;
+  const parse = (rows) => dailyApi._internal.parseMarket(page(rows)).preview.slice(1);
+  const custardApple = ["शरीफा", "के.जी · रू २००.०० - २५०.०० · औसत रू २२५.००"];
+  const avocado = ["आभोकाडो", "के.जी · रू २५०.०० - ३५०.०० · औसत रू ३००.००"];
+  assert(
+    JSON.stringify(parse("शरीफा के\u200d.जी रू २००.०० रू २५०.०० रू २२५.०० आभोकाडो के.जी रू २५०.०० रू ३५०.०० रू ३००.००")) === JSON.stringify([custardApple, avocado]),
+    "a hidden character in a unit must not merge two market rows"
+  );
+  const joined = "क\u200dष";
+  assert(parse(`${joined} केजी रू १०.०० रू २०.०० रू १५.००`)[0][0] === joined, "item names must keep their zero-width characters");
+  for (const unit of ["के.जी.", "के.जी", "केजी", "के जी", "दर्जन", "प्रति गोटा"]) {
+    assert(parse(`आलु ${unit} रू १०.०० रू २०.०० रू १५.००`)[0]?.[1].startsWith(`${unit} ·`), `market unit ${unit} must be recognised`);
+  }
+}
+
 function validateShareAssets() {
   const html = read("index.html");
   const manifest = read("manifest.webmanifest");
@@ -405,6 +421,7 @@ async function main() {
   await validateRetries();
   validateSecuritySurface();
   validateShareAssets();
+  validateMarketUnits();
   validateConverterClaims();
   validateCalendarEvents();
   await validateCalculatedPanchang();
