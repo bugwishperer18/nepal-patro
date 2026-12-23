@@ -1,0 +1,58 @@
+name: macOS app
+
+on:
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+      - electron-builder.yml
+      - electron/**
+      - .github/workflows/macos-app.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-open:
+    name: Build DMG and open the app
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build DMGs
+        run: npm run dist:mac -- --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Verify DMGs and copy the app
+        run: |
+          ls -lh dist/*.dmg
+          for dmg in dist/*.dmg; do hdiutil verify "$dmg"; done
+          arch=$([ "$(uname -m)" = "arm64" ] && echo arm64 || echo x64)
+          hdiutil attach dist/Nepal-Patro-*-"$arch".dmg -nobrowse -mountpoint /tmp/nepal-patro
+          cp -R "/tmp/nepal-patro/Nepal Patro.app" "$RUNNER_TEMP/"
+          hdiutil detach /tmp/nepal-patro
+
+      - name: Open the app and check the calendar
+        run: node scripts/check-macos-app.cjs "$RUNNER_TEMP/Nepal Patro.app/Contents/MacOS/Nepal Patro"
+
+      - name: Upload app screenshot
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-app-screenshot
+          path: test-results/macos-app.png
+          if-no-files-found: ignore
+          retention-days: 14
