@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.4 (2026-12-24)
 
 - The calendar now shows the real tithi, nakshatra, yoga, karana and moon sign of each day. Before, these came from the day number, and the tithi was right on only 21 of the 365 days of BS 2083
 - Shubha Sait now uses the real tithi, nakshatra and yoga, and shows each day's own muhurat times. It lowers the score when Rahu Kaal or another time to avoid overlaps the recommended time
