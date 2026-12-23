@@ -152,9 +152,13 @@ async function safeFetch(url) {
   }
 }
 
-async function safeFetchFirst(urls, { pauseMs = 0, fetchUrl = safeFetch } = {}) {
+async function safeFetchFirst(urls, { pauseMs = 0, retryWithinMs = Infinity, fetchUrl = safeFetch } = {}) {
+  const startedAt = Date.now();
   let lastError;
   for (const [index, url] of urls.entries()) {
+    if (index && Date.now() - startedAt > retryWithinMs) {
+      break;
+    }
     if (index && pauseMs) {
       await new Promise((resolve) => setTimeout(resolve, pauseMs));
     }
@@ -782,7 +786,8 @@ function cacheControlFor(data) {
 async function buildDailyData() {
   const [forexHtml, goldHtml, fuelHtml, fuelBackupHtml, marketHtml, rashifalHtml] = await Promise.allSettled([
     // NRB's server drops connections for a few seconds at a time, so pause and try again.
-    safeFetchFirst([nrbForexUrl(), "https://www.nrb.org.np/forex/", nrbForexUrl()], { pauseMs: 1500 }),
+    // No new try starts after 12 seconds, which keeps a hanging source from holding up the page.
+    safeFetchFirst([nrbForexUrl(), "https://www.nrb.org.np/forex/", nrbForexUrl()], { pauseMs: 1500, retryWithinMs: 12000 }),
     safeFetch("https://www.hamropatro.com/gold"),
     safeFetchFirst([
       "https://beta.noc.org.np/api/retail-prices",
