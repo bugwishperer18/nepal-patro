@@ -22,7 +22,7 @@ Nepal Patro is a no-login Nepali calendar and utility app for everyday Nepal-foc
 
 ## Stack
 
-- Static web app: `index.html`, `styles.css`, `app.js`
+- Static web app: `index.html`, `styles.css`, `calculators.js`, `app.js`
 - Serverless API: `api/daily-data.js`
 - Desktop shell: Electron in `electron/main.cjs`
 - Packaging: `electron-builder`

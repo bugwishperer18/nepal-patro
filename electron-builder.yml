@@ -4,6 +4,7 @@ copyright: Copyright © 2026 BugWhisperer
 files:
   - index.html
   - app.js
+  - calculators.js
   - styles.css
   - manifest.webmanifest
   - build/**

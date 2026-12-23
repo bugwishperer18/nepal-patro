@@ -32,6 +32,7 @@ For private-repository deployments, use the GitHub-verified commit identity `bug
 ## Architecture
 
 - `index.html`, `styles.css`, and `app.js` are the primary static app. This is intentionally zero-build for the web surface.
+- `calculators.js` holds the pure loan, savings, and land calculations. `scripts/validate-calculators.cjs` tests them.
 - `service-worker.js` caches only the static app shell for offline launch. Never cache `/api/` responses there; the client owns daily-data freshness and fallback behavior.
 - `api/daily-data.js` is the Vercel serverless data endpoint and also exports parser validators for `scripts/validate-data.cjs`.
 - `data/daily-data.json` and `data/daily-data.js` are bundled offline fallback data for static file/Electron use.
