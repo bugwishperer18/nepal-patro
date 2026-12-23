@@ -124,6 +124,34 @@ function validateParserFallbacks() {
   assert(load(goldPage("2026-01-01"), api.parseGold, api.validateGold, 4).health.status === "stale", "old gold page data must be marked stale");
 }
 
+function validateFuelBackup() {
+  const api = dailyApi._internal;
+  const refused = { status: "rejected", reason: new Error("Source returned 403") };
+  const price = (name, value) => ({ name, price: { date: "2026-08-17", price: value }, history: [] });
+  const page = (prices) => ({
+    status: "fulfilled",
+    value: `<script id="hp-bootstrap" type="application/json">${JSON.stringify({ data: { segment: { items: [
+      { symbol: "Surkhet_Dang", prices: [price("Petrol", 199), price("Diesel", 199), price("Lpg", 2060)] },
+      { symbol: "Kathmandu_Pokhara_Dipayal", prices }
+    ] } } })}</script>`
+  });
+  const complete = page([price("Petrol", 200), price("Diesel", 201), price("Lpg", 2060)]);
+  const backup = api.chooseFuelSource(refused, complete);
+  assert(backup.health.status === "live" && backup.health.via === "Hamro Patro", "fuel backup must name Hamro Patro");
+  assert(backup.value.rows.map((row) => row[1]).join() === "NRs 200.00/L,NRs 201.00/L,NRs 2060.00/cyl", "fuel backup must use Kathmandu prices");
+  assert(api.chooseFuelSource(refused, page([price("Petrol", 200)])).health.status === "fallback", "incomplete fuel backup must report fallback");
+  assert(api.chooseFuelSource(refused, refused).health.status === "fallback", "fuel must report fallback when both sources fail");
+  const official = api.chooseFuelSource({ status: "fulfilled", value: JSON.stringify({ success: true, data: [{
+    effective_date: "2026-12-15 00:00:00",
+    prices: [["petrol", "210.00"], ["diesel", "205.00"], ["lp-gas", "2060.00"]].map(([slug, value]) => ({ price: value, fuel_type: { slug } }))
+  }] }) }, complete);
+  assert(official.health.source === "NOC fuel" && official.value.rows[0][1] === "NRs 210.00/L", "NOC must stay the first fuel source");
+
+  const seconds = (status) => Number(api.cacheControlFor({ sourceHealth: { fuel: { status } } }).match(/s-maxage=(\d+)/)[1]);
+  assert(seconds("fallback") <= 900, "responses with fallback data must not be cached for long");
+  assert(seconds("live") <= 3600, "live responses must refresh at least hourly");
+}
+
 function validateSecuritySurface() {
   const app = read("app.js");
   const html = read("index.html");
@@ -323,6 +351,7 @@ function monthSeedMonthNumber(name) {
 async function main() {
   validateDailyData();
   validateParserFallbacks();
+  validateFuelBackup();
   validateSecuritySurface();
   validateShareAssets();
   validateConverterClaims();
