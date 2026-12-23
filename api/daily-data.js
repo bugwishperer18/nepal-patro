@@ -801,7 +801,8 @@ async function withLastGoodPrices(key, current, validator, { openStore = openPri
         ...(saved.via ? { via: saved.via } : {})
       }
     };
-  } catch {
+  } catch (error) {
+    console.warn(`Saved ${key} prices unavailable: ${error.message}`);
     return current;
   }
 }
