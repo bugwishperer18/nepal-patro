@@ -1028,6 +1028,7 @@ const validSections = ["calendar", "events", "tools", "rates", "gold-silver", "m
 const dailyDataKey = "nepalPatro:dailyDataCheckedAt:v2";
 const dailyDataVersionKey = "nepalPatro:dailyDataVersion:v2";
 const dailyDataCacheKey = "nepalPatro:dailyDataCache:v2";
+const incompleteDataRetryMs = 30 * 60 * 1000;
 const dataSourceStatusKey = "nepalPatro:dailyDataSource";
 const landUnitSqft = {
   ropani: 5476,
@@ -1093,6 +1094,8 @@ const translations = {
     fallbackData: "Fallback data",
     sourceNeedsReview: "Source needs review",
     sourceStale: "Published data is stale",
+    savedPrices: "Saved prices, not live",
+    sourceVia: "via",
     skipToContent: "Skip to main content",
     verifiedRangeShort: "Verified: BS 1975 - 2099",
     advisory: "Advisory",
@@ -1396,6 +1399,8 @@ const translations = {
     fallbackData: "बैकल्पिक डाटा",
     sourceNeedsReview: "स्रोत जाँच आवश्यक",
     sourceStale: "प्रकाशित डाटा पुरानो छ",
+    savedPrices: "सुरक्षित गरिएको मूल्य, लाइभ होइन",
+    sourceVia: "स्रोत:",
     skipToContent: "मुख्य सामग्रीमा जानुहोस्",
     verifiedRangeShort: "प्रमाणित: वि.सं. १९७५ - २०९९",
     advisory: "सल्लाह",
@@ -2447,17 +2452,32 @@ function getCachedDailyData() {
 function setCachedDailyData(data) {
   localStorage.setItem(dailyDataCacheKey, JSON.stringify({
     checkedAt: getTodayKey(),
+    savedAt: Date.now(),
     data
   }));
 }
 
-function isSameDayCacheUsable() {
+function getSameDayCache() {
   try {
     const cached = JSON.parse(localStorage.getItem(dailyDataCacheKey) || "null");
-    return cached?.checkedAt === getTodayKey() && cached?.data;
+    return cached?.checkedAt === getTodayKey() && cached.data ? cached : null;
   } catch {
+    return null;
+  }
+}
+
+function isSameDayCacheUsable() {
+  const cached = getSameDayCache();
+  if (!cached) {
     return false;
   }
+  const health = Object.values(cached.data.sourceHealth || {});
+  if (health.length && health.every((item) => item?.status === "live")) {
+    return true;
+  }
+  // Some prices were saved ones, so check again soon instead of keeping them all day.
+  const age = Date.now() - (cached.savedAt || 0);
+  return age >= 0 && age < incompleteDataRetryMs;
 }
 
 function applyDailyData(data) {
@@ -2509,7 +2529,6 @@ function applyDailyData(data) {
 
   if (data.forex?.rates) {
     exchangeRates = data.forex.rates;
-    document.querySelector("#forexUpdatedBadge").textContent = data.forex.badge || data.forex.updatedAt || data.updatedAt || "Today";
   }
 }
 
@@ -2542,6 +2561,14 @@ async function getDailyData(options = {}) {
     localStorage.setItem(dataSourceStatusKey, "fallback");
   }
 
+  const sameDayCache = getSameDayCache();
+  if (sameDayCache) {
+    if (force) {
+      throw new Error("Daily data refresh failed");
+    }
+    return sameDayCache.data;
+  }
+
   const response = await fetch("data/daily-data.json", { cache: "no-store" });
   if (!response.ok) {
     throw new Error("Daily data unavailable");
@@ -2550,8 +2577,6 @@ async function getDailyData(options = {}) {
 }
 
 async function forceRefreshDailyData() {
-  localStorage.removeItem(dailyDataKey);
-  localStorage.removeItem(dailyDataCacheKey);
   try {
     const data = await getDailyData({ force: true });
     applyDailyData(data);
@@ -2572,12 +2597,10 @@ async function forceRefreshDailyData() {
 
 async function refreshDailyDataOncePerDay() {
   const today = getTodayKey();
-  const embeddedVersion = window.NEPAL_PATRO_DAILY_DATA?.updatedAt || "";
   const checkedToday = localStorage.getItem(dailyDataKey) === today;
-  const sameVersion = localStorage.getItem(dailyDataVersionKey) === embeddedVersion;
 
-  if (checkedToday && (isSameDayCacheUsable() || sameVersion)) {
-    applyDailyData(getCachedDailyData() || window.NEPAL_PATRO_DAILY_DATA);
+  if (checkedToday && isSameDayCacheUsable()) {
+    applyDailyData(getCachedDailyData());
     renderAll();
     return;
   }
@@ -3101,7 +3124,19 @@ async function shareApp() {
   }
 }
 
+function renderUpdatedText(selector, text, sourceKey) {
+  const node = document.querySelector(selector);
+  const health = (dailyDataSnapshot || window.NEPAL_PATRO_DAILY_DATA)?.sourceHealth?.[sourceKey];
+  clearNode(node);
+  node.append(document.createTextNode(health?.via ? `${text} · ${t("sourceVia")} ${health.via}` : text));
+  if (health?.status === "fallback" || health?.status === "stale") {
+    node.append(makeElement("span", "saved-price-note", t(health.status === "stale" ? "sourceStale" : "savedPrices")));
+  }
+}
+
 function renderRates() {
+  const forex = (dailyDataSnapshot || window.NEPAL_PATRO_DAILY_DATA)?.forex;
+  renderUpdatedText("#forexUpdatedBadge", forex?.badge || forex?.updatedAt || "", "forex");
   const rateList = document.querySelector("#exchangeRates");
   clearNode(rateList);
   exchangeRates.forEach(([code, label, unit, buy, sell]) => {
@@ -3134,13 +3169,13 @@ function renderGoldSilver() {
     rows.append(row);
   });
 
-  document.querySelector("#goldUpdatedText").textContent = `${localizeToolText("Last updated")}: ${localizeToolPreviewValue(goldUpdatedAt)}`;
+  renderUpdatedText("#goldUpdatedText", `${localizeToolText("Last updated")}: ${localizeToolPreviewValue(goldUpdatedAt)}`, "gold");
 }
 
 function renderMarket() {
   const container = document.querySelector("#marketRows");
   clearNode(container);
-  document.querySelector("#marketUpdatedText").textContent = `${localizeToolText("Last updated")}: ${localizeMarketValue(marketUpdatedAt, "Published")}`;
+  renderUpdatedText("#marketUpdatedText", `${localizeToolText("Last updated")}: ${localizeMarketValue(marketUpdatedAt, "Published")}`, "market");
   const query = marketSearchQuery.trim().toLowerCase();
   const rows = marketRows
     .filter(([label]) => label !== "Published")
@@ -3164,7 +3199,7 @@ function renderMarket() {
 function renderFuel() {
   const container = document.querySelector("#fuelRows");
   clearNode(container);
-  document.querySelector("#fuelUpdatedText").textContent = `${localizeToolText("Last updated")}: ${fuelUpdatedAt}`;
+  renderUpdatedText("#fuelUpdatedText", `${localizeToolText("Last updated")}: ${fuelUpdatedAt}`, "fuel");
   fuelRows.filter(([label]) => !["Applies to", "Updated"].includes(label)).forEach(([label, value, area]) => {
     const card = makeElement("article", "fuel-card");
     card.append(makeElement("span", "fuel-icon", label === "LP Gas" ? "LPG" : label === "Diesel" ? "DSL" : "MS"));
@@ -3214,7 +3249,7 @@ function renderFreshness() {
   const today = localStorage.getItem(dailyDataKey) === getTodayKey();
   const health = dailyDataSnapshot?.sourceHealth || {};
   const rows = [
-    ["Forex", document.querySelector("#forexUpdatedBadge")?.textContent || dailyDataSnapshot?.forex?.updatedAt || dailyDataSnapshot?.updatedAt || "", health.forex],
+    ["Forex", dailyDataSnapshot?.forex?.badge || dailyDataSnapshot?.forex?.updatedAt || dailyDataSnapshot?.updatedAt || "", health.forex],
     ["Gold", goldUpdatedAt, health.gold],
     ["Market", marketUpdatedAt, health.market],
     ["Fuel", fuelUpdatedAt, health.fuel],

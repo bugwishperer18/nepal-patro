@@ -43,7 +43,7 @@ For private-repository deployments, use the GitHub-verified commit identity `bug
 
 - Forex: NRB, only `USD`, `CNY`, `EUR`, `GBP`, `JPY`, `AUD`, `CAD`; keep `USD` and `CNY` first.
 - Gold/silver: Hamro Patro gold page; primary value is `Gold Hallmark - tola`.
-- Fuel: prefer NOC's structured `beta.noc.org.np/api/retail-prices` feed, with the public retail-price page as official fallback; use the `Kathmandu, Pokhara, Dipayal` rates and include petrol, diesel, and LP Gas.
+- Fuel: prefer NOC's structured `beta.noc.org.np/api/retail-prices` feed, with the public retail-price page as official fallback and Hamro Patro's `/en/fuel` page as the last live source; always name Hamro Patro when it is used; use the `Kathmandu, Pokhara, Dipayal` rates and include petrol, diesel, and LP Gas.
 - Market: Kalimati daily wholesale section; preserve large readable produce cards and search.
 - Panchang: `panchang-ts` MIT calculation for Kathmandu, Nepal.
 - Rashifal: Free Horoscope API can provide hosted English daily/weekly/monthly text. Nepali/yearly guidance remains original advisory content unless a license-clear Nepali feed is configured. Do not copy Nepali publisher horoscope text into the app.

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- If a price source is down when the app opens, the app checks again after 30 minutes instead of keeping saved prices all day
+- Gold, fuel, market, and forex pages now say when prices are saved or stale
+- Fuel prices use Hamro Patro's copy when Nepal Oil Corporation's site is unavailable, and the fuel page says so
+
 ## 1.0.1 (2026-12-23)
 
 - Gold and silver prices are current again after Hamro Patro changed its page
