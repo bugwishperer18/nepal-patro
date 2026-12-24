@@ -60,7 +60,7 @@ The client checks browser storage before fetching. If the app has complete data 
 
 ## UX Principles
 
-- Apple-like clarity: quieter colors, softer surfaces, precise spacing, readable controls.
+- Ink and wash: ink lines on paper, one red, colour from original paintings of Nepal, plain readable tables and controls.
 - Nepali flag red/blue as accents, not a heavy theme.
 - Avoid marketing pages; every page should be a usable tool.
 - Keep mobile dense but calm. No horizontal overflow.

@@ -1,4 +1,29 @@
 const nepaliDigits = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
+// Chrome has no Nepali date names, so toLocaleDateString("ne-NP") would answer in English.
+const nepaliWeekdays = ["आइतबार", "सोमबार", "मंगलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार"];
+const nepaliShortWeekdays = ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"];
+const nepaliAdMonths = ["जनवरी", "फेब्रुअरी", "मार्च", "अप्रिल", "मे", "जुन", "जुलाई", "अगस्ट", "सेप्टेम्बर", "अक्टोबर", "नोभेम्बर", "डिसेम्बर"];
+// One painting for each month, in order, in art/month-NAME.webp.
+const monthPaintings = [
+  ["baisakh", "The Bisket Jatra chariot pulled through Bhaktapur", "भक्तपुरमा बिस्केट जात्राको रथ"],
+  ["jestha", "Sagarmatha, a yak and a stupa under prayer flags", "सगरमाथा, याक र लुङ्दरमुनिको स्तूप"],
+  ["asar", "Planting rice in the rain", "असारे झरीमा रोपाइँ"],
+  ["saun", "A rhino in the Tarai monsoon", "तराईको वर्षामा गैंडा"],
+  ["bhadau", "Women dancing at Teej", "तीजमा नाच्दै महिलाहरू"],
+  ["asoj", "A Dashain swing and kites", "दशैंको पिङ र चङ्गा"],
+  ["kartik", "Tihar lights, a rangoli and a garlanded dog", "तिहारका दियो, रङ्गोली र माला लगाएको कुकुर"],
+  ["mangsir", "A wedding procession in Janakpur", "जनकपुरमा विवाहको जन्ती"],
+  ["poush", "Yomari Punhi in an old city square", "पुरानो सहरको चोकमा योमरी पुन्हि"],
+  ["magh", "A Maghe Sankranti meal in the sun", "घाममा माघे सङ्क्रान्तिको भोजन"],
+  ["fagun", "Boating on a lake as the rhododendrons bloom", "गुराँस फुल्दा तालमा डुङ्गा"],
+  ["chait", "Holi colours in the Tarai", "तराईमा होलीका रङ"]
+];
+// Pages that sit under each item of the main navigation.
+const sectionGroups = {
+  prices: [["rates", "navRates"], ["gold-silver", "navGoldSilver"], ["market", "navMarket"], ["fuel", "navFuel"]],
+  tools: [["tools", "navAllTools"], ["date-converter", "navDateConverter"], ["land-converter", "navLand"], ["loan-calculator", "navFinance"]],
+  panchang: [["panchang", "navPanchang"], ["shubha-sait", "navShubhaSait"], ["horoscope", "navHoroscope"]]
+};
 const monthSeed = [
   {
     name: "वैशाख",
@@ -362,12 +387,13 @@ function getNepalDateKey(date = new Date()) {
 }
 
 function formatNepalTime(date = new Date()) {
-  return new Intl.DateTimeFormat(appLanguage === "ne" ? "ne-NP" : "en-US", {
+  const time = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Kathmandu",
     hour: "numeric",
     minute: "2-digit",
-    hour12: true
+    ...(appLanguage === "ne" ? { hourCycle: "h23" } : { hour12: true })
   }).format(date);
+  return appLanguage === "ne" ? toNepaliNumber(time) : time;
 }
 
 function buildMonths(seed) {
@@ -1155,10 +1181,8 @@ const monthSelect = document.querySelector("#monthSelect");
 const modalBackdrop = document.querySelector("#modalBackdrop");
 const toolBackdrop = document.querySelector("#toolBackdrop");
 const noteBox = document.querySelector("#personalNote");
-const navLinks = document.querySelectorAll(".nav-pills a");
+const navLinks = document.querySelectorAll(".main-nav a");
 const sectionLinks = document.querySelectorAll("[data-section-link]");
-const moreNavButton = document.querySelector("#moreNavButton");
-const moreNavMenu = document.querySelector("#moreNavMenu");
 const appSections = document.querySelectorAll(".page");
 const languageButtons = document.querySelectorAll("[data-language]");
 const calendarModeButtons = document.querySelectorAll("[data-calendar-mode]");
@@ -1180,17 +1204,37 @@ const liveDataUrl = "https://nepal-patro.vercel.app/api/daily-data";
 
 const translations = {
   en: {
+    nextMonth: "Next month",
+    previousMonth: "Previous month",
+    sourceCode: "Source code",
+    footerNote: "Free, with no login and no tracking. For religious, legal or money decisions, confirm with an official source.",
+    day: "Day",
+    month: "Month",
+    year: "Year",
+    yearInPaintings: "{year} in twelve paintings",
+    festivalsIn: "Festivals and holidays in {month}",
+    petrolLitre: "Petrol, 1 litre",
+    fineGoldTola: "Fine gold, 1 tola",
+    abhijitTime: "Abhijit muhurat",
+    today: "Today",
+    adShort: "AD",
+    bsShort: "BS",
+    navFinance: "Loans and savings",
+    navLand: "Land units",
+    navAllTools: "All tools",
+    navPrices: "Prices",
+    brandName: "Nepal Patro",
     navCalendar: "Calendar",
-    navEvents: "Events",
+    navEvents: "Festivals",
     navTools: "Tools",
-    navRates: "Rates",
-    navGoldSilver: "Gold/Silver",
-    navMarket: "Market",
+    navRates: "Exchange rates",
+    navGoldSilver: "Gold and silver",
+    navMarket: "Vegetables and fruit",
     navFuel: "Fuel",
-    navHoroscope: "Horoscope",
-    navDateConverter: "Date Converter",
+    navHoroscope: "Rashifal",
+    navDateConverter: "Date converter",
     navPanchang: "Panchang",
-    navShubhaSait: "Shubha Sait",
+    navShubhaSait: "Shubha sait",
     more: "More",
     searchShort: "Search",
     quickJump: "Quick jump",
@@ -1200,9 +1244,9 @@ const translations = {
     jumpToToday: "Jump to today",
     allRashi: "All rashi",
     todayInNepal: "Today in Nepal",
-    nepalTime: "Nepal Standard Time",
-    nextEvent: "Next event",
-    quickView: "Quick view",
+    nepalTime: "in Nepal",
+    nextEvent: "Next festival",
+    quickView: "At a glance",
     thisMonth: "This month",
     monthlyPublicHolidays: "Public holidays and special days",
     monthlyHolidayIntro: "A quick list of this month’s public holidays, festivals, fasting days, and observances with short context.",
@@ -1217,14 +1261,14 @@ const translations = {
     twoDaysAway: "2 days away",
     shubhaSait: "Shubha sait",
     planner: "Planner",
-    savedNotes: "Saved notes",
-    noSavedNotes: "No saved notes yet",
+    savedNotes: "Your notes",
+    noSavedNotes: "Open any day in the calendar to write a note. It stays on this device.",
     liveData: "Live data",
-    freshness: "Freshness",
+    freshness: "When this was last updated",
     freshToday: "Fresh today",
     cachedToday: "Cached today",
     fallbackData: "Fallback data",
-    sourceNeedsReview: "Source needs review",
+    sourceNeedsReview: "Saved copy, not live",
     sourceStale: "Published data is stale",
     savedPrices: "Saved prices, not live",
     sourceVia: "via",
@@ -1487,12 +1531,32 @@ const translations = {
     notePlaceholder: "Add a reminder for this day"
   },
   ne: {
+    nextMonth: "अर्को महिना",
+    previousMonth: "अघिल्लो महिना",
+    sourceCode: "सोर्स कोड",
+    footerNote: "निःशुल्क, लगइन र ट्र्याकिङ बिना। धार्मिक, कानुनी वा आर्थिक निर्णयअघि आधिकारिक स्रोतसँग पुष्टि गर्नुहोस्।",
+    day: "दिन",
+    month: "महिना",
+    year: "वर्ष",
+    yearInPaintings: "बाह्र चित्रमा {year}",
+    festivalsIn: "{month} का चाडपर्व र बिदा",
+    petrolLitre: "पेट्रोल, १ लिटर",
+    fineGoldTola: "छापावाल सुन, १ तोला",
+    abhijitTime: "अभिजित मुहूर्त",
+    today: "आज",
+    adShort: "ई.सं.",
+    bsShort: "वि.सं.",
+    navFinance: "ऋण र बचत",
+    navLand: "जग्गा नाप",
+    navAllTools: "सबै टुल्स",
+    navPrices: "मूल्य",
+    brandName: "नेपाली पात्रो",
     navCalendar: "पात्रो",
-    navEvents: "कार्यक्रम",
+    navEvents: "चाडपर्व",
     navTools: "टुल्स",
-    navRates: "दर",
-    navGoldSilver: "सुन/चाँदी",
-    navMarket: "बजार",
+    navRates: "विनिमय दर",
+    navGoldSilver: "सुनचाँदी",
+    navMarket: "तरकारी र फलफूल",
     navFuel: "इन्धन",
     navHoroscope: "राशिफल",
     navDateConverter: "मिति परिवर्तन",
@@ -1507,9 +1571,9 @@ const translations = {
     jumpToToday: "आजमा जानुहोस्",
     allRashi: "सबै राशि",
     todayInNepal: "आज नेपालमा",
-    nepalTime: "नेपाल मानक समय",
-    nextEvent: "आउँदो दिन",
-    quickView: "छिटो दृश्य",
+    nepalTime: "नेपाल समय",
+    nextEvent: "आउँदो पर्व",
+    quickView: "एक नजरमा",
     thisMonth: "यो महिना",
     monthlyPublicHolidays: "सार्वजनिक बिदा र विशेष दिन",
     monthlyHolidayIntro: "यो महिनाका सार्वजनिक बिदा, चाडपर्व, व्रत र विशेष दिनहरूको छोटो विवरण।",
@@ -1524,14 +1588,14 @@ const translations = {
     twoDaysAway: "२ दिन बाँकी",
     shubhaSait: "शुभ साइत",
     planner: "योजना",
-    savedNotes: "सेभ गरिएका नोट",
-    noSavedNotes: "अहिलेसम्म नोट छैन",
+    savedNotes: "तपाईंका नोट",
+    noSavedNotes: "पात्रोको कुनै दिन खोलेर नोट लेख्नुहोस्। नोट यही उपकरणमा मात्र रहन्छ।",
     liveData: "लाइभ डाटा",
-    freshness: "ताजापन",
+    freshness: "पछिल्लो अपडेट",
     freshToday: "आजको ताजा",
     cachedToday: "आजको क्यास",
     fallbackData: "बैकल्पिक डाटा",
-    sourceNeedsReview: "स्रोत जाँच आवश्यक",
+    sourceNeedsReview: "सुरक्षित प्रति, लाइभ होइन",
     sourceStale: "प्रकाशित डाटा पुरानो छ",
     savedPrices: "सुरक्षित गरिएको मूल्य, लाइभ होइन",
     sourceVia: "स्रोत:",
@@ -2283,18 +2347,6 @@ function produceIcon(label) {
   return "produce";
 }
 
-function currencyFlag(code) {
-  return {
-    USD: "🇺🇸",
-    CNY: "🇨🇳",
-    EUR: "🇪🇺",
-    GBP: "🇬🇧",
-    JPY: "🇯🇵",
-    AUD: "🇦🇺",
-    CAD: "🇨🇦"
-  }[code] || "🏳";
-}
-
 function appendProduceIcon(parent, label) {
   const icon = makeElement("span", `produce-icon produce-${produceIcon(label)}`);
   icon.setAttribute("aria-hidden", "true");
@@ -2329,13 +2381,14 @@ function makeElement(tagName, className, text) {
   return element;
 }
 
-function formatLandValue(value) {
+function roundLandValue(value) {
   if (!Number.isFinite(value)) return "";
-  if (value === 0) return "0";
-  const decimals = value >= 1000 ? 2 : value >= 10 ? 3 : 4;
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: decimals
-  }).format(Number(value.toFixed(decimals)));
+  return Number(value.toFixed(value >= 1000 ? 2 : value >= 10 ? 3 : 4));
+}
+
+function formatLandValue(value) {
+  const rounded = roundLandValue(value);
+  return rounded === "" ? "" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 }).format(rounded);
 }
 
 function renderLandConverter(sourceUnit = "ropani") {
@@ -2352,7 +2405,8 @@ function renderLandConverter(sourceUnit = "ropani") {
       return;
     }
     const unit = input.dataset.landUnit;
-    input.value = formatLandValue(sqft / landUnitSqft[unit]);
+    // A number input shows nothing if its value has commas.
+    input.value = roundLandValue(sqft / landUnitSqft[unit]);
   });
   const summary = document.querySelector("#landSummary");
   if (summary) {
@@ -2702,28 +2756,39 @@ function formatEnglishDate(month, day) {
   return date;
 }
 
+function getWeekdayName(date) {
+  return appLanguage === "ne" ? nepaliWeekdays[date.getDay()] : date.toLocaleDateString("en-US", { weekday: "long" });
+}
+
 function formatReadableDate(date) {
-  return date.toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric"
-  });
+  return `${getWeekdayName(date)}, ${formatFullAdDate(date)}`;
 }
 
 function formatCompactAdDate(date) {
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric"
-  });
+  return appLanguage === "ne"
+    ? `${nepaliAdMonths[date.getMonth()]} ${toNepaliNumber(date.getDate())}`
+    : date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 function formatFullAdDate(date) {
-  return date.toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric"
-  });
+  return appLanguage === "ne"
+    ? `${toNepaliNumber(date.getDate())} ${nepaliAdMonths[date.getMonth()]} ${toNepaliNumber(date.getFullYear())}`
+    : date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}
+
+function formatAdMonthYear(date) {
+  return appLanguage === "ne"
+    ? `${nepaliAdMonths[date.getMonth()]} ${toNepaliNumber(date.getFullYear())}`
+    : date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
+
+function formatAdMonthRange(month) {
+  const start = formatEnglishDate(month, 1);
+  const end = formatEnglishDate(month, month.days);
+  const from = start.getFullYear() === end.getFullYear()
+    ? formatAdMonthYear(start).replace(/ \S+$/, "")
+    : formatAdMonthYear(start);
+  return `${from} ${appLanguage === "ne" ? "देखि" : "to"} ${formatAdMonthYear(end)}`;
 }
 
 function getVerifiedMonth(year, month) {
@@ -3005,20 +3070,21 @@ function getDisplayAdjacentMonth(month, direction) {
 
 function renderCalendarDayCell(month, day, options = {}) {
   const data = getDayData(month, day);
-  const button = document.createElement("button");
+  const button = makeElement("button", "day-cell");
   button.type = "button";
-  button.className = "day-cell";
   button.setAttribute("role", "gridcell");
-  button.setAttribute("aria-label", `${formatBsDate(month, day)}, ${data.englishDate}`);
+  button.tabIndex = -1;
+  const spoken = [formatBsDate(month, day), data.englishDate, localizeEvent(data.event), localizeTerm(data.tithi)];
 
   if (options.outside) {
-    button.classList.add("outside-month", options.direction === "previous" ? "previous-month" : "next-month");
+    button.classList.add("outside-month");
   }
 
   const current = getCurrentCalendarDay();
   const currentMonth = months[current.monthIndex];
   if (currentMonth && month.year === currentMonth.year && month.name === currentMonth.name && day === current.day) {
     button.classList.add("today");
+    button.setAttribute("aria-current", "date");
   }
 
   if (data.weekday === 6) {
@@ -3027,21 +3093,18 @@ function renderCalendarDayCell(month, day, options = {}) {
 
   if (localStorage.getItem(`note:${month.year}-${month.name}-${day}`)) {
     button.classList.add("has-note");
+    spoken.push(t("savedNotes"));
   }
-
-  const primaryDay = calendarMode === "ad" ? data.englishDay : formatBsNumber(day);
-  const secondaryDay = calendarMode === "ad" ? formatBsNumber(day) : data.englishDay;
-  const secondaryLabel = calendarMode === "ad" ? `${secondaryDay} BS` : secondaryDay;
+  button.setAttribute("aria-label", spoken.filter(Boolean).join(", "));
 
   const dayTop = makeElement("span", "day-top");
-  dayTop.append(makeElement("span", "nepali-day", primaryDay));
-  dayTop.append(makeElement("span", "english-day", secondaryLabel));
+  dayTop.append(makeElement("span", "nepali-day", calendarMode === "ad" ? data.englishDay : formatBsNumber(day)));
+  dayTop.append(makeElement("span", "english-day", calendarMode === "ad" ? formatBsNumber(day) : data.englishDay));
   button.append(dayTop);
 
   if (data.event) {
-    button.append(makeElement("span", "event-chip", localizeEvent(data.event)));
-  } else if (options.outside) {
-    button.append(makeElement("span", "event-chip muted-event", "--"));
+    button.classList.add("has-event");
+    button.append(makeElement("span", "day-event", localizeEvent(data.event)));
   }
 
   button.append(makeElement("span", "tithi", localizeTerm(data.tithi)));
@@ -3050,36 +3113,104 @@ function renderCalendarDayCell(month, day, options = {}) {
   return button;
 }
 
+function renderWeekdayRow() {
+  const row = makeElement("div", "calendar-row weekday-row");
+  row.setAttribute("role", "row");
+  for (let day = 0; day < 7; day += 1) {
+    // 2 August 2026 was a Sunday.
+    const date = new Date(2026, 7, 2 + day);
+    const cell = makeElement("span", day === 6 ? "weekday weekend" : "weekday", appLanguage === "ne" ? nepaliShortWeekdays[day] : date.toLocaleDateString("en-US", { weekday: "short" }));
+    cell.setAttribute("role", "columnheader");
+    cell.setAttribute("aria-label", getWeekdayName(date));
+    row.append(cell);
+  }
+  return row;
+}
+
+// Keeps one day in the tab order, so Tab passes the grid in one step and the arrow keys move inside it.
+function setGridFocus(cell, focus = true) {
+  calendarGrid.querySelectorAll(".day-cell").forEach((item) => {
+    item.tabIndex = item === cell ? 0 : -1;
+  });
+  if (focus) {
+    cell.focus();
+  }
+}
+
+function setMonthPainting(image, name, size) {
+  image.src = `art/month-${name}${size}.webp`;
+}
+
+function renderMonthPainting(month) {
+  const [name, en, ne] = monthPaintings[getBsMonthNumber(month.name) - 1];
+  document.querySelector("#monthPaintingPhone").srcset = `art/month-${name}-phone.webp`;
+  const image = document.querySelector("#monthPainting");
+  setMonthPainting(image, name, "");
+  image.alt = appLanguage === "ne" ? ne : en;
+}
+
+function renderYearPaintings(month) {
+  document.querySelector("#yearStripTitle").textContent = t("yearInPaintings").replace("{year}", formatBsNumber(month.year));
+  const container = document.querySelector("#yearPaintings");
+  clearNode(container);
+  monthPaintings.forEach(([name, en, ne], index) => {
+    const target = findMonthByBs(month.year, index + 1);
+    if (!target) return;
+    const button = makeElement("button", "year-painting");
+    button.type = "button";
+    if (target === month) {
+      button.setAttribute("aria-current", "true");
+    }
+    const image = document.createElement("img");
+    image.loading = "lazy";
+    image.width = 352;
+    image.height = 216;
+    image.alt = "";
+    setMonthPainting(image, name, "-small");
+    button.append(image, makeElement("strong", "", localizeMonthName(target.name)), makeElement("span", "", appLanguage === "ne" ? ne : en));
+    button.addEventListener("click", () => {
+      syncMonthView(months.indexOf(target));
+      document.querySelector("#calendar").scrollIntoView({ block: "start" });
+      setGridFocus(calendarGrid.querySelector("[tabindex='0']"));
+    });
+    container.append(button);
+  });
+}
+
 function renderCalendar() {
   const month = months[activeMonthIndex];
-  const current = getCurrentCalendarDay();
-  monthLabel.textContent = calendarMode === "ad"
-    ? `${month.englishRange} (${formatBsMonthYear(month)})`
-    : `${formatBsMonthYear(month)} (${month.englishRange})`;
-  monthSubLabel.textContent = "";
-  const calendarNotice = document.querySelector("#calendarNotice");
-  calendarNotice.hidden = false;
-  calendarNotice.textContent = month.provisional ? t("calendarProvisionalNotice") : t("calendarReliabilityNotice");
+  monthLabel.textContent = calendarMode === "ad" ? formatAdMonthRange(month) : formatBsMonthYear(month);
+  monthSubLabel.textContent = calendarMode === "ad" ? formatBsMonthYear(month) : formatAdMonthRange(month);
+  document.querySelector("#calendarNotice").textContent = month.provisional ? t("calendarProvisionalNotice") : t("calendarReliabilityNotice");
   monthSelect.value = String(activeMonthIndex);
   monthSelect.setAttribute("aria-label", t("chooseMonth"));
   clearNode(calendarGrid);
 
+  const cells = [];
   const previousMonth = getDisplayAdjacentMonth(month, -1);
-  const leadingStart = previousMonth.days - month.startOffset + 1;
-  for (let day = leadingStart; day <= previousMonth.days; day += 1) {
-    calendarGrid.append(renderCalendarDayCell(previousMonth, day, { outside: true, direction: "previous" }));
+  for (let day = previousMonth.days - month.startOffset + 1; day <= previousMonth.days; day += 1) {
+    cells.push(renderCalendarDayCell(previousMonth, day, { outside: true }));
   }
-
   for (let day = 1; day <= month.days; day += 1) {
-    calendarGrid.append(renderCalendarDayCell(month, day));
+    cells.push(renderCalendarDayCell(month, day));
   }
-
-  const trailingCount = (7 - ((month.startOffset + month.days) % 7)) % 7;
+  const trailingCount = (7 - (cells.length % 7)) % 7;
   const nextMonth = getDisplayAdjacentMonth(month, 1);
   for (let day = 1; day <= trailingCount; day += 1) {
-    calendarGrid.append(renderCalendarDayCell(nextMonth, day, { outside: true, direction: "next" }));
+    cells.push(renderCalendarDayCell(nextMonth, day, { outside: true }));
   }
+
+  calendarGrid.append(renderWeekdayRow());
+  for (let index = 0; index < cells.length; index += 7) {
+    const row = makeElement("div", "calendar-row");
+    row.setAttribute("role", "row");
+    row.append(...cells.slice(index, index + 7));
+    calendarGrid.append(row);
+  }
+  setGridFocus(cells.find((cell) => cell.matches(".today:not(.outside-month)")) || cells[month.startOffset], false);
+  renderMonthPainting(month);
   renderMonthlyHolidays(month);
+  renderYearPaintings(month);
 }
 
 function getHolidayTypeLabel(type) {
@@ -3094,15 +3225,15 @@ function getHolidayDetail(title) {
   const knownPart = title.split(" / ").find((part) => holidayDetails[part]);
   return holidayDetails[title] || holidayDetails[knownPart] || {
     type: "observance",
-    en: "Calendar observance included for planning context. Confirm religious details with an official patro when needed.",
-    ne: "योजना सन्दर्भका लागि समावेश गरिएको पात्रो अवसर। आवश्यक परे धार्मिक विवरण आधिकारिक पात्रोसँग पुष्टि गर्नुहोस्।"
+    en: "",
+    ne: ""
   };
 }
 
 function renderMonthlyHolidays(month = months[activeMonthIndex]) {
   const list = document.querySelector("#monthlyHolidayList");
-  const count = document.querySelector("#monthlyHolidayCount");
-  if (!list || !count || !month) return;
+  if (!list || !month) return;
+  document.querySelector("#monthlyHolidayTitle").textContent = t("festivalsIn").replace("{month}", localizeMonthName(month.name));
   clearNode(list);
   const rows = Object.entries(month.events || {})
     .map(([day, title]) => ({
@@ -3112,7 +3243,6 @@ function renderMonthlyHolidays(month = months[activeMonthIndex]) {
       date: formatEnglishDate(month, Number(day))
     }))
     .sort((a, b) => a.day - b.day);
-  count.textContent = appLanguage === "ne" ? `${formatBsNumber(rows.length)} ${rows.length === 1 ? "दिन" : "दिन"}` : `${rows.length} ${rows.length === 1 ? "day" : "days"}`;
   if (!rows.length) {
     list.append(makeElement("p", "empty-state wide-empty", t("monthlyHolidayEmpty")));
     return;
@@ -3123,14 +3253,16 @@ function renderMonthlyHolidays(month = months[activeMonthIndex]) {
     card.setAttribute("aria-label", `${t("openDayDetails")}: ${localizeEvent(item.title)}`);
     const dateBadge = makeElement("span", "holiday-date-badge");
     dateBadge.append(makeElement("strong", "", calendarMode === "ad" ? String(item.date.getDate()) : formatBsNumber(item.day)));
-    dateBadge.append(makeElement("small", "", calendarMode === "ad" ? localizeMonthName(month.name) : formatCompactAdDate(item.date)));
     const body = makeElement("span", "holiday-card-body");
     const top = makeElement("span", "holiday-card-top");
     top.append(makeElement("strong", "", localizeEvent(item.title)));
     top.append(makeElement("em", `holiday-type holiday-type-${item.detail.type || "observance"}`, getHolidayTypeLabel(item.detail.type)));
     body.append(top);
-    body.append(makeElement("span", "holiday-card-meta", `${formatBsDate(month, item.day)} · ${formatReadableDate(item.date)}${month.provisional && item.day !== 1 ? ` · ${t("expectedDate")}` : ""}`));
-    body.append(makeElement("span", "holiday-card-detail", appLanguage === "ne" ? item.detail.ne : item.detail.en));
+    body.append(makeElement("span", "holiday-card-meta", `${formatReadableDate(item.date)}${month.provisional && item.day !== 1 ? `. ${t("expectedDate")}` : ""}`));
+    const detail = appLanguage === "ne" ? item.detail.ne : item.detail.en;
+    if (detail) {
+      body.append(makeElement("span", "holiday-card-detail", detail));
+    }
     card.append(dateBadge, body);
     card.addEventListener("click", () => openDayModal(month, getDayData(month, item.day)));
     list.append(card);
@@ -3142,7 +3274,7 @@ function renderMonthPicker() {
   months.forEach((month, index) => {
     const option = document.createElement("option");
     option.value = String(index);
-    option.textContent = calendarMode === "ad" ? month.englishRange : formatBsMonthYear(month);
+    option.textContent = calendarMode === "ad" ? formatAdMonthRange(month) : formatBsMonthYear(month);
     monthSelect.append(option);
   });
 }
@@ -3241,7 +3373,6 @@ function renderRates() {
     const row = document.createElement("tr");
     const currencyCell = document.createElement("td");
     const labelRow = makeElement("strong", "currency-label");
-    labelRow.append(makeElement("span", "flag-icon", currencyFlag(code)));
     labelRow.append(makeElement("span", "", code));
     currencyCell.append(labelRow);
     currencyCell.append(makeElement("span", "", label));
@@ -3312,7 +3443,7 @@ function renderDailyOverview() {
   const [nextEvent] = getUpcomingEvents(1);
   if (!nextEvent) return;
   document.querySelector("#nextEventTitle").textContent = localizeEvent(nextEvent.title);
-  document.querySelector("#nextEventTitle").nextElementSibling.textContent = formatCountdown(getDaysUntil(nextEvent.date));
+  document.querySelector("#nextEventCountdown").textContent = formatCountdown(getDaysUntil(nextEvent.date));
 }
 
 function renderNepalClock() {
@@ -3358,13 +3489,16 @@ function renderFreshness() {
     const healthClass = sourceHealth?.status === "fallback" ? "needs-review" : sourceHealth?.status === "stale" ? "is-stale" : "";
     const item = makeElement("div", `freshness-item ${healthClass}`.trim());
     item.append(makeElement("span", "", localizeToolText(label)));
-    const valueText = value ? localizeToolPreviewValue(value) : today ? t("cachedToday") : t("fallbackData");
+    const valueText = label === "Market" && value ? localizeMarketValue(value, "Published") : value ? localizeToolPreviewValue(value) : today ? t("cachedToday") : t("fallbackData");
     const healthMessage = sourceHealth?.status === "fallback"
       ? t("sourceNeedsReview")
       : sourceHealth?.status === "stale"
         ? t("sourceStale")
         : "";
-    item.append(makeElement("strong", "", healthMessage ? `${valueText} · ${healthMessage}` : valueText));
+    item.append(makeElement("strong", "", valueText));
+    if (healthMessage) {
+      item.lastChild.append(makeElement("span", "saved-price-note", healthMessage));
+    }
     container.append(item);
   });
   const hasFallbackSource = Object.values(health).some((item) => item?.status === "fallback");
@@ -3706,7 +3840,6 @@ function renderHoroscope() {
     const card = makeElement("button", "rashi-card");
     card.type = "button";
     card.dataset.rashi = key;
-    card.append(makeElement("span", "rashi-icon", data.icon));
     card.append(makeElement("strong", "", getLocalizedRashi(data)));
     card.append(makeElement("p", "", getHoroscopePeriodText(data, activeHoroscopePeriod)));
     const insights = makeElement("span", "rashi-insights");
@@ -3927,15 +4060,6 @@ function getSaitBsDate(date) {
   return formatConverterBsDate(converted.year, converted.month, converted.day);
 }
 
-function formatSaitAdDate(date) {
-  return date.toLocaleDateString(appLanguage === "ne" ? "ne-NP" : "en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric"
-  });
-}
-
 function scoreSaitDate(date, profile, avoidOptions) {
   const signal = getSaitSignalForDate(date);
   if (!signal) {
@@ -4039,7 +4163,7 @@ function renderSaitPlanner() {
     const meta = makeElement("div", "sait-result-meta");
     meta.append(makeElement("span", `sait-icon sait-${profile.icon}`));
     const text = makeElement("div");
-    text.append(makeElement("strong", "", formatSaitAdDate(item.date)));
+    text.append(makeElement("strong", "", formatReadableDate(item.date)));
     text.append(makeElement("small", "", getSaitBsDate(item.date)));
     meta.append(text);
     card.append(meta);
@@ -4058,7 +4182,7 @@ function renderSaitPlanner() {
 
   const monthScores = new Map();
   recommendations.forEach((item) => {
-    const key = item.date.toLocaleDateString(appLanguage === "ne" ? "ne-NP" : "en-US", { month: "short", year: "numeric" });
+    const key = formatAdMonthYear(item.date);
     const entry = monthScores.get(key) || { total: 0, count: 0, best: 0 };
     entry.total += item.score;
     entry.count += 1;
@@ -4145,9 +4269,6 @@ function renderBsMonthOptions() {
 
 function renderSidebarBsMonthOptions() {
   const select = document.querySelector("#sidebarBsMonthInput");
-  if (!select.value) {
-    select.value = String(getCurrentCalendarDay().monthIndex + 1);
-  }
   renderBsMonthOptionsFor(select, document.querySelector("#sidebarBsYearInput")?.value || converterStartYear);
 }
 
@@ -4193,9 +4314,12 @@ function syncSidebarConverterDefaults() {
   const dayInput = document.querySelector("#sidebarBsDayInput");
   const adInput = document.querySelector("#sidebarAdDateInput");
 
-  if (!yearInput.value) yearInput.value = String(month.year);
-  if (!monthInput.value) monthInput.value = String(current.monthIndex + 1);
-  if (!dayInput.value) dayInput.value = String(current.day);
+  if (!yearInput.value && !dayInput.value) {
+    renderSidebarBsMonthOptions();
+    yearInput.value = String(month.year);
+    monthInput.value = String(getBsMonthNumber(month.name));
+    dayInput.value = String(current.day);
+  }
   if (!adInput.value) adInput.value = formatDateKey(adDate);
 }
 
@@ -4328,12 +4452,18 @@ function renderHero() {
   const current = getCurrentCalendarDay();
   const month = months[current.monthIndex];
   const data = getDayData(month, current.day);
-  document.querySelector("#calendarTitle").textContent = calendarMode === "ad"
-    ? formatFullAdDate(formatEnglishDate(month, current.day))
-    : `${formatBsNumber(data.day)} ${localizeMonthName(month.name)} ${formatBsNumber(month.year)}`;
-  document.querySelector(".hero-copy").textContent = calendarMode === "ad"
-    ? `${formatBsDate(month, data.day)} · ${localizeTerm(data.tithi)}`
-    : `${data.englishDate} · ${localizeTerm(data.tithi)}`;
+  const date = formatEnglishDate(month, current.day);
+  const inAd = calendarMode === "ad";
+  const weekday = getWeekdayName(date);
+  const monthName = inAd ? formatAdMonthYear(date) : formatBsMonthYear(month);
+  const title = document.querySelector("#calendarTitle");
+  clearNode(title);
+  title.append(makeElement("span", "today-number", inAd ? data.englishDay : formatBsNumber(data.day)), " ");
+  title.append(makeElement("span", "today-weekday", weekday), " ", makeElement("span", "today-month", monthName));
+  document.querySelector(".hero-copy").textContent = `${inAd ? formatBsDate(month, data.day) : formatFullAdDate(date)}, ${localizeTerm(data.tithi)}`;
+  const event = document.querySelector("#todayEvent");
+  event.textContent = localizeEvent(data.event);
+  event.hidden = !data.event;
 }
 
 function renderConverter() {
@@ -4350,7 +4480,11 @@ function updateLanguage() {
   document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
     node.setAttribute("placeholder", t(node.dataset.i18nPlaceholder));
   });
-  document.querySelector("#nextEventTitle").textContent = localizeEvent("किराँत समाज सुधार दिवस");
+  document.querySelectorAll("[data-i18n-label]").forEach((node) => {
+    node.setAttribute("aria-label", t(node.dataset.i18nLabel));
+  });
+  document.querySelector("#prevMonth").setAttribute("aria-label", t("previousMonth"));
+  document.querySelector("#nextMonth").setAttribute("aria-label", t("nextMonth"));
   document.querySelector("#saveNote").textContent = t("saveNote");
   renderDateConverterPage();
   if (!commandBackdrop.hidden) {
@@ -4362,7 +4496,7 @@ function updateControlStates() {
   document.body.dataset.calendarMode = calendarMode;
   document.documentElement.dataset.theme = appTheme;
   document.body.dataset.theme = appTheme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", appTheme === "dark" ? "#101114" : "#f7f5f1");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", appTheme === "dark" ? "#191a2b" : "#ffffff");
   languageButtons.forEach((button) => {
     button.classList.toggle("active", button.dataset.language === appLanguage);
     button.setAttribute("aria-pressed", String(button.dataset.language === appLanguage));
@@ -4374,10 +4508,7 @@ function updateControlStates() {
   const nextThemeLabel = appTheme === "dark" ? t("switchToLight") : t("switchToDark");
   themeToggle.setAttribute("aria-label", nextThemeLabel);
   themeToggle.setAttribute("title", nextThemeLabel);
-  themeToggle.querySelector("span").textContent = appTheme === "dark" ? "◑" : "◐";
   document.querySelector("#openCommandPalette")?.setAttribute("aria-label", t("quickJump"));
-  document.querySelector("#todayButton")?.setAttribute("aria-label", t("jumpToToday"));
-  document.querySelector("#todayButton")?.setAttribute("title", t("jumpToToday"));
 }
 
 function renderAll() {
@@ -4411,19 +4542,32 @@ function renderAll() {
 
 function updateActiveNav() {
   const sectionId = getCurrentSectionId();
-  let activeInMoreMenu = false;
+  const page = sectionId === "horoscope-detail" ? "horoscope" : sectionId;
+  const group = Object.keys(sectionGroups).find((name) => sectionGroups[name].some(([id]) => id === page)) || page;
   navLinks.forEach((link) => {
-    if (link.dataset.sectionLink === sectionId) {
-      link.setAttribute("aria-current", "page");
-      if (moreNavMenu?.contains(link)) {
-        activeInMoreMenu = true;
-      }
+    if (link.dataset.navGroup === group) {
+      link.setAttribute("aria-current", link.dataset.sectionLink === page ? "page" : "true");
     } else {
       link.removeAttribute("aria-current");
     }
   });
-  moreNavButton?.classList.toggle("active", activeInMoreMenu);
-  moreNavButton?.setAttribute("aria-current", activeInMoreMenu ? "page" : "false");
+
+  const sectionNav = document.querySelector("#sectionNav");
+  const pages = sectionGroups[group] || [];
+  clearNode(sectionNav);
+  sectionNav.hidden = !pages.length;
+  pages.forEach(([id, label]) => {
+    const link = makeElement("a", "", t(label));
+    link.href = `#${id}`;
+    if (id === page) {
+      link.setAttribute("aria-current", "page");
+    }
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      navigateToSection(id);
+    });
+    sectionNav.append(link);
+  });
 }
 
 function getCurrentSectionId() {
@@ -4466,6 +4610,19 @@ monthSelect.addEventListener("change", () => {
   syncMonthView(Number(monthSelect.value));
 });
 
+calendarGrid.addEventListener("keydown", (event) => {
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+  const cells = [...calendarGrid.querySelectorAll(".day-cell")];
+  const next = cells[cells.indexOf(event.target) + step];
+  if (!step || !cells.includes(event.target)) {
+    return;
+  }
+  event.preventDefault();
+  if (next) {
+    setGridFocus(next);
+  }
+});
+
 let calendarTouchStart = null;
 
 calendarGrid.addEventListener("touchstart", (event) => {
@@ -4499,42 +4656,8 @@ calendarGrid.addEventListener("touchend", (event) => {
 sectionLinks.forEach((link) => {
   link.addEventListener("click", (event) => {
     event.preventDefault();
-    closeMoreNav();
     navigateToSection(link.dataset.sectionLink);
   });
-});
-
-function openMoreNav() {
-  if (!moreNavMenu || !moreNavButton) {
-    return;
-  }
-  moreNavMenu.hidden = false;
-  moreNavButton.setAttribute("aria-expanded", "true");
-}
-
-function closeMoreNav() {
-  if (!moreNavMenu || !moreNavButton) {
-    return;
-  }
-  moreNavMenu.hidden = true;
-  moreNavButton.setAttribute("aria-expanded", "false");
-}
-
-moreNavButton?.addEventListener("click", () => {
-  if (moreNavMenu?.hidden) {
-    openMoreNav();
-  } else {
-    closeMoreNav();
-  }
-});
-
-document.addEventListener("click", (event) => {
-  if (!moreNavMenu || !moreNavButton || moreNavMenu.hidden) {
-    return;
-  }
-  if (!moreNavMenu.contains(event.target) && !moreNavButton.contains(event.target)) {
-    closeMoreNav();
-  }
 });
 
 languageButtons.forEach((button) => {
@@ -4617,9 +4740,6 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !commandBackdrop.hidden) {
     closeCommandPalette();
   }
-  if (event.key === "Escape" && moreNavMenu && !moreNavMenu.hidden) {
-    closeMoreNav();
-  }
 });
 
 document.querySelectorAll(".tab").forEach((tab) => {
@@ -4637,14 +4757,11 @@ document.querySelector("#saveNote").addEventListener("click", () => {
   }
   localStorage.setItem(`note:${activeDay}`, noteBox.value.trim());
   renderCalendar();
+  renderSavedNotes();
   document.querySelector("#saveNote").textContent = t("saved");
   setTimeout(() => {
     document.querySelector("#saveNote").textContent = t("saveNote");
   }, 1200);
-});
-
-document.querySelector("#convertButton").addEventListener("click", () => {
-  runSidebarConversion();
 });
 
 document.querySelector("#convertBsToAd").addEventListener("click", runBsToAdConversion);

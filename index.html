@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Nepal Patro is a modern Nepali calendar with BS/AD conversion, daily rates, panchang, rashifal, land conversion, EMI, SIP, RD, and FD planning tools.">
-    <meta name="theme-color" content="#f7f5f1">
+    <meta name="theme-color" content="#ffffff">
     <meta name="apple-mobile-web-app-title" content="Nepal Patro">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta property="og:title" content="Nepal Patro | नेपाली पात्रो">
@@ -29,199 +29,151 @@
     <link rel="icon" type="image/png" href="build/icon.png">
     <link rel="apple-touch-icon" href="build/icon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="styles.css?v=32">
+    <link rel="stylesheet" href="styles.css?v=33">
   </head>
   <body>
     <a class="skip-link" href="#mainContent" data-i18n="skipToContent">Skip to main content</a>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#calendar" aria-label="Nepal Patro home" data-section-link="calendar">
-          <span class="app-mark" aria-hidden="true">
-            <span></span>
-          </span>
-          <span>
-            <strong>Nepal Patro</strong>
-            <small>नेपाली पात्रो</small>
-          </span>
-        </a>
+        <a class="brand" href="#calendar" data-section-link="calendar" data-i18n="brandName">Nepal Patro</a>
 
-        <nav class="nav-pills" aria-label="Primary">
-          <a href="#calendar" data-section-link="calendar" data-i18n="navCalendar">Calendar</a>
-          <a href="#events" data-section-link="events" data-i18n="navEvents">Events</a>
-          <a href="#tools" data-section-link="tools" data-i18n="navTools">Tools</a>
-          <a href="#rates" data-section-link="rates" data-i18n="navRates">Rates</a>
-          <a href="#horoscope" data-section-link="horoscope" data-i18n="navHoroscope">Horoscope</a>
-          <div class="nav-more">
-            <button class="nav-more-button" id="moreNavButton" type="button" aria-expanded="false" aria-controls="moreNavMenu" data-i18n="more">More</button>
-            <div class="nav-more-menu" id="moreNavMenu" hidden>
-              <a href="#gold-silver" data-section-link="gold-silver" data-i18n="navGoldSilver">Gold/Silver</a>
-              <a href="#market" data-section-link="market" data-i18n="navMarket">Market</a>
-              <a href="#fuel" data-section-link="fuel" data-i18n="navFuel">Fuel</a>
-              <a href="#date-converter" data-section-link="date-converter" data-i18n="navDateConverter">Date Converter</a>
-              <a href="#land-converter" data-section-link="land-converter" data-i18n="landConverterTitle">Land Converter</a>
-              <a href="#loan-calculator" data-section-link="loan-calculator" data-i18n="financeCalculatorsTitle">Finance Calculators</a>
-              <a href="#panchang" data-section-link="panchang" data-i18n="navPanchang">Panchang</a>
-              <a href="#shubha-sait" data-section-link="shubha-sait" data-i18n="navShubhaSait">Shubha Sait</a>
-            </div>
-          </div>
+        <nav class="main-nav" aria-label="Main">
+          <a href="#calendar" data-section-link="calendar" data-nav-group="calendar" data-i18n="navCalendar">Calendar</a>
+          <a href="#events" data-section-link="events" data-nav-group="events" data-i18n="navEvents">Festivals</a>
+          <a href="#rates" data-section-link="rates" data-nav-group="prices" data-i18n="navPrices">Prices</a>
+          <a href="#tools" data-section-link="tools" data-nav-group="tools" data-i18n="navTools">Tools</a>
+          <a href="#panchang" data-section-link="panchang" data-nav-group="panchang" data-i18n="navPanchang">Panchang</a>
         </nav>
 
-        <div class="header-controls" aria-label="Display settings">
-          <button class="command-button" id="openCommandPalette" type="button" aria-label="Open command palette">
-            <span data-i18n="searchShort">Search</span>
-            <kbd>⌘K</kbd>
+        <div class="header-controls">
+          <button class="icon-button" id="openCommandPalette" type="button" aria-label="Search" aria-keyshortcuts="Meta+K Control+K">
+            <svg class="pen-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.600 4.200c-4-.300-6.700 2.700-6.500 6.300.200 3.500 3 6 6.400 5.800 3.700-.200 6-3 5.800-6.400-.200-3.300-2.700-5.700-5.900-5.600M15.300 15.200c1.600 1.500 3 3 4.600 4.700"></path></svg>
           </button>
-          <div class="segmented-control" aria-label="Website language">
-            <button class="segment active" type="button" data-language="en" aria-pressed="true">EN</button>
-            <button class="segment" type="button" data-language="ne" aria-pressed="false">ने</button>
+          <button class="icon-button" id="themeToggle" type="button" aria-label="Switch to dark mode">
+            <svg class="pen-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.300C13 16.500 7.800 11 10 4.300 5.600 5.600 3.600 9.800 4.700 13.700c1.200 4.200 5 6.500 9 5.800 2.800-.500 4.800-2.500 5.800-5.200Z"></path></svg>
+          </button>
+          <div class="segmented-control" role="group" aria-label="Website language">
+            <button class="segment" type="button" data-language="en" aria-pressed="true" aria-label="EN, English">EN</button>
+            <button class="segment" type="button" data-language="ne" aria-pressed="false" aria-label="नेपाली, Nepali" lang="ne">ने</button>
           </div>
-          <div class="segmented-control" aria-label="Calendar system">
-            <button class="segment active" type="button" data-calendar-mode="bs" aria-pressed="true">BS</button>
-            <button class="segment" type="button" data-calendar-mode="ad" aria-pressed="false">AD</button>
-          </div>
-          <button class="icon-button theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
-            <span aria-hidden="true">◐</span>
-          </button>
-          <button class="icon-button today-jump" id="todayButton" type="button" aria-label="Jump to today" title="Jump to today">
-            <span aria-hidden="true"></span>
-          </button>
         </div>
       </header>
 
+      <nav class="section-nav" id="sectionNav" aria-label="In this section" hidden></nav>
+
       <main class="app-pages" id="mainContent" tabindex="-1">
         <section class="page active" id="calendar" data-page="calendar" aria-labelledby="calendarTitle" tabindex="-1">
-          <div class="layout">
-            <section class="main-panel">
-              <div class="hero-strip">
-                <div>
-                  <p class="eyebrow" data-i18n="todayInNepal">Today in Nepal</p>
-                  <h1 id="calendarTitle">२२ वैशाख २०८३</h1>
-                  <p class="hero-copy">Tuesday, May 5, 2026 · जेठ कृष्ण चतुर्थी</p>
-                </div>
-                <div class="weather-card" aria-label="Nepal Standard Time">
-                  <span class="weather-icon" aria-hidden="true">⌚</span>
-                  <div>
-                    <strong id="nepalClock">--:--</strong>
-                    <small data-i18n="nepalTime">Nepal Standard Time</small>
-                  </div>
-                </div>
-              </div>
+          <div class="today-band">
+            <div class="today-text">
+              <h1 id="calendarTitle"></h1>
+              <p class="hero-copy"></p>
+              <p class="today-event" id="todayEvent"></p>
+              <p class="today-clock"><span id="nepalClock">--:--</span> <span data-i18n="nepalTime">Nepal time</span></p>
+            </div>
+            <figure class="month-painting">
+              <picture>
+                <source id="monthPaintingPhone" media="(max-width: 720px)" width="880" height="550">
+                <img id="monthPainting" width="1605" height="900" alt="">
+              </picture>
+            </figure>
+          </div>
 
+          <div class="calendar-layout">
+            <section class="month-panel" aria-labelledby="monthLabel">
               <div class="calendar-toolbar">
-                <button class="icon-button" id="prevMonth" type="button" aria-label="Previous month" title="Previous month">
-                  <span aria-hidden="true">‹</span>
-                </button>
                 <div class="month-heading">
-                  <strong id="monthLabel">वैशाख २०८३</strong>
-                  <small id="monthSubLabel">April - May 2026</small>
+                  <h2 id="monthLabel" aria-live="polite"></h2>
+                  <p id="monthSubLabel"></p>
                 </div>
-                <select class="month-select" id="monthSelect" aria-label="Choose Nepali month"></select>
-                <button class="icon-button" id="nextMonth" type="button" aria-label="Next month" title="Next month">
-                  <span aria-hidden="true">›</span>
-                </button>
-              </div>
-              <p class="notice-banner" id="calendarNotice" hidden></p>
-
-              <div class="weekday-grid" aria-hidden="true">
-                <span>Sun</span>
-                <span>Mon</span>
-                <span>Tue</span>
-                <span>Wed</span>
-                <span>Thu</span>
-                <span>Fri</span>
-                <span>Sat</span>
-              </div>
-
-              <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Nepali calendar month"></div>
-              <section class="monthly-holidays" aria-labelledby="monthlyHolidayTitle">
-                <div class="section-title inline-title">
-                  <div>
-                    <p class="eyebrow" data-i18n="thisMonth">This month</p>
-                    <h2 id="monthlyHolidayTitle" data-i18n="monthlyPublicHolidays">Public holidays and special days</h2>
+                <div class="month-controls">
+                  <div class="segmented-control" role="group" aria-label="Calendar system">
+                    <button class="segment" type="button" data-calendar-mode="bs" aria-pressed="true" data-i18n="bsShort">BS</button>
+                    <button class="segment" type="button" data-calendar-mode="ad" aria-pressed="false" data-i18n="adShort">AD</button>
                   </div>
-                  <span class="section-badge" id="monthlyHolidayCount">0</span>
+                  <button class="text-button" id="todayButton" type="button" data-i18n="today">Today</button>
+                  <select class="month-select" id="monthSelect" aria-label="Choose Nepali month"></select>
+                  <button class="icon-button" id="prevMonth" type="button" aria-label="Previous month">
+                    <svg class="pen-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5C12 7.500 9.700 9.600 8 12c2 2.200 4.300 4.400 6.700 7"></path></svg>
+                  </button>
+                  <button class="icon-button" id="nextMonth" type="button" aria-label="Next month">
+                    <svg class="pen-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5c2.500 2.500 4.800 4.600 6.500 7-2 2.200-4.300 4.400-6.700 7"></path></svg>
+                  </button>
                 </div>
-                <p class="subtle-copy" data-i18n="monthlyHolidayIntro">A quick list of this month’s public holidays, festivals, fasting days, and observances with short context.</p>
-                <div class="monthly-holiday-list" id="monthlyHolidayList"></div>
-              </section>
+              </div>
+              <div class="calendar-grid" id="calendarGrid" role="grid" aria-labelledby="monthLabel"></div>
+              <p class="calendar-note" id="calendarNotice"></p>
             </section>
 
-            <aside class="sidebar" aria-label="Tools and widgets">
-              <section class="side-section daily-overview-card">
-                <div class="section-title">
-                  <p class="eyebrow" data-i18n="todayInNepal">Today in Nepal</p>
-                  <h2 data-i18n="quickView">Quick view</h2>
-                </div>
-                <div class="insight-grid" aria-label="Daily overview">
-                  <article class="insight-card">
-                    <span data-i18n="nextEvent">Next event</span>
-                    <strong id="nextEventTitle">Kirat Social Reform Day</strong>
-                    <small data-i18n="twoDaysAway">२ days away</small>
-                  </article>
-                  <article class="insight-card">
-                    <span data-i18n="shubhaSait">Shubha sait</span>
-                    <strong id="saitInsightValue"></strong>
-                    <small data-i18n="bestWindow">Best window starts</small>
-                  </article>
-                  <article class="insight-card">
-                    <span data-i18n="gold">Gold</span>
-                    <strong id="goldInsightValue">Nrs. 298,600.00</strong>
-                    <small data-i18n="fineGold">Fine gold per tola</small>
-                  </article>
-                  <article class="insight-card">
-                    <span data-i18n="fuel">Fuel</span>
-                    <strong id="fuelInsightValue">Rs. 217.0</strong>
-                    <small data-i18n="fuelArea">KTM/Pokhara/Dipayal petrol</small>
-                  </article>
-                </div>
+            <aside class="day-side" data-i18n-label="quickView" aria-label="At a glance">
+              <section>
+                <h2 data-i18n="quickView">At a glance</h2>
+                <dl class="glance-list">
+                  <div>
+                    <dt data-i18n="nextEvent">Next festival</dt>
+                    <dd><strong id="nextEventTitle"></strong><small id="nextEventCountdown"></small></dd>
+                  </div>
+                  <div>
+                    <dt data-i18n="abhijitTime">Abhijit muhurat</dt>
+                    <dd><strong id="saitInsightValue"></strong></dd>
+                  </div>
+                  <div>
+                    <dt data-i18n="fineGoldTola">Fine gold, 1 tola</dt>
+                    <dd><strong id="goldInsightValue"></strong></dd>
+                  </div>
+                  <div>
+                    <dt data-i18n="petrolLitre">Petrol, 1 litre</dt>
+                    <dd><strong id="fuelInsightValue"></strong></dd>
+                  </div>
+                </dl>
               </section>
-
-              <section class="side-section planner-card">
-                <div class="section-title">
-                  <p class="eyebrow" data-i18n="planner">Planner</p>
-                  <h2 data-i18n="savedNotes">Saved notes</h2>
-                </div>
+              <section>
+                <h2 data-i18n="savedNotes">Your notes</h2>
                 <div class="saved-notes-list" id="savedNotesList"></div>
               </section>
-
-              <section class="side-section data-health-card">
-                <div class="section-title">
-                  <p class="eyebrow" data-i18n="liveData">Live data</p>
-                  <h2 data-i18n="freshness">Freshness</h2>
-                </div>
-                <div class="freshness-grid" id="freshnessGrid"></div>
-                <p class="refresh-status" id="refreshStatus" role="status"></p>
-              </section>
-
-              <section class="side-section converter-card">
-                <div class="section-title">
-                  <p class="eyebrow" data-i18n="dateConverter">Date converter</p>
-                  <h2 data-i18n="bsAdShort">BS ⇄ AD</h2>
-                </div>
-                <div class="mini-converter-tabs" role="group" aria-label="Date converter mode">
-                  <button class="active" type="button" data-sidebar-converter-mode="bs" data-i18n="nepaliDate">Nepali date</button>
-                  <button type="button" data-sidebar-converter-mode="ad" data-i18n="englishDate">English date</button>
-                </div>
-                <div class="sidebar-date-grid" id="sidebarBsInputs">
-                  <input id="sidebarBsYearInput" type="number" min="1975" max="2099" value="2083" aria-label="BS year">
-                  <select id="sidebarBsMonthInput" aria-label="BS month"></select>
-                  <input id="sidebarBsDayInput" type="number" min="1" max="32" value="26" aria-label="BS day">
-                </div>
-                <div class="sidebar-date-grid single" id="sidebarAdInputs" hidden>
-                  <input id="sidebarAdDateInput" type="date" min="1918-04-13" max="2043-04-13" value="2026-05-09" aria-label="AD date">
-                </div>
-                <button class="primary-button converter-wide-button" id="convertButton" type="button" data-i18n="preview">Preview</button>
-                <p class="converter-result" id="converterResult">वैशाख २२, २०८३ ≈ May 5, 2026</p>
-                <a class="text-link" href="#date-converter" data-i18n="openFullConverter">Open full converter</a>
-              </section>
             </aside>
+          </div>
+
+          <section class="festival-band" aria-labelledby="monthlyHolidayTitle">
+            <div class="wrap">
+              <h2 id="monthlyHolidayTitle"></h2>
+              <div class="monthly-holiday-list" id="monthlyHolidayList"></div>
+            </div>
+          </section>
+
+          <section class="year-strip wrap" aria-labelledby="yearStripTitle">
+            <h2 id="yearStripTitle"></h2>
+            <div class="year-paintings" id="yearPaintings"></div>
+          </section>
+
+          <div class="calendar-extras wrap">
+            <section class="quick-converter" aria-labelledby="quickConverterTitle">
+              <h2 id="quickConverterTitle" data-i18n="dateConverter">Date converter</h2>
+              <div class="segmented-control" role="group" aria-label="Date converter mode">
+                <button class="segment" type="button" data-sidebar-converter-mode="bs" data-i18n="nepaliDate">Nepali date</button>
+                <button class="segment" type="button" data-sidebar-converter-mode="ad" data-i18n="englishDate">English date</button>
+              </div>
+              <div class="date-input-grid" id="sidebarBsInputs">
+                <label for="sidebarBsYearInput"><span data-i18n="year">Year</span><input id="sidebarBsYearInput" type="number" min="1975" max="2099"></label>
+                <label for="sidebarBsMonthInput"><span data-i18n="month">Month</span><select id="sidebarBsMonthInput"></select></label>
+                <label for="sidebarBsDayInput"><span data-i18n="day">Day</span><input id="sidebarBsDayInput" type="number" min="1" max="32"></label>
+              </div>
+              <div class="date-input-grid" id="sidebarAdInputs" hidden>
+                <label class="wide" for="sidebarAdDateInput"><span data-i18n="englishDate">English date</span><input id="sidebarAdDateInput" type="date" min="1918-04-13" max="2043-04-13"></label>
+              </div>
+              <p class="converter-result" id="converterResult" role="status"></p>
+              <a class="text-link" href="#date-converter" data-i18n="openFullConverter">Open full converter</a>
+            </section>
+            <section class="data-health" aria-labelledby="freshnessTitle">
+              <h2 id="freshnessTitle" data-i18n="freshness">When this was last updated</h2>
+              <div class="freshness-grid" id="freshnessGrid"></div>
+              <p class="refresh-status" id="refreshStatus" role="status"></p>
+            </section>
           </div>
         </section>
 
         <section class="page page-panel" id="events" data-page="events" tabindex="-1">
           <div class="page-hero">
             <div>
-              <p class="eyebrow" data-i18n="upcoming">Upcoming</p>
               <h1 data-i18n="nextDates">Next dates</h1>
             </div>
             <span class="section-badge" id="eventCountBadge">5</span>
@@ -233,14 +185,12 @@
         <section class="page page-panel" id="tools" data-page="tools" tabindex="-1">
           <div class="page-hero">
             <div>
-              <p class="eyebrow" data-i18n="quickTools">Quick tools</p>
               <h1 data-i18n="dailyUtilities">Daily utilities</h1>
             </div>
             <span class="section-badge" id="toolCountBadge">9</span>
           </div>
           <section class="share-tool-strip" aria-labelledby="shareToolTitle">
             <div>
-              <p class="eyebrow" data-i18n="publicReady">Public ready</p>
               <h2 id="shareToolTitle" data-i18n="shareNepalPatro">Share Nepal Patro</h2>
               <p data-i18n="shareNepalPatroText">A no-login Nepali calendar and daily utility toolkit for family, work, travel, and planning.</p>
             </div>
@@ -255,7 +205,6 @@
         <section class="page page-panel" id="rates" data-page="rates" tabindex="-1">
           <div class="page-hero">
             <div>
-              <p class="eyebrow" data-i18n="exchangeRates">Nepal exchange rates</p>
               <h1 data-i18n="forexSnapshot">NRB Forex Snapshot</h1>
             </div>
             <span class="section-badge" id="forexUpdatedBadge">Updated May 8</span>
@@ -279,7 +228,6 @@
         <section class="page page-panel" id="gold-silver" data-page="gold-silver" tabindex="-1">
           <div class="page-hero price-page-hero">
             <div>
-              <p class="eyebrow" data-i18n="dailyBullion">Daily bullion</p>
               <h1 data-i18n="goldSilverPrice">Gold / Silver Price</h1>
               <p class="last-updated" id="goldUpdatedText">Last updated: Thursday, May 07, 2026 - 10:45 AM</p>
             </div>
@@ -292,7 +240,6 @@
         <section class="page page-panel" id="market" data-page="market" tabindex="-1">
           <div class="page-hero">
             <div>
-              <p class="eyebrow" data-i18n="marketRates">Kalimati wholesale</p>
               <h1 data-i18n="vegetableFruitRates">Vegetable and Fruit wholesale rates</h1>
               <p class="last-updated" id="marketUpdatedText">Last updated: Baisakh 24, 2083</p>
             </div>
@@ -309,7 +256,6 @@
         <section class="page page-panel" id="fuel" data-page="fuel" tabindex="-1">
           <div class="page-hero">
             <div>
-              <p class="eyebrow" data-i18n="fuelPrices">Nepal Oil Corporation</p>
               <h1 data-i18n="fuelPricesTitle">Fuel Prices</h1>
               <p class="last-updated" id="fuelUpdatedText">Last updated: 2026-05-08</p>
             </div>
@@ -321,7 +267,6 @@
         <section class="page page-panel" id="horoscope" data-page="horoscope" tabindex="-1">
           <div class="page-hero">
             <div>
-              <p class="eyebrow" data-i18n="monthlyRashifal">Monthly Rashifal</p>
               <h1 data-i18n="nepaliHoroscope">Nepali Horoscope for the month</h1>
               <p class="last-updated" id="horoscopeUpdatedText" data-i18n="horoscopeNotice">Advisory Vedic guide. Verify personal decisions with a qualified astrologer.</p>
             </div>
@@ -341,7 +286,6 @@
         <section class="page page-panel" id="horoscope-detail" data-page="horoscope-detail" tabindex="-1">
           <div class="page-hero">
             <div>
-              <p class="eyebrow" data-i18n="monthlyRashifal">Monthly Rashifal</p>
               <h1 id="horoscopeDetailTitle">Meen Rashi</h1>
               <p class="last-updated" id="horoscopeDetailSubtitle">Monthly and yearly guidance</p>
             </div>
@@ -353,7 +297,6 @@
         <section class="page page-panel" id="date-converter" data-page="date-converter" tabindex="-1">
           <div class="page-hero">
             <div>
-              <p class="eyebrow" data-i18n="dateConverter">Date converter</p>
               <h1 data-i18n="convertDates">BS ⇄ AD Converter</h1>
             </div>
             <span class="section-badge" id="converterRange">Verified: BS 1975 - 2099</span>
@@ -384,7 +327,6 @@
         <section class="page page-panel" id="land-converter" data-page="land-converter" tabindex="-1">
           <div class="page-hero">
             <div>
-              <p class="eyebrow" data-i18n="landTools">Land tools</p>
               <h1 data-i18n="landConverterTitle">Nepali Land Metrics Converter</h1>
             </div>
             <span class="section-badge" data-i18n="landStandard">Nepal land units</span>
@@ -398,9 +340,7 @@
           <div class="land-converter-grid">
             <section class="converter-panel land-system-card">
               <div class="land-system-title">
-                <span class="land-system-icon landscape" aria-hidden="true"></span>
                 <div>
-                  <p class="eyebrow">landscape</p>
                   <h2 data-i18n="ropaniSystem">Ropani System</h2>
                 </div>
               </div>
@@ -417,9 +357,7 @@
             </section>
             <section class="converter-panel land-system-card">
               <div class="land-system-title">
-                <span class="land-system-icon house" aria-hidden="true"></span>
                 <div>
-                  <p class="eyebrow">house</p>
                   <h2 data-i18n="bighaSystem">Bigha System</h2>
                 </div>
               </div>
@@ -435,9 +373,7 @@
             </section>
             <section class="converter-panel land-system-card">
               <div class="land-system-title">
-                <span class="land-system-icon measure" aria-hidden="true"></span>
                 <div>
-                  <p class="eyebrow">measure</p>
                   <h2 data-i18n="sqSystem">Sq.Ft/M System</h2>
                 </div>
               </div>
@@ -457,7 +393,6 @@
         <section class="page page-panel" id="loan-calculator" data-page="loan-calculator" tabindex="-1">
           <div class="page-hero">
             <div>
-              <p class="eyebrow" data-i18n="financeTools">Finance tools</p>
               <h1 data-i18n="financeCalculatorsTitle">Finance Calculators</h1>
             </div>
             <span class="section-badge" data-i18n="emiPlanning">EMI planning</span>
@@ -629,7 +564,6 @@
         <section class="page page-panel" id="panchang" data-page="panchang" tabindex="-1">
           <div class="page-hero">
             <div>
-              <p class="eyebrow" data-i18n="panchang">Panchang</p>
               <h1 data-i18n="todaysSignals">Today's signals</h1>
             </div>
             <span class="section-badge" data-i18n="advisory">Advisory</span>
@@ -699,7 +633,6 @@
         <section class="page page-panel" id="shubha-sait" data-page="shubha-sait" tabindex="-1">
           <div class="page-hero">
             <div>
-              <p class="eyebrow" data-i18n="shubhaSait">Shubha sait</p>
               <h1 data-i18n="auspiciousPlanner">Auspicious time planner</h1>
             </div>
             <span class="section-badge">Kathmandu</span>
@@ -753,14 +686,21 @@
           <p class="notice-banner visible" data-i18n="saitNotice">For marriage, bratabandha, griha prabesh and other sanskar-level decisions, confirm with a family priest or official patro before finalizing.</p>
         </section>
       </main>
+
+      <footer class="site-footer">
+        <img class="skyline" src="art/skyline.webp" width="3200" height="440" alt="" loading="lazy" decoding="async">
+        <div class="wrap">
+          <p data-i18n="footerNote">Free, with no login and no tracking. For religious, legal or money decisions, confirm with an official source.</p>
+          <p><a href="PRIVACY.md" target="_blank" rel="noopener" data-i18n="privacyNote">Privacy</a> <a href="https://github.com/bugwishperer18/nepal-patro" target="_blank" rel="noopener noreferrer" data-i18n="sourceCode">Source code</a></p>
+        </div>
+      </footer>
     </div>
 
     <div class="modal-backdrop" id="toolBackdrop" hidden>
       <article class="tool-modal" role="dialog" aria-modal="true" aria-labelledby="toolTitle">
         <button class="icon-button close-button" id="closeToolModal" type="button" aria-label="Close tool details" title="Close">
-          <span aria-hidden="true">×</span>
+          <svg class="pen-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.300c4 3.700 8 7.600 12 11.500M18 6c-3.800 4-7.900 8-12 12"></path></svg>
         </button>
-        <p class="eyebrow" data-i18n="toolPreview">Tool preview</p>
         <h2 id="toolTitle">Nepali Panchang</h2>
         <p id="toolDescription">Tithi, nakshatra, yoga and karana.</p>
         <div class="tool-preview-grid" id="toolPreviewGrid"></div>
@@ -772,7 +712,7 @@
         <div class="command-head">
           <h2 id="commandTitle" data-i18n="quickJump">Quick jump</h2>
           <button class="icon-button close-button" id="closeCommandPalette" type="button" aria-label="Close command palette" title="Close">
-            <span aria-hidden="true">×</span>
+            <svg class="pen-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.300c4 3.700 8 7.600 12 11.500M18 6c-3.800 4-7.900 8-12 12"></path></svg>
           </button>
         </div>
         <label class="visually-hidden" for="commandSearch" data-i18n="searchNepalPatro">Search Nepal Patro</label>
@@ -784,12 +724,12 @@
     <div class="modal-backdrop" id="modalBackdrop" hidden>
       <article class="day-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <button class="icon-button close-button" id="closeModal" type="button" aria-label="Close day details" title="Close">
-          <span aria-hidden="true">×</span>
+          <svg class="pen-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.300c4 3.700 8 7.600 12 11.500M18 6c-3.800 4-7.900 8-12 12"></path></svg>
         </button>
         <div class="modal-date">
           <span id="modalNepaliDay">२२</span>
           <div>
-            <p class="eyebrow" id="modalMonth">वैशाख २०८३</p>
+            <p class="modal-month" id="modalMonth">वैशाख २०८३</p>
             <h2 id="modalTitle">मंगलचौथी व्रत</h2>
             <p id="modalEnglishDate">Tuesday, May 5, 2026</p>
           </div>
@@ -844,6 +784,6 @@
     <script src="vendor/remotemerge-nepali-date-converter/ndc-browser.js"></script>
     <script src="data/panchang-days.js?v=1"></script>
     <script src="calculators.js?v=2"></script>
-    <script src="app.js?v=34"></script>
+    <script src="app.js?v=35"></script>
   </body>
 </html>

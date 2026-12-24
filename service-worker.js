@@ -1,16 +1,26 @@
-const SHELL_CACHE = "nepal-patro-shell-v7";
+const SHELL_CACHE = "nepal-patro-shell-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=32",
+  "./styles.css?v=33",
   "./data/panchang-days.js?v=1",
   "./calculators.js?v=2",
-  "./app.js?v=34",
+  "./app.js?v=35",
   "./data/daily-data.js?v=26",
   "./vendor/remotemerge-nepali-date-converter/ndc-browser.js",
   "./manifest.webmanifest",
   "./favicon.ico",
   "./build/icon.png",
+  "./fonts/gotu-latin-400-normal.woff2",
+  "./fonts/gotu-devanagari-400-normal.woff2",
+  "./fonts/hind-latin-400-normal.woff2",
+  "./fonts/hind-latin-600-normal.woff2",
+  "./fonts/hind-devanagari-400-normal.woff2",
+  "./fonts/hind-devanagari-600-normal.woff2",
+  "./art/pen-ring.svg",
+  "./art/pen-line.svg",
+  "./art/pen-tick.svg",
+  "./art/skyline.webp",
   "./build/social-preview.png"
 ];
 

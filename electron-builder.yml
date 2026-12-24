@@ -6,6 +6,8 @@ files:
   - app.js
   - calculators.js
   - styles.css
+  - art/**
+  - fonts/**
   - manifest.webmanifest
   - build/**
   - data/**
