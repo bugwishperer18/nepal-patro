@@ -9,6 +9,7 @@ import com.bugwhisperer.nepalpatro.NEPAL
 import com.bugwhisperer.nepalpatro.Patro
 import com.bugwhisperer.nepalpatro.PatroDay
 import com.bugwhisperer.nepalpatro.PatroMonth
+import com.bugwhisperer.nepalpatro.Price
 import com.bugwhisperer.nepalpatro.Prices
 import com.bugwhisperer.nepalpatro.Sky
 import com.bugwhisperer.nepalpatro.Speech
@@ -31,16 +32,24 @@ class Scene(
     val prices: Prices,
     val now: ZonedDateTime,
     val nepali: Boolean,
-    val monthsAhead: Int = 0,
+    monthsAhead: Int = 0,
     val checking: Boolean = false
 ) {
     val say = Speech(nepali)
     val today: PatroDay = patro.day(now.toLocalDate()) ?: PatroDay(patro.months.last(), 1)
     val sky: Sky? = patro.sky(now.toLocalDate())
     val minute = now.hour * 60 + now.minute
-    val shownMonth: PatroMonth = patro.months.let { it[(it.indexOf(today.month) + monthsAhead).coerceIn(0, it.size - 1)] }
+    val turns = patro.turns(today.month)
+    val monthsAhead = monthsAhead.coerceIn(turns)
+    val shownMonth: PatroMonth = patro.months.let { it[it.indexOf(today.month) + this.monthsAhead] }
 
     fun monthYear(month: PatroMonth) = "${say(patro.name(month).name)} ${say.digits(month.year)}"
+
+    private fun spokenHealth(price: Price) = when (price.health) {
+        Health.LIVE -> ""
+        Health.OLD -> say(", the source has not updated lately", ", स्रोतले हालै अद्यावधिक गरेको छैन")
+        Health.SAVED -> say(", saved price", ", सुरक्षित मूल्य")
+    }
 
     /** Read aloud by TalkBack in place of the picture. */
     fun describe(face: Face): String {
@@ -52,7 +61,7 @@ class Scene(
             Face.DATE, Face.TODAY -> date
             Face.MONTH -> (listOf(monthYear(shownMonth), date) + shownMonth.festivals.map { "${say.digits(it.day)}: ${say(it.name)}" }).joinToString(". ")
             Face.FESTIVAL -> patro.upcoming(today.date, 3).joinToString(". ") { "${say(it.festival.name)}, ${say.countdown(it.daysAway)}, ${say.fullDate(it.day.date)}" }
-            Face.PRICES -> prices.rows.joinToString(". ") { "${say(it.name)}, ${say(it.unit)}: ${Prices.format(it.amount, say)}, ${it.date?.let(say::fullDate).orEmpty()}" } + ". " + priceNote(this)
+            Face.PRICES -> prices.rows.joinToString(". ") { "${say(it.name)}, ${say(it.unit)}: ${Prices.format(it.amount, say)}, ${it.date?.let(say::fullDate).orEmpty()}${spokenHealth(it)}" } + ". " + priceNote(this)
             Face.SKY -> sky?.let { "${say("Sunrise", "सूर्योदय")} ${say.clock(it.sunrise)}. ${say("Sunset", "सूर्यास्त")} ${say.clock(it.sunset)}. ${say("Tithi", "तिथि")}: ${say(it.tithi)}" } ?: date
         }
     }
@@ -240,8 +249,8 @@ private fun Ink.month(scene: Scene) = paper {
 
     if (bar > 0) {
         val mid = h - bar / 2
-        arrow(edge + 14, mid, false)
-        arrow(w - edge - 14, mid, true)
+        if (scene.monthsAhead > scene.turns.first) arrow(edge + 14, mid, false)
+        if (scene.monthsAhead < scene.turns.last) arrow(w - edge - 14, mid, true)
         val words = if (month !== scene.today.month) {
             say("Back to today", "आजमा फर्कनुहोस्")
         } else {
@@ -354,6 +363,7 @@ fun priceNote(scene: Scene, short: Boolean = false): String {
         scene.checking -> say("Checking prices", "मूल्य हेर्दै")
         clock == null -> if (short) say("Not checked yet", "हेरिएको छैन") else say("Not checked yet. Tap to check", "अझै हेरिएको छैन। छोएर हेर्नुहोस्")
         !short && rows.any { it.health == Health.SAVED } -> say("Checked $clock. Some are saved prices", "$clock मा हेरिएको। केही सुरक्षित मूल्य हुन्").let(say::digits)
+        !short && rows.any { it.health == Health.OLD } -> say("Checked $clock. Some sources have not updated lately", "$clock मा हेरिएको। केही स्रोत हालै अद्यावधिक छैनन्").let(say::digits)
         else -> say("Checked $clock", "$clock मा हेरिएको").let(say::digits)
     }
 }
@@ -383,7 +393,7 @@ private fun Ink.prices(scene: Scene) = paper {
         val room = w - left - edge - valueWide - 6
         val name = if (roomy) "${say(row.name)}, ${say(row.unit)}" else say(row.name)
         val detail = listOfNotNull(
-            if (row.health == Health.SAVED) say("saved", "सुरक्षित") else null,
+            when (row.health) { Health.SAVED -> say("saved", "सुरक्षित"); Health.OLD -> if (roomy) say("not updated lately", "अद्यावधिक छैन") else say("old", "पुरानो"); Health.LIVE -> null },
             row.date?.let(say::shortDate),
             if (roomy) row.via?.let { if (it == "Hamro Patro") say(it, "हाम्रो पात्रो") else it } else null
         ).joinToString(", ").replaceFirstChar(Char::uppercase)
@@ -392,7 +402,7 @@ private fun Ink.prices(scene: Scene) = paper {
         val detailHigh = if (detail.isEmpty()) 0f else height(detail, 11f, width = room, least = 8.5f)
         val y = top + (rowHigh - nameHigh - detailHigh) / 2
         text(name, left, y, 13.5f, colors.ink, width = room, least = 10.5f)
-        if (detailHigh > 0) text(detail, left, y + nameHigh, 11f, if (row.health == Health.SAVED) colors.red else colors.quiet, width = room, least = 8.5f)
+        if (detailHigh > 0) text(detail, left, y + nameHigh, 11f, if (row.health != Health.LIVE) colors.red else colors.quiet, width = room, least = 8.5f)
     }
     val note = priceNote(scene, short = !roomy)
     val noteWide = w - edge * 2 - 26

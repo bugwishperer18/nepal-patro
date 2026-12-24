@@ -77,6 +77,31 @@ class WidgetsTest {
     }
 
     @Test
+    fun monthButtonsStopAtTheEndsAndTurnBackAtOnce() {
+        val id = place(MonthWidget::class.java, 340, 380)
+        val turns = Widgets.scene(app).turns
+        repeat(3 - turns.first) { press(id, R.id.previous) }
+        assertEquals(turns.first, Settings(app).monthsAhead(id))
+        val first = words(id)
+        press(id, R.id.next)
+        assertFalse(first == words(id))
+    }
+
+    @Test
+    fun aShorterMonthLosesItsButtons() {
+        val id = place(MonthWidget::class.java, 340, 380)
+        fun bar() = shadowOf(manager).getViewFor(id).findViewById<View>(R.id.month_bar).visibility
+        assertEquals(View.VISIBLE, bar())
+        manager.updateAppWidgetOptions(id, Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 340)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 200)
+        })
+        settle()
+        Widgets.redraw(app)
+        assertEquals(View.GONE, bar())
+    }
+
+    @Test
     fun picturesFitTheMemoryLimitAndFollowDarkMode() {
         val id = place(MonthWidget::class.java, 400, 800)
         val view = shadowOf(manager).getViewFor(id)

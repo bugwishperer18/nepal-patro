@@ -64,7 +64,7 @@ for (let year = last.year + 1; year <= lastYear; year += 1) {
   for (let month = 1; month <= 12; month += 1) {
     const next = month === 12 ? utc(year + 1, 1) : utc(year, month + 1);
     if (months.length === seed.length + 1 && utc(year, month) !== start) throw new Error("The converter and app.js disagree on where the next year starts");
-    months.push({ y: year, m: month, start: new Date(start).toISOString().slice(0, 10), days: (next - start) / dayMs, events: [] });
+    months.push({ y: year, m: month, start: new Date(start).toISOString().slice(0, 10), days: (next - start) / dayMs, expected: true, events: [] });
     start = next;
   }
 }

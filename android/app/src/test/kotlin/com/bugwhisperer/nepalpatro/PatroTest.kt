@@ -1,6 +1,9 @@
 package com.bugwhisperer.nepalpatro
 
+import com.bugwhisperer.nepalpatro.widget.Face
+import com.bugwhisperer.nepalpatro.widget.Scene
 import com.bugwhisperer.nepalpatro.widget.Updates
+import com.bugwhisperer.nepalpatro.widget.priceNote
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -11,6 +14,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 import java.time.LocalDate
 import java.time.ZonedDateTime
+import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -50,6 +54,49 @@ class PatroTest {
         val late = ZonedDateTime.parse("2026-12-24T23:59:59+05:45[Asia/Kathmandu]")
         assertEquals("2026-12-25T00:00+05:45[Asia/Kathmandu]", Updates.nextHour(late).toString())
         assertEquals(15, Updates.nextHour(late).toInstant().atZone(java.time.ZoneOffset.UTC).minute)
+    }
+
+    @Test fun monthsTurnOnlyWhereFestivalsAreListed() {
+        val now = patro.day(LocalDate.parse("2026-12-24"))!!.month
+        val at = patro.months.indexOf(now)
+        val turns = patro.turns(now)
+        assertEquals(listOf(2083, 1), patro.months[at + turns.first].let { listOf(it.year, it.number) })
+        assertEquals(listOf(2084, 12), patro.months[at + turns.last].let { listOf(it.year, it.number) })
+        assertEquals(0, patro.turns(patro.months.last()).last)
+        assertTrue(patro.months.filter { it.year > 2083 }.all { it.expected })
+    }
+
+    @Test fun clockUsesTheDigitsOfTheAppNotThePhone() {
+        val phone = Locale.getDefault()
+        try {
+            for (tag in listOf("ne-NP-u-nu-deva", "ar-EG-u-nu-arab")) {
+                Locale.setDefault(Locale.forLanguageTag(tag))
+                assertEquals("06:51", Speech(false).clock(411))
+                assertEquals("०६:५१", Speech(true).clock(411))
+            }
+        } finally {
+            Locale.setDefault(phone)
+        }
+    }
+
+    private fun feed(status: String, date: String, dollar: String) =
+        """{"sourceHealth":{"forex":{"status":"$status"}},"forex":{"updatedAt":"$date","rates":[["USD","","1","$dollar"]]}}"""
+
+    @Test fun anOlderFallbackDoesNotReplaceNewerPrices() {
+        val saved = feed("live", "2026-12-24", "148.26")
+        fun kept(text: String, old: String? = saved) = Prices.parse(Prices.keepNewer(text, old), 1).rows.single()
+        kept(feed("fallback", "2026-05-09", "150.88")).let { assertEquals(148.26 to Health.SAVED, it.amount to it.health) }
+        assertEquals(149.0, kept(feed("live", "2026-12-23", "149")).amount, 0.0)
+        assertEquals(149.0, kept(feed("fallback", "2026-12-25", "149")).amount, 0.0)
+        assertEquals(150.88, kept(feed("fallback", "2026-05-09", "150.88"), null).amount, 0.0)
+        assertEquals(150.88, kept(feed("fallback", "2026-05-09", "150.88"), "broken").amount, 0.0)
+    }
+
+    @Test fun aSourceThatStoppedUpdatingSaysSo() {
+        val prices = Prices.parse(feed("stale", "2026-11-01", "148"), 1_798_000_000_000)
+        val scene = Scene(patro, prices, ZonedDateTime.parse("2026-12-24T12:00:00+05:45[Asia/Kathmandu]"), false)
+        assertTrue("not updated lately" in priceNote(scene))
+        assertTrue("not updated lately" in scene.describe(Face.PRICES))
     }
 
     @Test fun prices() {

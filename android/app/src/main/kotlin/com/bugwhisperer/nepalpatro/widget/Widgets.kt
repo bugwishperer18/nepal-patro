@@ -76,7 +76,8 @@ class WidgetEvents : BroadcastReceiver() {
             TURN -> work {
                 val settings = Settings(app)
                 val step = intent.getIntExtra("step", 0)
-                settings.setMonthsAhead(id, if (step == 0) 0 else (settings.monthsAhead(id) + step).coerceIn(-12, 24))
+                val turns = Widgets.scene(app).turns
+                settings.setMonthsAhead(id, if (step == 0) 0 else (settings.monthsAhead(id) + step).coerceIn(turns))
                 Widgets.redraw(app, intArrayOf(id))
             }
             REFRESH -> work {
@@ -173,8 +174,10 @@ object Widgets {
         views.setOnClickPendingIntent(android.R.id.background, open(context, face.section))
 
         val say = scene.say
-        if (face == Face.MONTH && monthHasBar(h.toFloat())) {
-            views.setViewVisibility(R.id.month_bar, View.VISIBLE)
+        val monthBar = face == Face.MONTH && monthHasBar(h.toFloat())
+        // Home screens reuse the old view, so a bar that is no longer drawn has to be hidden again.
+        views.setViewVisibility(R.id.month_bar, if (monthBar) View.VISIBLE else View.GONE)
+        if (monthBar) {
             views.setOnClickPendingIntent(R.id.previous, send(context, id, WidgetEvents.TURN, -1))
             views.setOnClickPendingIntent(R.id.next, send(context, id, WidgetEvents.TURN, 1))
             views.setContentDescription(R.id.previous, say("Previous month", "अघिल्लो महिना"))

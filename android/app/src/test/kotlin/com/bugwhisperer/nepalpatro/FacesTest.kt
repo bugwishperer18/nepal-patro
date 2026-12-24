@@ -64,6 +64,14 @@ class FacesTest {
         draw("long-festival", Face.FESTIVAL, scene("2026-05-01T06:00:00", false), false, 155, 155)
         draw("expected-month", Face.MONTH, scene("2027-10-10T12:00:00", false), false, 330, 360)
         draw("later-month", Face.MONTH, scene("2026-12-24T12:00:00", false, 3), true, 330, 360)
+        // Sources that stopped updating.
+        val now = ZonedDateTime.parse("2026-12-24T12:00:00+05:45[Asia/Kathmandu]")
+        val old = Prices.parse(live.replace("\"live\"", "\"stale\""), now.toInstant().toEpochMilli() - 600_000)
+        assertTrue(old.rows.any { it.health == Health.OLD })
+        for (nepali in listOf(false, true)) for ((w, h) in listOf(155 to 155, 250 to 170, 330 to 270)) {
+            draw("stale-$w-$nepali", Face.PRICES, Scene(Patro.load(context.assets), old, now, nepali), false, w, h)
+        }
+        draw("last-month", Face.MONTH, scene("2026-12-24T12:00:00", false, 99), false, 330, 360)
         draw("after-list", Face.FESTIVAL, scene("2030-01-01T12:00:00", false), false, 330, 160)
         draw("after-list-sky", Face.SKY, scene("2030-01-01T12:00:00", false), false, 330, 160)
         draw("dawn", Face.SKY, scene("2026-12-24T07:10:00", false), false, 330, 160)

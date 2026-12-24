@@ -6,6 +6,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 
 val NEPAL: ZoneId = ZoneId.of("Asia/Kathmandu")
 
@@ -89,6 +90,14 @@ class Patro(json: String) {
         return PatroDay(month, ChronoUnit.DAYS.between(month.start, date).toInt() + 1)
     }
 
+    /** How far the Month widget can turn from this month: only to months whose festivals are listed. */
+    fun turns(from: PatroMonth): IntRange {
+        val here = months.indexOf(from)
+        val first = months.indexOfFirst { it.festivals.isNotEmpty() }
+        val last = months.indexOfLast { it.festivals.isNotEmpty() }
+        return minOf(0, first - here)..maxOf(0, last - here)
+    }
+
     /** Null outside the calculated range, as on the website. */
     fun sky(date: LocalDate): Sky? {
         val index = ChronoUnit.DAYS.between(skyStart, date).toInt()
@@ -128,7 +137,7 @@ class Speech(val nepali: Boolean) {
     fun month(date: LocalDate) = (if (nepali) MONTHS_NE else MONTHS_EN)[date.monthValue - 1]
     fun fullDate(date: LocalDate) = if (nepali) digits("${date.dayOfMonth} ${month(date)} ${date.year}") else "${month(date)} ${date.dayOfMonth}, ${date.year}"
     fun shortDate(date: LocalDate) = if (nepali) digits("${date.dayOfMonth} ${month(date)}") else "${date.dayOfMonth} ${month(date).take(3)}"
-    fun clock(minutes: Int): String = digits("%02d:%02d".format(minutes / 60, minutes % 60))
+    fun clock(minutes: Int): String = digits("%02d:%02d".format(Locale.US, minutes / 60, minutes % 60))
     fun countdown(days: Int) = when (days) {
         0 -> this("Today", "आज")
         1 -> this("Tomorrow", "भोलि")

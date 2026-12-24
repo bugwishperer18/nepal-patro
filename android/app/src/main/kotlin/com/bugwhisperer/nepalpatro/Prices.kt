@@ -56,12 +56,29 @@ class Prices(val rows: List<Price>, /** When this phone last read them, or 0 for
                 }
                 if (parse(text, 1).rows.size < 3) return false
                 val next = File(context.filesDir, "daily-data.json.new")
-                next.writeText(text)
+                next.writeText(keepNewer(text, file(context).takeIf(File::exists)?.readText()))
                 next.renameTo(file(context))
             } finally {
                 link.disconnect()
             }
         }.getOrDefault(false)
+
+        /** When the server falls back to an older copy of a source, what this phone already has can be newer. */
+        fun keepNewer(text: String, saved: String?): String {
+            val next = JSONObject(text)
+            val old = saved?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return text
+            val health = next.optJSONObject("sourceHealth") ?: return text
+            for (source in listOf("forex", "gold", "fuel")) {
+                if (health.optJSONObject(source)?.optString("status") != "fallback") continue
+                val before = old.optJSONObject(source) ?: continue
+                val oldDate = date(before.optString("updatedAt")) ?: continue
+                val nextDate = next.optJSONObject(source)?.optString("updatedAt")?.let(::date)
+                if (nextDate != null && nextDate >= oldDate) continue
+                next.put(source, before)
+                health.put(source, (old.optJSONObject("sourceHealth")?.optJSONObject(source) ?: JSONObject()).put("status", "fallback"))
+            }
+            return next.toString()
+        }
 
         fun parse(text: String, readAt: Long): Prices {
             val data = JSONObject(text)

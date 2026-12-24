@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -22,9 +23,12 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.Toast
 import android.window.OnBackInvokedDispatcher
 import com.bugwhisperer.nepalpatro.widget.Widgets
 import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.IOException
 
 /**
  * The website's own pages, served from inside the app so that they open at once and without a connection.
@@ -33,7 +37,11 @@ import java.io.ByteArrayInputStream
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var frame: FrameLayout
-    private var waitingFile: String? = null
+    /** False while a page loads, when its scripts cannot be called yet. */
+    private var ready = false
+    private var waitingSection: String? = null
+    /** On disk, because Android can close the app while the person picks a place for the file. */
+    private val waitingFile get() = File(cacheDir, "export.tmp")
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -121,7 +129,15 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        section(intent)?.let { web.evaluateJavascript("navigateToSection('$it', { instant: true })", null) }
+        waitingSection = section(intent) ?: return
+        if (ready) openWaitingSection()
+    }
+
+    private fun openWaitingSection() {
+        val section = waitingSection ?: return
+        waitingSection = null
+        // An open window would cover the page that was asked for.
+        web.evaluateJavascript("$CLOSE_DIALOG; navigateToSection('$section', { instant: true })", null)
     }
 
     override fun onSaveInstanceState(state: Bundle) {
@@ -171,23 +187,34 @@ class MainActivity : Activity() {
     }
 
     fun saveFile(name: String, text: String, type: String) {
-        waitingFile = text
         try {
+            waitingFile.writeText(text)
             @Suppress("DEPRECATION")
             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type).putExtra(Intent.EXTRA_TITLE, name), SAVE)
         } catch (_: ActivityNotFoundException) {
-            waitingFile = null
+            waitingFile.delete()
+            sayNotSaved()
+        } catch (_: IOException) {
+            sayNotSaved()
         }
     }
 
     @Deprecated("The replacement needs a library")
     override fun onActivityResult(request: Int, result: Int, data: Intent?) {
-        val text = waitingFile
+        if (request != SAVE) return
         val target = data?.data
-        if (request == SAVE && result == RESULT_OK && text != null && target != null) {
-            runCatching { contentResolver.openOutputStream(target)?.use { it.write(text.toByteArray()) } }
+        if (result == RESULT_OK && target != null) {
+            runCatching {
+                val text = waitingFile.readBytes()
+                contentResolver.openOutputStream(target)!!.use { it.write(text) }
+            }.onFailure { sayNotSaved() }
         }
-        waitingFile = null
+        waitingFile.delete()
+    }
+
+    private fun sayNotSaved() {
+        val say = Speech(Settings(this).nepali)
+        Toast.makeText(this, say("The file could not be saved. Try again.", "फाइल सुरक्षित गर्न सकिएन। फेरि प्रयास गर्नुहोस्।"), Toast.LENGTH_LONG).show()
     }
 
     private inner class Pages : WebViewClient() {
@@ -206,8 +233,14 @@ class MainActivity : Activity() {
             return true
         }
 
+        override fun onPageStarted(view: WebView, url: String, icon: Bitmap?) {
+            ready = false
+        }
+
         override fun onPageFinished(view: WebView, url: String) {
             view.evaluateJavascript(assets.open("app-extras.js").bufferedReader().use { it.readText() }, null)
+            ready = true
+            openWaitingSection()
         }
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
