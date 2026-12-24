@@ -27,6 +27,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          # Maven Central refuses runners that download every library each time.
+          cache: gradle
+          cache-dependency-path: |
+            android/**/*.gradle.kts
+            android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Test and build
         working-directory: android
