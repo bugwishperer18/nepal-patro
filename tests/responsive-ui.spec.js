@@ -216,3 +216,17 @@ test("saved calculator results follow the chosen language", async ({ page }) => 
   await expect(page.locator("#financeProfileSummary")).toContainText("रु ४९,९१९");
   await expect(page.locator("#financeProfileSummary")).not.toContainText(/[A-Za-z0-9]/);
 });
+
+test("English market page translates names and dates that only the live list has", async ({ page }) => {
+  await page.route("**/api/daily-data*", async (route) => {
+    const data = structuredClone(require("../data/daily-data.json"));
+    data.market.updatedAt = "पुस ०९, २०८३";
+    data.market.preview = [["Published", "पुस ०९, २०८३"], ["स्याउ(जुम्ला)", "के.जी · रू १८०.०० - २००.०० · औसत रू १९०.००"], ["रुख टमाटर", "केजी · रू ९०.०० - १००.०० · औसत रू ९५.००"]];
+    await route.fulfill({ json: data });
+  });
+  await page.goto("/#market");
+  await expect(page.locator("#marketUpdatedText")).toContainText("Poush 09, 2083");
+  await expect(page.locator("#marketRows")).toContainText("Apple (Jumla)");
+  await expect(page.locator("#marketRows")).toContainText("kg · Rs 180.00");
+  await expect(page.locator("#marketRows")).not.toContainText(/[\u0900-\u097f]/);
+});

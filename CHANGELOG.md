@@ -7,6 +7,7 @@
 - The day window shows the kind of day, moon sign, sunrise and sunset, with a note about the festival
 - Nepali mode now covers prices, dates, panchang names, calculator results, colours and screen reader labels
 - Saved calculator results follow the chosen language
+- English mode translates all the names on today's Kalimati list, and its Poush dates
 - The land converter no longer shows an empty box for results of 1,000 or more
 
 ## 1.0.4 (2026-12-24)
