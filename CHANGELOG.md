@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- New look in ink and watercolour: a painting for every month, a drawing on every page, and small ones for festivals, tools and the twelve rashi, in light and dark mode
+- Pages are grouped into Calendar, Festivals, Prices, Tools and Panchang. On phones the menu sits at the foot of the screen
+- The day window shows the kind of day, moon sign, sunrise and sunset, with a note about the festival
+- Nepali mode now covers prices, dates, panchang names, calculator results, colours and screen reader labels
+- Saved calculator results follow the chosen language
+- The land converter no longer shows an empty box for results of 1,000 or more
+
 ## 1.0.4 (2026-12-24)
 
 - The calendar now shows the real tithi, nakshatra, yoga, karana and moon sign of each day. Before, these came from the day number, and the tithi was right on only 21 of the 365 days of BS 2083

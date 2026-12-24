@@ -6,7 +6,7 @@ Last updated: 2026-06-14
 
 ## Overview
 
-Nepal Patro is a modern Nepali calendar and daily utility app built as a static web app with optional Electron packaging for macOS. It is designed around a clean Apple-inspired interface, subtle Nepali flag accents, bilingual English/Nepali UI, daily data refresh, and practical tools that are useful for Nepali households, travelers, professionals, and planners.
+Nepal Patro is a modern Nepali calendar and daily utility app built as a static web app with optional Electron packaging for macOS. It is designed around hand-drawn ink and watercolour pictures of Nepal, bilingual English/Nepali UI, daily data refresh, and practical tools that are useful for Nepali households, travelers, professionals, and planners.
 
 ## Current Product Surface
 

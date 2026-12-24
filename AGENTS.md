@@ -55,11 +55,12 @@ All remote data must show source-health/fallback state instead of silently prese
 
 ## Product Patterns
 
-- Keep the UI Apple/macOS-inspired: subtle surfaces, restrained Nepali flag accents, accessible light/dark mode, readable system fonts.
-- Top nav links are dedicated sections, not modal-only tools.
+- The look is ink and wash: white paper (night-blue in dark mode), ink lines, one red for dates and festivals, and colour from the paintings in `art/`. Gotu for headings and dates, Hind for text, both self-hosted in `fonts/`. No emoji, no small labels above headings, no cards for their own sake. Drawings are made by `scripts/art/`.
+- The top bar has five groups; the pages in a group are listed in `sectionGroups` in `app.js`. On phones the bar sits at the foot of the screen.
 - Calendar day details can use a modal, but the backdrop should only dim lightly.
 - The homepage calendar should fit a whole month in the first loaded frame when practical.
 - Bilingual support must update the whole visible site, including dynamically rendered cards.
+- The API sends labels, dates and panchang names in English. Show them through `localizeToolText`, `formatSourceDate`, `formatPrice` and `localizeSaitLabel`, never as they arrive. Bundled data hides mistakes here, so check Nepali with live data too.
 - Theme and display choices are remembered in `localStorage`.
 
 ## Gotchas
@@ -70,6 +71,8 @@ All remote data must show source-health/fallback state instead of silently prese
 - Never derive tithi, nakshatra, yoga, karana or muhurat times from the day number. Use `data/panchang-days.js`, written by `npm run generate:panchang`. `scripts/validate-calendar.mjs` checks it and the festival dates against official lists.
 - Panchang/Shubha Sait are planning aids; high-stakes religious decisions must tell users to confirm with an official patro or priest.
 - Land and loan tools are calculators only; keep legal/financial confirmation notices.
+- Hind draws Nepali digits as Latin ones, so `styles.css` takes digits from Gotu. Chrome has no Nepali date names, so format dates with the helpers in `app.js`, not `toLocaleDateString("ne-NP")`.
+- Masks and scripts from `file://` fail in the Mac app, so pen marks are background images, not `mask-image`.
 - If Playwright browser automation fails in the sandbox, use the already installed browser via an escalated shell command.
 - Project skill instructions live in both `.agents/skills/nepal-patro/` and `skills/nepal-patro/`; keep them in sync when changing project guidance.
 

@@ -13,6 +13,8 @@ description: Use when changing this Nepal Patro app, especially calendar, rates,
 
 ## Implementation Rules
 
+- The look is ink and wash. Read "Product Patterns" in `AGENTS.md` before changing it: Gotu and Hind, one red, no emoji, no small labels above headings, no cards for their own sake.
+- Draw new pictures with `scripts/art/`, as original artwork. Give small drawings filled shapes, because a line alone disappears on dark paper.
 - Keep the web app static-first. Do not introduce a build step unless the user explicitly agrees.
 - Use DOM creation and `textContent` for remote/fetched data. `innerHTML` should stay absent from `app.js`.
 - Preserve bilingual English/Nepali rendering for new visible strings.
@@ -43,6 +45,7 @@ description: Use when changing this Nepal Patro app, especially calendar, rates,
 
 - For frontend changes, use Playwright screenshot checks when possible.
 - Check desktop and mobile widths.
+- Check both languages and both themes. In Nepali, also check with live API data: the server sends names and dates in English.
 - Verify no horizontal overflow.
 - If Playwright fails in the sandbox, run it from an escalated shell.
 

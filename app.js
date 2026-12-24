@@ -1,4 +1,56 @@
 const nepaliDigits = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
+// Chrome has no Nepali date names, so toLocaleDateString("ne-NP") would answer in English.
+const nepaliWeekdays = ["आइतबार", "सोमबार", "मंगलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार"];
+const nepaliShortWeekdays = ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"];
+const nepaliAdMonths = ["जनवरी", "फेब्रुअरी", "मार्च", "अप्रिल", "मे", "जुन", "जुलाई", "अगस्ट", "सेप्टेम्बर", "अक्टोबर", "नोभेम्बर", "डिसेम्बर"];
+// One painting for each month, in order, in art/month-NAME.webp.
+const monthPaintings = [
+  ["baisakh", "The Bisket Jatra chariot pulled through Bhaktapur", "भक्तपुरमा बिस्केट जात्राको रथ"],
+  ["jestha", "Sagarmatha, a yak and a stupa under prayer flags", "सगरमाथा, याक र लुङ्दरमुनिको स्तूप"],
+  ["asar", "Planting rice in the rain", "असारे झरीमा रोपाइँ"],
+  ["saun", "A rhino in the Tarai monsoon", "तराईको वर्षामा गैंडा"],
+  ["bhadau", "Women dancing at Teej", "तीजमा नाच्दै महिलाहरू"],
+  ["asoj", "A Dashain swing and kites", "दशैंको पिङ र चङ्गा"],
+  ["kartik", "Tihar lights, a rangoli and a garlanded dog", "तिहारका दियो, रङ्गोली र माला लगाएको कुकुर"],
+  ["mangsir", "A wedding procession in Janakpur", "जनकपुरमा विवाहको जन्ती"],
+  ["poush", "Yomari Punhi in an old city square", "पुरानो सहरको चोकमा योमरी पुन्हि"],
+  ["magh", "A Maghe Sankranti meal in the sun", "घाममा माघे सङ्क्रान्तिको भोजन"],
+  ["fagun", "Boating on a lake as the rhododendrons bloom", "गुराँस फुल्दा तालमा डुङ्गा"],
+  ["chait", "Holi colours in the Tarai", "तराईमा होलीका रङ"]
+];
+// Pages that sit under each item of the main navigation.
+const sectionGroups = {
+  prices: [["rates", "navRates"], ["gold-silver", "navGoldSilver"], ["market", "navMarket"], ["fuel", "navFuel"]],
+  tools: [["tools", "navAllTools"], ["date-converter", "navDateConverter"], ["land-converter", "navLand"], ["loan-calculator", "navFinance"]],
+  panchang: [["panchang", "navPanchang"], ["shubha-sait", "navShubhaSait"], ["horoscope", "navHoroscope"]]
+};
+// The drawing for a festival, by its Nepali name. The first match is used, and other dates get a marigold.
+const festivalDrawings = [
+  [/योमरी/, "yomari"], [/क्रिसमस/, "star"], [/ल्होसार/, "lhosar"], [/पृथ्वी जयन्ती/, "khukuri"],
+  [/माघे संक्रान्ति/, "feast"], [/शहीद|लक्ष्मी/, "diyo"], [/श्रीपञ्चमी|शिक्षा|साक्षरता|गुरु|भानु|कानून/, "book"],
+  [/शिवरात्रि|साउन सोमबार|गोसाइकुण्ड/, "trishul"], [/फागु|होली/, "colours"], [/घटस्थापना|दशमी|भाइटीका/, "tika"],
+  [/फूलपाती|अष्टमी \/ गौरा|संविधान|गणतन्त्र|प्रजातन्त्र|नारी/, "guras"], [/महाअष्टमी|महानवमी/, "kite"], [/जनै/, "thread"],
+  [/गाई|गोवर्धन/, "cow"], [/तीज/, "bangles"], [/नयाँ वर्ष|इन्द्रजात्रा/, "rath"], [/बुद्ध/, "stupa"], [/कृष्ण/, "flute"],
+  [/एकादशी|प्रदोष|चौथी|पूर्णिमा|औंसी|ईद/, "moon"], [/छठ|संक्रान्ति|योग/, "sun"], [/वातावरण|विविधता|सिमसार|धान/, "tree"]
+];
+const currencyNames = { USD: "अमेरिकी डलर", CNY: "चिनियाँ युआन", EUR: "युरो", GBP: "पाउन्ड स्टर्लिङ", JPY: "जापानी येन", AUD: "अस्ट्रेलियन डलर", CAD: "क्यानेडियन डलर" };
+const placeNames = { "Kathmandu, Pokhara, Dipayal": "काठमाडौं, पोखरा, दिपायल", "Nationwide domestic cylinder": "देशभर, घरायसी सिलिन्डर" };
+const timeWindowTranslations = {
+  "Rahu Kaal": "राहु काल", Yamaganda: "यमगण्ड", "Gulika Kaal": "गुलिक काल", "Dur Muhurat": "दुर्मुहूर्त",
+  "Brahma Muhurta": "ब्रह्म मुहूर्त", "Abhijit Muhurat": "अभिजित मुहूर्त", "Vijaya Muhurat": "विजय मुहूर्त", "Godhuli Muhurat": "गोधूलि मुहूर्त", "Amrit Kaal": "अमृत काल",
+  "Avoid new starts and major commitments": "नयाँ सुरुवात र ठूला प्रतिबद्धता नगर्नुहोस्",
+  "Avoid departure and sensitive conversations": "यात्रा र संवेदनशील कुराकानी नगर्नुहोस्",
+  "Use caution for new financial or legal work": "नयाँ आर्थिक वा कानुनी काममा सावधानी अपनाउनुहोस्",
+  "Avoid ceremony-level starts": "ठूला संस्कारको सुरुवात नगर्नुहोस्",
+  "Prayer, mantra, study": "प्रार्थना, मन्त्र, अध्ययन", "Important starts": "महत्त्वपूर्ण सुरुवात", "Travel, official work": "यात्रा, कार्यालयको काम",
+  "Puja, family rituals": "पूजा, पारिवारिक विधि", "Spiritual work": "आध्यात्मिक काम",
+  "Daily puja": "दैनिक पूजा", "New work": "नयाँ काम", Travel: "यात्रा", "Griha puja": "गृह पूजा", Avoid: "नगर्नुहोस्",
+  "Best quiet window for japa, study and sankalpa.": "जप, अध्ययन र सङ्कल्पका लागि शान्त समय।",
+  "General-purpose shubha window when no specific muhurat is available.": "अरू मुहूर्त नभएको बेला सबै कामका लागि शुभ समय।",
+  "Good for departures, paperwork and formal visits.": "प्रस्थान, कागजी काम र औपचारिक भेटका लागि राम्रो।",
+  "Gentle evening window for household rituals.": "घरायसी विधिका लागि साँझको समय।",
+  "Avoid starting new ventures unless unavoidable.": "अत्यावश्यक नभए नयाँ काम सुरु नगर्नुहोस्।"
+};
 const monthSeed = [
   {
     name: "वैशाख",
@@ -362,12 +414,13 @@ function getNepalDateKey(date = new Date()) {
 }
 
 function formatNepalTime(date = new Date()) {
-  return new Intl.DateTimeFormat(appLanguage === "ne" ? "ne-NP" : "en-US", {
+  const time = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Kathmandu",
     hour: "numeric",
     minute: "2-digit",
-    hour12: true
+    ...(appLanguage === "ne" ? { hourCycle: "h23" } : { hour12: true })
   }).format(date);
+  return appLanguage === "ne" ? toNepaliNumber(time) : time;
 }
 
 function buildMonths(seed) {
@@ -578,178 +631,15 @@ const holidayDetails = {
 };
 
 const tools = [
-  {
-    icon: "⇄",
-    iconKey: "converter",
-    title: "Nepali <> English Date Converter",
-    category: "Date",
-    description: "Quickly convert BS and AD dates",
-    preview: [["BS date", "वैशाख २२, २०८३"], ["AD date", "May 5, 2026"], ["Mode", "Approximate local seed"]]
-  },
-  {
-    icon: "▣",
-    iconKey: "land",
-    title: "Nepali Land Metrics Converter",
-    category: "Property",
-    description: "Convert Ropani, Bigha, Kattha, Dhur, sq.ft and sq.m",
-    preview: [["1 Ropani", "5,476 sq.ft"], ["1 Bigha", "72,900 sq.ft"], ["1 Kattha", "3,645 sq.ft"]]
-  },
-  {
-    icon: "₨",
-    iconKey: "loan",
-    title: "Finance Calculators",
-    category: "Finance",
-    description: "EMI, affordability, SIP, RD and fixed deposit calculators",
-    preview: [["EMI", "Monthly installment"], ["SIP/RD", "Investment planning"], ["FD", "Cumulative and payout"], ["Compare", "Two loan options"]]
-  },
-  {
-    icon: "Au",
-    iconKey: "gold",
-    title: "Gold & Silver Rate",
-    category: "Rates",
-    description: "Daily bullion market snapshot",
-    preview: [
-      ["Gold Hallmark - tola", "Nrs. 298,600.00"],
-      ["Gold Tajabi - tola", "Nrs. 0.00"],
-      ["Silver - tola", "Nrs. 5,155.00"],
-      ["Gold Hallmark - 10g", "Nrs. 256,000.00"],
-      ["Silver - 10g", "Nrs. 4,420.00"],
-      ["Last updated", "Thursday, May 07, 2026 - 10:45 AM"]
-    ]
-  },
-  {
-    icon: "ॐ",
-    iconKey: "sait",
-    title: "Shubha Sait",
-    category: "Patro",
-    description: "Auspicious time finder",
-    preview: [["Good window", "11:42 AM - 1:18 PM"], ["Rahu kaal", "3:10 PM - 4:45 PM"], ["Direction", "पूर्व"]]
-  },
-  {
-    icon: "प",
-    iconKey: "panchang",
-    title: "Nepali Panchang",
-    category: "Patro",
-    description: "Tithi, nakshatra, yoga and karana",
-    preview: [["Tithi", "कृष्ण चतुर्थी"], ["Nakshatra", "अनुराधा"], ["Yoga", "परिधि"]]
-  },
-  {
-    icon: "♈",
-    iconKey: "horoscope",
-    title: "Nepali Horoscope for the month",
-    category: "Astrology",
-    description: "Monthly rashi overview",
-    preview: [["Rashi", "मेष"], ["Lucky color", "Crimson"], ["Focus", "Work and decisions"]]
-  },
-  {
-    icon: "₨",
-    iconKey: "market",
-    title: "Vegetable and Fruit wholesale rates",
-    category: "Market",
-    description: "Kalimati daily wholesale snapshot",
-    market: true,
-    preview: [
-      ["Published", "बैशाख २४, २०८३"],
-      ["गोलभेडा ठूलो (भारतीय)", "के.जी. · रू ८५.०० - ९५.०० · औसत रू ९०.००"],
-      ["गोलभेडा सानो (लोकल)", "के.जी. · रू ५०.०० - ६५.०० · औसत रू ५८.००"],
-      ["गोलभेडा सानो (भारतीय)", "के.जी. · रू ४५.०० - ५०.०० · औसत रू ४७.५०"],
-      ["गोलभेडा सानो (तराई)", "के.जी. · रू ४०.०० - ५०.०० · औसत रू ४५.००"],
-      ["आलु रातो", "के.जी. · रू २२.०० - २८.०० · औसत रू २४.२५"],
-      ["आलु रातो (भारतीय)", "के.जी. · रू २०.०० - २४.०० · औसत रू २२.२५"],
-      ["प्याज सुकेको (भारतीय)", "के.जी. · रू ३९.०० - ४२.०० · औसत रू ४०.५०"],
-      ["गाजर (लोकल)", "के.जी. · रू ४५.०० - ६०.०० · औसत रू ५२.५०"],
-      ["गाजर (तराई)", "के.जी. · रू २८.०० - ४०.०० · औसत रू ३४.००"],
-      ["बन्दा (लोकल)", "के.जी. · रू ३०.०० - ४०.०० · औसत रू ३३.३३"],
-      ["बन्दा (नरिवल)", "के.जी. · रू २०.०० - ३०.०० · औसत रू २५.००"],
-      ["काउली स्थानिय", "के.जी. · रू ४०.०० - ५०.०० · औसत रू ४५.००"],
-      ["स्थानीय काउली (ज्यापु)", "के.जी. · रू ५०.०० - ६०.०० · औसत रू ५५.००"],
-      ["सेतो मूला (हाइब्रीड)", "के.जी. · रू १५.०० - २०.०० · औसत रू १७.५०"],
-      ["भन्टा लाम्चो", "के.जी. · रू ५०.०० - ६५.०० · औसत रू ५९.१७"],
-      ["भन्टा डल्लो", "के.जी. · रू ६०.०० - ८०.०० · औसत रू ७०.००"],
-      ["बोडी (तने)", "के.जी. · रू १००.०० - १२०.०० · औसत रू ११०.००"],
-      ["मकै बोडी", "के.जी. · रू ८०.०० - ९०.०० · औसत रू ८५.००"],
-      ["मटरकोशा", "के.जी. · रू ५०.०० - ६०.०० · औसत रू ५५.००"],
-      ["घिउ सिमी (लोकल)", "के.जी. · रू ७०.०० - ९०.०० · औसत रू ८०.००"],
-      ["घिउ सिमी (हाइब्रीड)", "के.जी. · रू ८०.०० - ९०.०० · औसत रू ८५.००"],
-      ["घिउ सिमी (राजमा)", "के.जी. · रू ८०.०० - १००.०० · औसत रू ९०.००"],
-      ["भटमासकोशा", "के.जी. · रू १५०.०० - १७०.०० · औसत रू १६२.५०"],
-      ["तितो करेला", "के.जी. · रू ३०.०० - ५०.०० · औसत रू ३८.३३"],
-      ["लौका", "के.जी. · रू ४५.०० - ६०.०० · औसत रू ५१.६७"],
-      ["परवर (लोकल)", "के.जी. · रू ७०.०० - ८०.०० · औसत रू ७५.००"],
-      ["परवर (तराई)", "के.जी. · रू ६०.०० - ७०.०० · औसत रू ६५.००"],
-      ["घिरौला", "के.जी. · रू ६०.०० - ७५.०० · औसत रू ६८.००"],
-      ["झिगूनी", "के.जी. · रू ७०.०० - ८०.०० · औसत रू ७५.००"],
-      ["फर्सी पाकेको", "के.जी. · रू ५०.०० - ६०.०० · औसत रू ५५.००"],
-      ["फर्सी हरियो (लाम्चो)", "के.जी. · रू ४०.०० - ५०.०० · औसत रू ४५.००"],
-      ["हरियो फर्सी (डल्लो)", "के.जी. · रू ३०.०० - ५०.०० · औसत रू ३९.२९"],
-      ["भिण्डी", "के.जी. · रू ७०.०० - ८०.०० · औसत रू ७५.००"],
-      ["सखरखण्ड", "के.जी. · रू ६५.०० - ७५.०० · औसत रू ७०.००"],
-      ["पिंडालू", "के.जी. · रू ४०.०० - ५०.०० · औसत रू ४५.००"],
-      ["स्कूस", "के.जी. · रू ५०.०० - ६०.०० · औसत रू ५५.००"],
-      ["रायो साग", "के.जी. · रू ७०.०० - ८०.०० · औसत रू ७५.००"],
-      ["पालूगो साग", "के.जी. · रू ९०.०० - १००.०० · औसत रू ९५.००"],
-      ["चमसूरको साग", "के.जी. · रू १००.०० - १२०.०० · औसत रू ११०.००"],
-      ["तोरीको साग", "के.जी. · रू २५.०० - ३५.०० · औसत रू ३०.००"],
-      ["मेथीको साग", "के.जी. · रू ९०.०० - १००.०० · औसत रू ९५.००"],
-      ["प्याज हरियो", "के.जी. · रू १००.०० - १५०.०० · औसत रू १२३.३३"],
-      ["च्याउ (कन्य)", "के.जी. · रू २३०.०० - २६०.०० · औसत रू २४८.००"],
-      ["च्याउ (डल्ले)", "के.जी. · रू ३५०.०० - ४००.०० · औसत रू ३७५.००"],
-      ["राजा च्याउ", "के.जी. · रू ३००.०० - ३२०.०० · औसत रू ३१०.००"],
-      ["सिताके च्याउ", "के.जी. · रू ८००.०० - १,०००.०० · औसत रू ९००.००"],
-      ["कुरीलो", "के.जी. · रू ४००.०० - ५००.०० · औसत रू ४५०.००"],
-      ["न्यूरो", "के.जी. · रू ८०.०० - १००.०० · औसत रू ९०.००"],
-      ["ब्रोकाउली", "के.जी. · रू ९०.०० - ११०.०० · औसत रू १००.००"],
-      ["चुकुन्दर", "के.जी. · रू ५५.०० - ६५.०० · औसत रू ५८.७५"],
-      ["सजिवन", "के.जी. · रू १३०.०० - १५०.०० · औसत रू १४०.००"],
-      ["कोइरालो", "के.जी. · रू ३००.०० - ३५०.०० · औसत रू ३२५.००"],
-      ["रातो बन्दा", "के.जी. · रू ४०.०० - ६०.०० · औसत रू ५०.००"],
-      ["जिरीको साग", "के.जी. · रू ९०.०० - १००.०० · औसत रू ९५.००"],
-      ["सेलरी", "के.जी. · रू १००.०० - १२०.०० · औसत रू ११०.००"],
-      ["पार्सले", "के.जी. · रू २५०.०० - ३००.०० · औसत रू २७५.००"],
-      ["सौफको साग", "के.जी. · रू ९०.०० - १००.०० · औसत रू ९५.००"],
-      ["पुदीना", "के.जी. · रू ९०.०० - ११०.०० · औसत रू १००.००"],
-      ["गान्टे मूला", "के.जी. · रू ४०.०० - ५०.०० · औसत रू ४५.००"],
-      ["इमली", "के.जी. · रू १७०.०० - १८०.०० · औसत रू १७५.००"],
-      ["तामा", "के.जी. · रू १३०.०० - १५०.०० · औसत रू १४०.००"],
-      ["तोफु", "के.जी. · रू १३०.०० - १५०.०० · औसत रू १४०.००"],
-      ["गुन्दुक", "के.जी. · रू २५०.०० - ३००.०० · औसत रू २७५.००"],
-      ["स्याउ (झोले)", "के.जी. · रू २२०.०० - २५०.०० · औसत रू २३५.००"],
-      ["स्याउ (फूजी)", "के.जी. · रू २५०.०० - ३००.०० · औसत रू २७५.००"],
-      ["केरा", "दर्जन · रू १८०.०० - २२०.०० · औसत रू २००.००"],
-      ["कागती", "के.जी. · रू ३७०.०० - ३८०.०० · औसत रू ३७५.००"],
-      ["अनार", "के.जी. · रू ४००.०० - ४५०.०० · औसत रू ४२५.००"],
-      ["अंगुर (हरियो)", "के.जी. · रू २५०.०० - ३००.०० · औसत रू २७५.००"],
-      ["अंगुर (कालो)", "के.जी. · रू ४००.०० - ४५०.०० · औसत रू ४२५.००"],
-      ["तरबुजा (हरियो)", "के.जी. · रू ३५.०० - ४५.०० · औसत रू ४०.००"],
-      ["भुई कटहर", "प्रति गोटा · रू २३०.०० - २५०.०० · औसत रू २४०.००"],
-      ["काक्रो (लोकल)", "के.जी. · रू ६०.०० - ७०.०० · औसत रू ६५.००"],
-      ["काक्रो (हाइब्रीड)", "के.जी. · रू ४०.०० - ५०.०० · औसत रू ४६.२५"],
-      ["काक्रो (लोकल क्रस)", "के.जी. · रू ६०.०० - ८०.०० · औसत रू ७१.२५"],
-      ["रुख कटहर", "के.जी. · रू ६०.०० - ७०.०० · औसत रू ६५.००"],
-      ["नासपाती (चाइनिज)", "के.जी. · रू २२०.०० - २५०.०० · औसत रू २३५.००"],
-      ["मेवा (नेपाली)", "के.जी. · रू ७०.०० - ८०.०० · औसत रू ७५.००"],
-      ["मेवा (भारतीय)", "के.जी. · रू ८०.०० - ९०.०० · औसत रू ८५.००"],
-      ["आभोकाडो", "के.जी. · रू ७००.०० - ८००.०० · औसत रू ७५०.००"],
-      ["अदुवा", "के.जी. · रू ८०.०० - १००.०० · औसत रू ९०.००"],
-      ["खु्र्सानी सुकेको", "के.जी. · रू ४००.०० - ४५०.०० · औसत रू ४२५.००"],
-      ["खु्र्सानी हरियो", "के.जी. · रू १००.०० - १२०.०० · औसत रू १११.६७"],
-      ["खुर्सानी हरियो (माछे)", "के.जी. · रू ५०.०० - ६०.०० · औसत रू ५५.००"],
-      ["खुर्सानी हरियो (अकबरे)", "के.जी. · रू ५००.०० - ६००.०० · औसत रू ५५०.००"],
-      ["भेडे खु्र्सानी", "के.जी. · रू ५०.०० - ७०.०० · औसत रू ६२.००"],
-      ["लसुन हरियो", "के.जी. · रू १९०.०० - २००.०० · औसत रू १९५.००"],
-      ["हरियो धनिया", "के.जी. · रू ५०.०० - ८०.०० · औसत रू ६०.००"],
-      ["लसुन सुकेको चाइनिज", "के.जी. · रू १७०.०० - १९०.०० · औसत रू १८०.००"],
-      ["लसुन सुकेको नेपाली", "के.जी. · रू ८०.०० - ९०.०० · औसत रू ८५.००"]
-    ]
-  },
-  {
-    icon: "⛽",
-    iconKey: "fuel",
-    title: "Fuel Prices",
-    category: "Rates",
-    description: "Petrol, diesel and LP gas rates",
-    preview: [["Petrol", "NRs 200.0/L"], ["Applies to", "Kathmandu, Pokhara, Dipayal"], ["Updated", "2026-09-01"]]
-  }
+  { drawing: "converter", route: "date-converter", title: "navDateConverter", description: "toolConverterNote" },
+  { drawing: "land", route: "land-converter", title: "navLand", description: "toolLandNote" },
+  { drawing: "finance", route: "loan-calculator", title: "navFinance", description: "toolFinanceNote" },
+  { drawing: "gold", route: "gold-silver", title: "navGoldSilver", description: "toolGoldNote" },
+  { drawing: "sait", route: "shubha-sait", title: "navShubhaSait", description: "toolSaitNote" },
+  { drawing: "panchang", route: "panchang", title: "navPanchang", description: "toolPanchangNote" },
+  { drawing: "horoscope", route: "horoscope", title: "navHoroscope", description: "toolHoroscopeNote" },
+  { drawing: "market", route: "market", title: "navMarket", description: "toolMarketNote" },
+  { drawing: "fuel", route: "fuel", title: "navFuel", description: "toolFuelNote" }
 ];
 
 let exchangeRates = [
@@ -769,13 +659,13 @@ let fuelRows = [
 ];
 
 let fuelUpdatedAt = window.NEPAL_PATRO_DAILY_DATA?.fuel?.updatedAt || "2026-09-01";
-let marketRows = tools.find((tool) => tool.market)?.preview || [];
+let marketRows = window.NEPAL_PATRO_DAILY_DATA?.market?.preview || [];
 let marketUpdatedAt = window.NEPAL_PATRO_DAILY_DATA?.market?.updatedAt || "बैशाख २४, २०८३";
 let panchangReference = window.NEPAL_PATRO_DAILY_DATA?.panchang || null;
 let horoscopeReference = window.NEPAL_PATRO_DAILY_DATA?.horoscope || null;
 const horoscopeData = {
   mesh: {
-    ne: "मेष", en: "Mesh", icon: "♈", color: "Orange", number: "2", mantra: "ॐ हनुमते नमः", dasha: "Mars discipline",
+    ne: "मेष", en: "Mesh", color: "Orange", number: "2", mantra: "ॐ हनुमते नमः", dasha: "Mars discipline",
     briefEn: "Career improves with steady follow-through and courageous decisions.",
     briefNe: "निरन्तरता र साहसी निर्णयले करियरमा सुधार ल्याउँछ।",
     monthlyEn: "This month favors decisive work, pending approvals and direct conversations. Avoid reacting too fast in family matters. Money improves through practical follow-up, not speculation.",
@@ -787,7 +677,7 @@ const horoscopeData = {
     remedyNe: "मंगलबार रातो फूल चढाउनुहोस्, व्यायाम नियमित राख्नुहोस् र सूर्यास्तपछि कठोर बोलीबाट बच्नुहोस्।"
   },
   brish: {
-    ne: "वृष", en: "Brish", icon: "♉", color: "White", number: "6", mantra: "ॐ शुक्राय नमः", dasha: "Venus stability",
+    ne: "वृष", en: "Brish", color: "White", number: "6", mantra: "ॐ शुक्राय नमः", dasha: "Venus stability",
     briefEn: "Family, savings and comfort improve through steady routines.",
     briefNe: "परिवार, बचत र आराम स्थिर दिनचर्याले सुधार्छ।",
     monthlyEn: "Finance and home matters are central. Choose quality over show. Good for food, design, clothing, land and family discussions. Watch throat, sugar and sleep.",
@@ -799,7 +689,7 @@ const horoscopeData = {
     remedyNe: "शुक्रबार सेतो खानेकुरा दान गर्नुहोस् र शयनकक्ष तथा पर्स सफा राख्नुहोस्।"
   },
   mithun: {
-    ne: "मिथुन", en: "Mithun", icon: "♊", color: "Green", number: "5", mantra: "ॐ बुधाय नमः", dasha: "Mercury clarity",
+    ne: "मिथुन", en: "Mithun", color: "Green", number: "5", mantra: "ॐ बुधाय नमः", dasha: "Mercury clarity",
     briefEn: "Learning, writing and networking bring momentum.",
     briefNe: "अध्ययन, लेखन र नेटवर्किङले गति दिन्छ।",
     monthlyEn: "Calls, short trips, trade and study are highlighted. Keep records clean and confirm details twice. A sibling or close friend can be useful.",
@@ -811,7 +701,7 @@ const horoscopeData = {
     remedyNe: "बुधबार दिउँसोअघि पढ्ने/लेख्ने गर्नुहोस् र गफगाफ/निन्दाबाट बच्नुहोस्।"
   },
   karkat: {
-    ne: "कर्कट", en: "Karkat", icon: "♋", color: "Cream", number: "7", mantra: "ॐ सोमाय नमः", dasha: "Moon balance",
+    ne: "कर्कट", en: "Karkat", color: "Cream", number: "7", mantra: "ॐ सोमाय नमः", dasha: "Moon balance",
     briefEn: "Emotional balance protects money and relationships.",
     briefNe: "भावनात्मक सन्तुलनले पैसा र सम्बन्ध जोगाउँछ।",
     monthlyEn: "Expenses may rise, especially for home or health. Speak gently and sleep on time. Good for caring roles, food, property and family healing.",
@@ -823,7 +713,7 @@ const horoscopeData = {
     remedyNe: "सोमबार शिवलाई जल अर्पण गर्नुहोस् र राति ढिलो स्क्रीन प्रयोग घटाउनुहोस्।"
   },
   singha: {
-    ne: "सिंह", en: "Singha", icon: "♌", color: "Gold", number: "1", mantra: "ॐ सूर्याय नमः", dasha: "Sun authority",
+    ne: "सिंह", en: "Singha", color: "Golden", number: "1", mantra: "ॐ सूर्याय नमः", dasha: "Sun authority",
     briefEn: "Visibility rises when ego becomes service.",
     briefNe: "अहंकार सेवा बनेपछि प्रतिष्ठा बढ्छ।",
     monthlyEn: "Leadership, interviews and public work are favorable. Delegate instead of controlling everything. Father, seniors or government matters need respectful handling.",
@@ -835,7 +725,7 @@ const horoscopeData = {
     remedyNe: "उदयमान सूर्यलाई जल चढाउनुहोस् र वाचा स्पष्ट तथा सीमित राख्नुहोस्।"
   },
   kanya: {
-    ne: "कन्या", en: "Kanya", icon: "♍", color: "Navy", number: "4", mantra: "ॐ बुधाय नमः", dasha: "Mercury refinement",
+    ne: "कन्या", en: "Kanya", color: "Navy", number: "4", mantra: "ॐ बुधाय नमः", dasha: "Mercury refinement",
     briefEn: "Systems, health and accounts need small daily care.",
     briefNe: "प्रणाली, स्वास्थ्य र हिसाबकिताबमा दैनिक सानो ध्यान चाहिन्छ।",
     monthlyEn: "Excellent for planning, editing, audits and health routines. Do not over-criticize loved ones. Clean data and clear schedules are your luck.",
@@ -847,7 +737,7 @@ const horoscopeData = {
     remedyNe: "बुधबार हरियो तरकारी दान गर्नुहोस् र कामको सूची सरल बनाउनुहोस्।"
   },
   tula: {
-    ne: "तुला", en: "Tula", icon: "♎", color: "Pink", number: "6", mantra: "ॐ शुक्राय नमः", dasha: "Venus harmony",
+    ne: "तुला", en: "Tula", color: "Pink", number: "6", mantra: "ॐ शुक्राय नमः", dasha: "Venus harmony",
     briefEn: "Partnerships improve through fairness and boundaries.",
     briefNe: "न्याय र सीमा राख्दा साझेदारी सुधार्छ।",
     monthlyEn: "Relationships, contracts and design work are highlighted. Avoid pleasing everyone. Good month to renegotiate terms and restore balance.",
@@ -859,7 +749,7 @@ const horoscopeData = {
     remedyNe: "शुक्रबार सुगन्धित बत्ती बाल्नुहोस् र सम्झौता लिखित राख्नुहोस्।"
   },
   brischik: {
-    ne: "वृश्चिक", en: "Brischik", icon: "♏", color: "Maroon", number: "9", mantra: "ॐ केतवे नमः", dasha: "Ketu depth",
+    ne: "वृश्चिक", en: "Brischik", color: "Maroon", number: "9", mantra: "ॐ केतवे नमः", dasha: "Ketu depth",
     briefEn: "Quiet strategy works better than force.",
     briefNe: "बलभन्दा शान्त रणनीतिले राम्रो काम गर्छ।",
     monthlyEn: "Research, repayment, hidden matters and healing are active. Do not test people emotionally. Excellent for deep work and financial cleanup.",
@@ -871,7 +761,7 @@ const horoscopeData = {
     remedyNe: "मंगलबार साँझ ध्यान गर्नुहोस् र नजिकका सम्बन्धमा अनावश्यक गोप्यता नराख्नुहोस्।"
   },
   dhanu: {
-    ne: "धनु", en: "Dhanu", icon: "♐", color: "Yellow", number: "3", mantra: "ॐ बृहस्पतये नमः", dasha: "Jupiter expansion",
+    ne: "धनु", en: "Dhanu", color: "Yellow", number: "3", mantra: "ॐ बृहस्पतये नमः", dasha: "Jupiter expansion",
     briefEn: "Study, travel and advice open doors.",
     briefNe: "अध्ययन, यात्रा र सल्लाहले ढोका खोल्छ।",
     monthlyEn: "Teachers, mentors, legal papers and travel plans are favorable. Avoid preaching. Good for exams, publishing and spiritual commitments.",
@@ -883,7 +773,7 @@ const horoscopeData = {
     remedyNe: "बिहीबार पहेंलो खानेकुरा चढाउनुहोस् र एउटा अध्ययन वाचा पूरा गर्नुहोस्।"
   },
   makar: {
-    ne: "मकर", en: "Makar", icon: "♑", color: "Blue", number: "8", mantra: "ॐ शनैश्चराय नमः", dasha: "Saturn structure",
+    ne: "मकर", en: "Makar", color: "Blue", number: "8", mantra: "ॐ शनैश्चराय नमः", dasha: "Saturn structure",
     briefEn: "Career rewards patience, process and senior support.",
     briefNe: "धैर्य, प्रक्रिया र वरिष्ठ सहयोगले करियरमा फल दिन्छ।",
     monthlyEn: "Workload grows, but so does authority. Keep knees, bones and rest in balance. Good for promotion files and long-term planning.",
@@ -895,7 +785,7 @@ const horoscopeData = {
     remedyNe: "शनिबार वृद्धजनको सेवा गर्नुहोस् र आवश्यक कागजपत्र ढिला नगर्नुहोस्।"
   },
   kumbha: {
-    ne: "कुम्भ", en: "Kumbha", icon: "♒", color: "Sky blue", number: "4", mantra: "ॐ शनैश्चराय नमः", dasha: "Saturn innovation",
+    ne: "कुम्भ", en: "Kumbha", color: "Sky blue", number: "4", mantra: "ॐ शनैश्चराय नमः", dasha: "Saturn innovation",
     briefEn: "Ideas need structure before they become luck.",
     briefNe: "विचार भाग्य बन्नुअघि संरचना चाहिन्छ।",
     monthlyEn: "Friends, networks, technology and community work are active. Keep unusual ideas practical. Good for systems, apps and social causes.",
@@ -907,7 +797,7 @@ const horoscopeData = {
     remedyNe: "शनिबार कालो तिल दान गर्नुहोस् र डिजिटल सीमा स्वस्थ राख्नुहोस्।"
   },
   meen: {
-    ne: "मीन", en: "Meen", icon: "♓", color: "Sea green", number: "7", mantra: "ॐ नमो भगवते वासुदेवाय", dasha: "Jupiter intuition",
+    ne: "मीन", en: "Meen", color: "Sea green", number: "7", mantra: "ॐ नमो भगवते वासुदेवाय", dasha: "Jupiter intuition",
     briefEn: "Intuition is strong; protect energy and choose steady gains.",
     briefNe: "अन्तर्ज्ञान बलियो छ; ऊर्जा जोगाएर स्थिर लाभ रोज्नुहोस्।",
     monthlyEn: "This is a reflective but useful month. Spiritual practice, creative work and quiet planning bring the best results. Avoid emotional spending and unclear promises. Sleep, water intake and boundaries are your medicine.",
@@ -1145,7 +1035,6 @@ let appTheme = ["light", "dark"].includes(storedTheme) ? storedTheme : (window.m
 let sidebarConverterMode = "bs";
 let activeHoroscopePeriod = "daily";
 let dayModalReturnFocus = null;
-let toolModalReturnFocus = null;
 let commandModalReturnFocus = null;
 
 const calendarGrid = document.querySelector("#calendarGrid");
@@ -1153,12 +1042,9 @@ const monthLabel = document.querySelector("#monthLabel");
 const monthSubLabel = document.querySelector("#monthSubLabel");
 const monthSelect = document.querySelector("#monthSelect");
 const modalBackdrop = document.querySelector("#modalBackdrop");
-const toolBackdrop = document.querySelector("#toolBackdrop");
 const noteBox = document.querySelector("#personalNote");
-const navLinks = document.querySelectorAll(".nav-pills a");
+const navLinks = document.querySelectorAll(".main-nav a");
 const sectionLinks = document.querySelectorAll("[data-section-link]");
-const moreNavButton = document.querySelector("#moreNavButton");
-const moreNavMenu = document.querySelector("#moreNavMenu");
 const appSections = document.querySelectorAll(".page");
 const languageButtons = document.querySelectorAll("[data-language]");
 const calendarModeButtons = document.querySelectorAll("[data-calendar-mode]");
@@ -1174,58 +1060,94 @@ const dailyDataCacheKey = "nepalPatro:dailyDataCache:v2";
 const incompleteDataRetryMs = 30 * 60 * 1000;
 const dataSourceStatusKey = "nepalPatro:dailyDataSource";
 let dailyDataSnapshot = window.NEPAL_PATRO_DAILY_DATA || null;
-let goldSilverRows = window.NEPAL_PATRO_DAILY_DATA?.gold?.preview || tools.find((tool) => tool.title === "Gold & Silver Rate")?.preview || [];
+let goldSilverRows = window.NEPAL_PATRO_DAILY_DATA?.gold?.preview || [];
 let goldUpdatedAt = window.NEPAL_PATRO_DAILY_DATA?.gold?.updatedAt || "Thursday, May 07, 2026 - 10:45 AM";
 const liveDataUrl = "https://nepal-patro.vercel.app/api/daily-data";
 
 const translations = {
   en: {
+    toolConverterNote: "Turn a BS date into AD, or the other way round",
+    toolLandNote: "Ropani, bigha, kattha, dhur, square feet and square metres",
+    toolFinanceNote: "Monthly instalments, loan limits and what savings grow to",
+    toolGoldNote: "Today's price per tola and per 10 grams",
+    toolSaitNote: "Good days and times to begin something",
+    toolPanchangNote: "Tithi, nakshatra, yoga, sunrise and sunset",
+    toolHoroscopeNote: "For all twelve rashi, by day, week, month or year",
+    toolMarketNote: "Wholesale prices from Kalimati",
+    toolFuelNote: "Petrol, diesel and LP gas",
+    moonSign: "Moon sign",
+    kindOfDay: "Kind of day",
+    close: "Close",
+    mainMenu: "Main",
+    inThisSection: "In this section",
+    websiteLanguage: "Website language",
+    calendarSystem: "Calendar system",
+    converterMode: "Direction",
+    bsYear: "BS year",
+    bsMonth: "BS month",
+    bsDay: "BS day",
+    adDate: "AD date",
+    horoscopeView: "Period",
+    dayDetails: "Day details",
+    ropaniEquals: "1 ropani = 16 aana = 64 paisa = 256 daam",
+    bighaEquals: "1 bigha = 20 kattha = 400 dhur",
+    sqmEquals: "1 sq.m = 10.764 sq.ft",
+    panchangAuthority: "Nepal Panchang Nirnayak Bikas Samiti",
+    panchangCalculatedNote: "Calculated for Kathmandu with the open-source panchang-ts library.",
+    nextMonth: "Next month",
+    previousMonth: "Previous month",
+    sourceCode: "Source code",
+    footerNote: "Free, with no login and no tracking. For religious, legal or money decisions, confirm with an official source.",
+    day: "Day",
+    month: "Month",
+    year: "Year",
+    yearInPaintings: "{year} in twelve paintings",
+    festivalsIn: "Festivals and holidays in {month}",
+    petrolLitre: "Petrol, 1 litre",
+    fineGoldTola: "Fine gold, 1 tola",
+    abhijitTime: "Abhijit muhurat",
+    today: "Today",
+    adShort: "AD",
+    bsShort: "BS",
+    navFinance: "Loans and savings",
+    navLand: "Land units",
+    navAllTools: "All tools",
+    navPrices: "Prices",
+    brandName: "Nepal Patro",
     navCalendar: "Calendar",
-    navEvents: "Events",
+    navEvents: "Festivals",
     navTools: "Tools",
-    navRates: "Rates",
-    navGoldSilver: "Gold/Silver",
-    navMarket: "Market",
+    navRates: "Exchange rates",
+    navGoldSilver: "Gold and silver",
+    navMarket: "Vegetables and fruit",
     navFuel: "Fuel",
-    navHoroscope: "Horoscope",
-    navDateConverter: "Date Converter",
+    navHoroscope: "Rashifal",
+    navDateConverter: "Date converter",
     navPanchang: "Panchang",
-    navShubhaSait: "Shubha Sait",
-    more: "More",
-    searchShort: "Search",
+    navShubhaSait: "Shubha sait",
     quickJump: "Quick jump",
     searchNepalPatro: "Search Nepal Patro",
     commandPlaceholder: "Search pages, tools, rashi...",
     noCommandMatches: "No matching destination",
-    jumpToToday: "Jump to today",
     allRashi: "All rashi",
-    todayInNepal: "Today in Nepal",
-    nepalTime: "Nepal Standard Time",
-    nextEvent: "Next event",
-    quickView: "Quick view",
-    thisMonth: "This month",
-    monthlyPublicHolidays: "Public holidays and special days",
-    monthlyHolidayIntro: "A quick list of this month’s public holidays, festivals, fasting days, and observances with short context.",
-    monthlyHolidayEmpty: "No major public holiday is listed for this month yet. Check the Events page for smaller observances.",
+    nepalTime: "in Nepal",
+    nextEvent: "Next festival",
+    quickView: "At a glance",
+    monthlyHolidayEmpty: "No major holiday is listed for this month yet. See the Festivals page for smaller observances.",
     publicHoliday: "Public holiday",
     specialDay: "Special day",
     festivalDay: "Festival",
     fastingDay: "Fasting day",
     observanceDay: "Observance",
     openDayDetails: "Open day details",
-    bsAdShort: "BS ⇄ AD",
-    twoDaysAway: "2 days away",
-    shubhaSait: "Shubha sait",
-    planner: "Planner",
-    savedNotes: "Saved notes",
-    noSavedNotes: "No saved notes yet",
-    liveData: "Live data",
-    freshness: "Freshness",
-    freshToday: "Fresh today",
-    cachedToday: "Cached today",
-    fallbackData: "Fallback data",
-    sourceNeedsReview: "Source needs review",
-    sourceStale: "Published data is stale",
+    savedNotes: "Your notes",
+    noSavedNotes: "Open any day in the calendar to write a note. It stays on this device.",
+    freshness: "When this was last updated",
+    freshToday: "Checked today",
+    cachedToday: "Checked earlier today",
+    fallbackData: "Saved copy",
+    sourceNeedsReview: "Saved copy, not live",
+    sourceStale: "The source has not updated lately",
     savedPrices: "Saved prices, not live",
     sourceVia: "via",
     skipToContent: "Skip to main content",
@@ -1236,17 +1158,17 @@ const translations = {
     calendarReliabilityNotice: "Major 2083 public holidays are aligned with Nepal's Ministry of Home Affairs notice where available. Panchanga and lunar-festival detail is still advisory and should be confirmed with an official patro for religious decisions.",
     panchangNotice: "Panchang values are calculated for Kathmandu and include tithi, nakshatra, yoga, karana, vara, paksha and muhurat windows for planning context. Use an official patro or priest for muhurat, samskar, fasting, and religious decisions.",
     horoscopeNotice: "Advisory Vedic guide. Verify personal decisions with a qualified astrologer.",
-    sourceStatus: "Source status",
-    liveReference: "Live reference",
+    sourceStatus: "Source",
+    liveReference: "Source",
     sourceReference: "Reference",
     officialAuthority: "Official authority",
-    licensedContent: "Licensed content",
-    openSource: "Open source",
-    advisoryOnly: "Advisory only",
+    licensedContent: "About these readings",
+    openSource: "Open the source",
+    advisoryOnly: "For guidance only",
     switchToDark: "Switch to dark mode",
     switchToLight: "Switch to light mode",
-    sourceLive: "Live source checked",
-    sourceFallback: "Offline fallback",
+    sourceLive: "Live",
+    sourceFallback: "Saved copy",
     noLicensedHoroscope: "Full third-party rashifal text needs publisher permission. This app shows original advisory guidance and links to the source.",
     freeHoroscopeNotice: "English daily, weekly and monthly forecasts use the free API when available. Nepali and yearly guidance stay original advisory content.",
     liveForecast: "Live forecast",
@@ -1260,48 +1182,38 @@ const translations = {
     noMarketMatches: "No matching market rates",
     refreshed: "Updated just now",
     refreshFailed: "Refresh failed. Showing saved data.",
-    bestWindow: "Best window starts",
     gold: "Gold",
-    fineGold: "Fine gold per tola",
     fuel: "Fuel",
-    fuelArea: "KTM/Pokhara/Dipayal petrol",
     dateConverter: "Date converter",
-    preview: "Preview",
     nepaliDate: "Nepali date",
     englishDate: "English date",
     openFullConverter: "Open full converter",
-    upcoming: "Upcoming",
-    nextDates: "Next dates",
+    nextDates: "Upcoming festivals",
     exchangeRates: "Nepal exchange rates",
-    forexSnapshot: "NRB Forex Snapshot",
+    forexSnapshot: "Exchange rates",
     currency: "Currency",
     unit: "Unit",
     buy: "Buy",
     sell: "Sell",
     refreshData: "Refresh",
-    dailyBullion: "Daily bullion",
-    goldSilverPrice: "Gold / Silver Price",
-    nepaliRupees: "NPR",
-    marketRates: "Kalimati wholesale",
-    vegetableFruitRates: "Vegetable and Fruit wholesale rates",
-    fuelPrices: "Nepal Oil Corporation",
-    fuelPricesTitle: "Fuel Prices",
-    monthlyRashifal: "Monthly Rashifal",
-    nepaliHoroscope: "Nepali Horoscope for the month",
-    selectRashi: "Select rashi",
+    goldSilverPrice: "Gold and silver prices",
+    vegetableFruitRates: "Wholesale vegetable and fruit prices",
+    fuelPricesTitle: "Fuel prices",
+    kathmandu: "Kathmandu",
+    priceNotListed: "Not listed today",
+    perLitre: "per litre",
+    perCylinder: "per cylinder",
+    nepaliHoroscope: "Rashifal",
     dailyHoroscope: "Daily",
     weeklyHoroscope: "Weekly",
     monthlyHoroscope: "Monthly",
     yearlyHoroscope: "Yearly",
-    periodSummary: "Period summary",
     actionPlan: "Action plan",
     doNext: "Do next",
     avoidThis: "Avoid this",
     bestDays: "Best days",
     yearlyStrategy: "Yearly strategy",
     whatItMeans: "What it means",
-    howToUseThis: "How to use this",
-    remedySteps: "Remedy steps",
     careerMove: "Career move",
     moneyMove: "Money move",
     wellnessMove: "Wellness move",
@@ -1315,22 +1227,17 @@ const translations = {
     moneyCareer: "Money and career",
     relationshipsHealth: "Relationships and health",
     recommendation: "Recommendation",
-    bestUse: "Best use",
-    luckyWindow: "Lucky window",
     openRashi: "Open rashi",
     jumpTo: "Jump to",
     page: "Page",
-    tool: "Tool",
-    convertDates: "BS ⇄ AD Converter",
+    convertDates: "Date converter",
     bsToAd: "Nepali to English",
     adToBs: "English to Nepali",
-    landTools: "Land tools",
-    landConverterTitle: "Nepali Land Metrics Converter",
-    landStandard: "Nepal land units",
+    landConverterTitle: "Land converter",
     landConverterNotice: "Use this for everyday land-area conversion. Verify legal documents with the official survey map or land-revenue office.",
-    ropaniSystem: "Ropani System",
-    bighaSystem: "Bigha System",
-    sqSystem: "Sq.Ft/M System",
+    ropaniSystem: "Ropani system",
+    bighaSystem: "Bigha system",
+    sqSystem: "Square feet and metres",
     value: "Value",
     ropani: "Ropani",
     aana: "Aana",
@@ -1339,12 +1246,9 @@ const translations = {
     bigha: "Bigha",
     kattha: "Kattha",
     dhur: "Dhur",
-    sqft: "Sq.Ft",
-    sqm: "Sq.M",
-    financeTools: "Finance tools",
-    financeCalculatorsTitle: "Finance Calculators",
-    loanCalculatorTitle: "Loan EMI Calculator",
-    emiPlanning: "EMI planning",
+    sqft: "Sq.ft",
+    sqm: "Sq.m",
+    financeCalculatorsTitle: "Finance calculators",
     loanCalculatorNotice: "Estimate monthly installments, interest cost, payoff date, comparisons, amendment impact, SIP, RD and fixed deposit returns. Confirm bank fees and repayment terms with your lender.",
     emiInputs: "Loan details",
     loanAmount: "Loan amount",
@@ -1377,8 +1281,8 @@ const translations = {
     affordableEmi: "Affordable EMI",
     affordableLoanAmount: "Affordable loan amount",
     totalInterestPayable: "Total interest payable",
-    sipCalculatorTitle: "SIP Calculator",
-    rdCalculatorTitle: "RD Calculator",
+    sipCalculatorTitle: "SIP calculator",
+    rdCalculatorTitle: "RD calculator",
     fdCalculatorsTitle: "Fixed deposit calculators",
     cumulativeFdTitle: "Cumulative FD",
     payoutFdTitle: "Payout FD",
@@ -1397,20 +1301,15 @@ const translations = {
     maturityDate: "Maturity date",
     compoundingFrequency: "Compounding frequency",
     payoutFrequency: "Payout frequency",
-    payoutAmount: "Payout amount",
-    financeProfilesTitle: "Finance profiles",
-    financeProfilesNotice: "Save one local snapshot on this device for quick follow-up. Do not store sensitive banking details.",
-    saveCurrentSnapshot: "Save current snapshot",
-    clearSnapshot: "Clear snapshot",
-    savedSnapshot: "Saved snapshot",
-    noSavedSnapshot: "No saved snapshot yet.",
+    financeProfilesTitle: "Your saved results",
+    financeProfilesNotice: "Keep one set of results on this device. Do not store bank details here.",
+    saveCurrentSnapshot: "Save these results",
+    clearSnapshot: "Clear saved results",
+    savedSnapshot: "Saved on",
+    noSavedSnapshot: "Nothing saved yet.",
     principalBackAtMaturity: "Principal back at maturity",
-    expectedNotGuaranteed: "Expected return, not guaranteed",
-    openTool: "Open",
     convert: "Convert",
-    quickTools: "Quick tools",
-    dailyUtilities: "Daily utilities",
-    publicReady: "Public ready",
+    dailyUtilities: "Tools",
     shareNepalPatro: "Share Nepal Patro",
     shareNepalPatroText: "A no-login Nepali calendar and daily utility toolkit for family, work, travel, and planning.",
     shareTool: "Share",
@@ -1421,10 +1320,8 @@ const translations = {
     saveNote: "Save note",
     saved: "Saved",
     chooseMonth: "Choose month",
-    noFestival: "No major festival",
-    eventNote: "is highlighted for this date. Use this panel to review panchang, market signals and your personal reminder without leaving the calendar.",
-    cleanDayNote: "A clean day view for panchang, rashi, market hints and personal notes.",
-    todaysSignals: "Today's signals",
+    noFestival: "No festival",
+    todaysSignals: "Today's panchang",
     tithi: "Tithi",
     nakshatra: "Nakshatra",
     yoga: "Yoga",
@@ -1435,7 +1332,6 @@ const translations = {
     sunset: "Sunset",
     moonTimes: "Moonrise / Moonset",
     paksha: "Paksha",
-    krishnaPaksha: "Krishna Paksha",
     inauspiciousTimes: "Avoid starting new work",
     dailyGuidance: "Daily guidance",
     panchangCoverage: "Panchanga coverage",
@@ -1477,7 +1373,6 @@ const translations = {
     topMonth: "Top month",
     saitCorrected: "This page has been corrected. Dates it suggested before 23 December 2026 did not follow the real tithi and nakshatra. If you chose one of them, please check it again.",
     saitNotice: "For marriage, bratabandha, griha prabesh and other sanskar-level decisions, confirm with a family priest or official patro before finalizing.",
-    toolPreview: "Tool preview",
     overview: "Overview",
     notes: "Notes",
     festival: "Festival",
@@ -1487,52 +1382,88 @@ const translations = {
     notePlaceholder: "Add a reminder for this day"
   },
   ne: {
+    toolConverterNote: "वि.सं. लाई ई.सं. मा, वा ई.सं. लाई वि.सं. मा बदल्नुहोस्",
+    toolLandNote: "रोपनी, बिघा, कट्ठा, धुर, वर्ग फिट र वर्ग मिटर",
+    toolFinanceNote: "मासिक किस्ता, ऋणको सीमा र बचतको वृद्धि",
+    toolGoldNote: "आजको मूल्य, प्रति तोला र प्रति १० ग्राम",
+    toolSaitNote: "काम सुरु गर्ने शुभ दिन र समय",
+    toolPanchangNote: "तिथि, नक्षत्र, योग, सूर्योदय र सूर्यास्त",
+    toolHoroscopeNote: "बाह्रै राशिको दैनिक, साप्ताहिक, मासिक र वार्षिक",
+    toolMarketNote: "कालीमाटीको थोक मूल्य",
+    toolFuelNote: "पेट्रोल, डिजेल र एलपी ग्यास",
+    moonSign: "चन्द्र राशि",
+    kindOfDay: "दिनको प्रकार",
+    close: "बन्द गर्नुहोस्",
+    mainMenu: "मुख्य",
+    inThisSection: "यस खण्डका पृष्ठ",
+    websiteLanguage: "वेबसाइटको भाषा",
+    calendarSystem: "पात्रोको प्रकार",
+    converterMode: "परिवर्तनको दिशा",
+    bsYear: "वि.सं. वर्ष",
+    bsMonth: "वि.सं. महिना",
+    bsDay: "वि.सं. दिन",
+    adDate: "ई.सं. मिति",
+    horoscopeView: "अवधि",
+    dayDetails: "दिनको विवरण",
+    ropaniEquals: "१ रोपनी = १६ आना = ६४ पैसा = २५६ दाम",
+    bighaEquals: "१ बिघा = २० कट्ठा = ४०० धुर",
+    sqmEquals: "१ वर्ग मिटर = १०.७६४ वर्ग फिट",
+    panchangAuthority: "नेपाल पञ्चाङ्ग निर्णायक विकास समिति",
+    panchangCalculatedNote: "खुला स्रोतको panchang-ts लाइब्रेरीबाट काठमाडौंका लागि गणना गरिएको।",
+    nextMonth: "अर्को महिना",
+    previousMonth: "अघिल्लो महिना",
+    sourceCode: "सोर्स कोड",
+    footerNote: "निःशुल्क, लगइन र ट्र्याकिङ बिना। धार्मिक, कानुनी वा आर्थिक निर्णयअघि आधिकारिक स्रोतसँग पुष्टि गर्नुहोस्।",
+    day: "दिन",
+    month: "महिना",
+    year: "वर्ष",
+    yearInPaintings: "बाह्र चित्रमा {year}",
+    festivalsIn: "{month} का चाडपर्व र बिदा",
+    petrolLitre: "पेट्रोल, १ लिटर",
+    fineGoldTola: "छापावाल सुन, १ तोला",
+    abhijitTime: "अभिजित मुहूर्त",
+    today: "आज",
+    adShort: "ई.सं.",
+    bsShort: "वि.सं.",
+    navFinance: "ऋण र बचत",
+    navLand: "जग्गा नाप",
+    navAllTools: "सबै टुल्स",
+    navPrices: "मूल्य",
+    brandName: "नेपाली पात्रो",
     navCalendar: "पात्रो",
-    navEvents: "कार्यक्रम",
+    navEvents: "चाडपर्व",
     navTools: "टुल्स",
-    navRates: "दर",
-    navGoldSilver: "सुन/चाँदी",
-    navMarket: "बजार",
+    navRates: "विनिमय दर",
+    navGoldSilver: "सुनचाँदी",
+    navMarket: "तरकारी र फलफूल",
     navFuel: "इन्धन",
     navHoroscope: "राशिफल",
     navDateConverter: "मिति परिवर्तन",
     navPanchang: "पञ्चाङ्ग",
     navShubhaSait: "शुभ साइत",
-    more: "थप",
-    searchShort: "खोज",
     quickJump: "छिटो जानुहोस्",
     searchNepalPatro: "नेपाल पात्रो खोज्नुहोस्",
     commandPlaceholder: "पेज, टुल, राशि खोज्नुहोस्...",
     noCommandMatches: "मिल्दो गन्तव्य भेटिएन",
-    jumpToToday: "आजमा जानुहोस्",
     allRashi: "सबै राशि",
-    todayInNepal: "आज नेपालमा",
-    nepalTime: "नेपाल मानक समय",
-    nextEvent: "आउँदो दिन",
-    quickView: "छिटो दृश्य",
-    thisMonth: "यो महिना",
-    monthlyPublicHolidays: "सार्वजनिक बिदा र विशेष दिन",
-    monthlyHolidayIntro: "यो महिनाका सार्वजनिक बिदा, चाडपर्व, व्रत र विशेष दिनहरूको छोटो विवरण।",
-    monthlyHolidayEmpty: "यो महिनाका लागि प्रमुख सार्वजनिक बिदा सूचीकृत छैन। साना अवसरका लागि Events पेज हेर्नुहोस्।",
+    nepalTime: "नेपाल समय",
+    nextEvent: "आउँदो पर्व",
+    quickView: "एक नजरमा",
+    monthlyHolidayEmpty: "यो महिना कुनै मुख्य बिदा सूचीमा छैन। साना अवसरका लागि चाडपर्व पृष्ठ हेर्नुहोस्।",
     publicHoliday: "सार्वजनिक बिदा",
     specialDay: "विशेष दिन",
     festivalDay: "पर्व",
     fastingDay: "व्रत",
     observanceDay: "अवसर",
     openDayDetails: "दिनको विवरण खोल्नुहोस्",
-    bsAdShort: "वि.सं. ⇄ ई.सं.",
-    twoDaysAway: "२ दिन बाँकी",
-    shubhaSait: "शुभ साइत",
-    planner: "योजना",
-    savedNotes: "सेभ गरिएका नोट",
-    noSavedNotes: "अहिलेसम्म नोट छैन",
-    liveData: "लाइभ डाटा",
-    freshness: "ताजापन",
-    freshToday: "आजको ताजा",
-    cachedToday: "आजको क्यास",
-    fallbackData: "बैकल्पिक डाटा",
-    sourceNeedsReview: "स्रोत जाँच आवश्यक",
-    sourceStale: "प्रकाशित डाटा पुरानो छ",
+    savedNotes: "तपाईंका नोट",
+    noSavedNotes: "पात्रोको कुनै दिन खोलेर नोट लेख्नुहोस्। नोट यही उपकरणमा मात्र रहन्छ।",
+    freshness: "पछिल्लो अपडेट",
+    freshToday: "आज जाँचिएको",
+    cachedToday: "आजै जाँचिएको",
+    fallbackData: "सुरक्षित प्रति",
+    sourceNeedsReview: "सुरक्षित प्रति, लाइभ होइन",
+    sourceStale: "स्रोतले हालै अद्यावधिक गरेको छैन",
     savedPrices: "सुरक्षित गरिएको मूल्य, लाइभ होइन",
     sourceVia: "स्रोत:",
     skipToContent: "मुख्य सामग्रीमा जानुहोस्",
@@ -1541,74 +1472,64 @@ const translations = {
     calendarProvisionalNotice: "वि.सं. २०८४ का मितिहरू अनुमानित हुन्। सरकारले २०८४ को बिदा सूची अझै प्रकाशित गरेको छैन, त्यसैले चाडपर्व, बिदा र केही मिति एक दिन तलमाथि हुन सक्छन्। चन्द्रमा देखिएपछि मात्र तय हुने भएकाले ईद समावेश छैन।",
     expectedDate: "अनुमानित मिति",
     calendarReliabilityNotice: "उपलब्ध ठाउँमा प्रमुख २०८३ सार्वजनिक बिदा नेपाल सरकार गृह मन्त्रालयको सूचनासँग मिलाइएको छ। पञ्चाङ्ग र चन्द्रमाससँग जोडिएका चाडपर्व विवरण सल्लाहात्मक छन्; धार्मिक निर्णयका लागि आधिकारिक पात्रोसँग पुष्टि गर्नुहोस्।",
-    panchangNotice: "पञ्चाङ्ग संकेत काठमाडौंका लागि गणना गरिन्छ र तिथि, नक्षत्र, योग, करण, वार, पक्ष र मुहूर्त झ्याल समेट्छ। मुहूर्त, संस्कार, व्रत र धार्मिक निर्णयका लागि आधिकारिक पात्रो वा पुरोहितसँग पुष्टि गर्नुहोस्।",
+    panchangNotice: "पञ्चाङ्ग संकेत काठमाडौंका लागि गणना गरिन्छ र तिथि, नक्षत्र, योग, करण, वार, पक्ष र मुहूर्तको समय समेट्छ। मुहूर्त, संस्कार, व्रत र धार्मिक निर्णयका लागि आधिकारिक पात्रो वा पुरोहितसँग पुष्टि गर्नुहोस्।",
     horoscopeNotice: "यो वैदिक ज्योतिष मार्गदर्शन सल्लाह मात्र हो। व्यक्तिगत निर्णयका लागि योग्य ज्योतिषीसँग पुष्टि गर्नुहोस्।",
-    sourceStatus: "स्रोत अवस्था",
-    liveReference: "लाइभ सन्दर्भ",
+    sourceStatus: "स्रोत",
+    liveReference: "स्रोत",
     sourceReference: "सन्दर्भ",
     officialAuthority: "आधिकारिक निकाय",
-    licensedContent: "लाइसेन्स सामग्री",
-    openSource: "स्रोत खोल्नुहोस्",
-    advisoryOnly: "सल्लाह मात्र",
+    licensedContent: "यो राशिफलबारे",
+    openSource: "स्रोत हेर्नुहोस्",
+    advisoryOnly: "मार्गदर्शनका लागि मात्र",
     switchToDark: "डार्क मोड खोल्नुहोस्",
     switchToLight: "लाइट मोड खोल्नुहोस्",
-    sourceLive: "लाइभ स्रोत जाँच भयो",
-    sourceFallback: "अफलाइन वैकल्पिक",
+    sourceLive: "लाइभ",
+    sourceFallback: "सुरक्षित प्रति",
     noLicensedHoroscope: "तेस्रो पक्षको पूरा राशिफल पुनःप्रकाशन गर्न प्रकाशकको अनुमति चाहिन्छ। यो एपले आफ्नै सल्लाहात्मक मार्गदर्शन र स्रोत लिङ्क देखाउँछ।",
     freeHoroscopeNotice: "अंग्रेजी दैनिक, साप्ताहिक र मासिक फलादेश उपलब्ध हुँदा निःशुल्क API बाट आउँछ। नेपाली र वार्षिक मार्गदर्शन आफ्नै सल्लाहात्मक सामग्री हो।",
     liveForecast: "लाइभ फलादेश",
-    refreshedToday: "आज रिफ्रेस भयो",
+    refreshedToday: "आज अद्यावधिक भयो",
     panchangAuthorityNote: "धार्मिक निर्णयका लागि नेपाल पञ्चाङ्ग निर्णायक विकास समितिबाट स्वीकृत पात्रोलाई प्राथमिकता दिनुहोस्।",
-    converterNotice: "मिति परिवर्तनले MIT-licensed @remotemerge/nepali-date-converter तालिका प्रयोग गर्छ: वि.सं. १९७५-२०९९। कानूनी कागजातका लागि आधिकारिक रेकर्डसँग पुष्टि गर्नुहोस्।",
-    exportCalendar: "क्यालेन्डर एक्सपोर्ट",
-    exported: "एक्सपोर्ट भयो",
+    converterNotice: "मिति परिवर्तनले MIT लाइसेन्सको @remotemerge/nepali-date-converter तालिका प्रयोग गर्छ: वि.सं. १९७५-२०९९। कानूनी कागजातका लागि आधिकारिक रेकर्डसँग पुष्टि गर्नुहोस्।",
+    exportCalendar: "पात्रो डाउनलोड",
+    exported: "डाउनलोड भयो",
     searchMarket: "बजार दर खोज्नुहोस्",
     searchMarketPlaceholder: "तरकारी, फलफूल, मसला खोज्नुहोस्...",
     noMarketMatches: "मिल्दो बजार दर भेटिएन",
     refreshed: "अहिले अद्यावधिक भयो",
-    refreshFailed: "रिफ्रेस असफल भयो। सेभ डाटा देखाइयो।",
-    bestWindow: "उत्तम समय सुरु",
+    refreshFailed: "अद्यावधिक हुन सकेन। सुरक्षित प्रति देखाइएको छ।",
     gold: "सुन",
-    fineGold: "प्रतितोला छापावाल",
     fuel: "इन्धन",
-    fuelArea: "काठमाडौं/पोखरा/दिपायल पेट्रोल",
     dateConverter: "मिति परिवर्तन",
-    preview: "हेर्नुहोस्",
     nepaliDate: "नेपाली मिति",
     englishDate: "अंग्रेजी मिति",
     openFullConverter: "पूरा मिति परिवर्तक खोल्नुहोस्",
-    upcoming: "आउँदै",
-    nextDates: "आउँदा दिनहरु",
+    nextDates: "आउँदा चाडपर्व",
     exchangeRates: "नेपाल विनिमय दर",
-    forexSnapshot: "NRB विनिमय दर",
+    forexSnapshot: "विदेशी मुद्राको दर",
     currency: "मुद्रा",
     unit: "इकाई",
     buy: "खरिद",
     sell: "बिक्री",
-    refreshData: "रिफ्रेस",
-    dailyBullion: "दैनिक सुनचाँदी",
-    goldSilverPrice: "सुन / चाँदी मूल्य",
-    nepaliRupees: "नेरु",
-    marketRates: "कालीमाटी थोक",
-    vegetableFruitRates: "तरकारी तथा फलफूल थोक दर",
-    fuelPrices: "नेपाल आयल निगम",
-    fuelPricesTitle: "इन्धन मूल्य",
-    monthlyRashifal: "मासिक राशिफल",
-    nepaliHoroscope: "मासिक नेपाली राशिफल",
-    selectRashi: "राशि छान्नुहोस्",
+    refreshData: "ताजा गर्नुहोस्",
+    goldSilverPrice: "सुन र चाँदीको मूल्य",
+    vegetableFruitRates: "तरकारी र फलफूलको थोक मूल्य",
+    fuelPricesTitle: "इन्धनको मूल्य",
+    kathmandu: "काठमाडौं",
+    priceNotListed: "आज सूचीमा छैन",
+    perLitre: "प्रति लिटर",
+    perCylinder: "प्रति सिलिन्डर",
+    nepaliHoroscope: "राशिफल",
     dailyHoroscope: "दैनिक",
     weeklyHoroscope: "साप्ताहिक",
     monthlyHoroscope: "मासिक",
     yearlyHoroscope: "वार्षिक",
-    periodSummary: "अवधि सारांश",
     actionPlan: "कार्य योजना",
     doNext: "अब गर्नुहोस्",
     avoidThis: "यसबाट बच्नुहोस्",
     bestDays: "उत्तम दिन",
     yearlyStrategy: "वार्षिक रणनीति",
     whatItMeans: "यसको अर्थ",
-    howToUseThis: "कसरी प्रयोग गर्ने",
-    remedySteps: "उपायका चरण",
     careerMove: "करियर कदम",
     moneyMove: "आर्थिक कदम",
     wellnessMove: "स्वास्थ्य कदम",
@@ -1622,22 +1543,17 @@ const translations = {
     moneyCareer: "धन र करियर",
     relationshipsHealth: "सम्बन्ध र स्वास्थ्य",
     recommendation: "सिफारिस",
-    bestUse: "उत्तम उपयोग",
-    luckyWindow: "शुभ समय",
     openRashi: "राशि खोल्नुहोस्",
     jumpTo: "जानुहोस्",
     page: "पेज",
-    tool: "टुल",
-    convertDates: "वि.सं. ⇄ ई.सं. परिवर्तन",
+    convertDates: "मिति परिवर्तन",
     bsToAd: "नेपालीबाट अंग्रेजी",
     adToBs: "अंग्रेजीबाट नेपाली",
-    landTools: "जग्गा टुल्स",
-    landConverterTitle: "नेपाली जग्गा मापन परिवर्तक",
-    landStandard: "नेपाली जग्गा इकाइ",
+    landConverterTitle: "जग्गा नाप परिवर्तन",
     landConverterNotice: "दैनिक जग्गा क्षेत्रफल रूपान्तरणका लागि प्रयोग गर्नुहोस्। कानूनी कागजातका लागि आधिकारिक नापी नक्सा वा मालपोत कार्यालयसँग पुष्टि गर्नुहोस्।",
     ropaniSystem: "रोपनी प्रणाली",
     bighaSystem: "बिघा प्रणाली",
-    sqSystem: "वर्ग फिट/मिटर प्रणाली",
+    sqSystem: "वर्ग फिट र वर्ग मिटर",
     value: "मान",
     ropani: "रोपनी",
     aana: "आना",
@@ -1648,11 +1564,8 @@ const translations = {
     dhur: "धुर",
     sqft: "वर्ग फिट",
     sqm: "वर्ग मिटर",
-    financeTools: "वित्तीय टुल्स",
     financeCalculatorsTitle: "वित्तीय क्याल्कुलेटर",
-    loanCalculatorTitle: "लोन ईएमआई क्याल्कुलेटर",
-    emiPlanning: "ईएमआई योजना",
-    loanCalculatorNotice: "मासिक किस्ता, ब्याज लागत, अन्तिम किस्ता मिति, तुलना, ऋण परिवर्तन, SIP, RD र FD प्रतिफल अनुमान गर्नुहोस्। बैंक शुल्क र सर्तहरू ऋणदातासँग पुष्टि गर्नुहोस्।",
+    loanCalculatorNotice: "मासिक किस्ता, ब्याज लागत, अन्तिम किस्ता मिति, तुलना, ऋण परिवर्तन, एसआईपी, आरडी र एफडीको प्रतिफल अनुमान गर्नुहोस्। बैंक शुल्क र सर्तहरू ऋणदातासँग पुष्टि गर्नुहोस्।",
     emiInputs: "ऋण विवरण",
     loanAmount: "ऋण रकम",
     interestRate: "ब्याजदर %",
@@ -1664,8 +1577,8 @@ const translations = {
     totalPayable: "कुल रकम",
     emiEndDate: "ईएमआई अन्त्य मिति",
     compareInstallments: "मासिक किस्ता तुलना",
-    optionA: "विकल्प A",
-    optionB: "विकल्प B",
+    optionA: "विकल्प क",
+    optionB: "विकल्प ख",
     amendmentImpact: "परिवर्तनको प्रभाव",
     currentLoan: "हालको ऋण",
     changedLoan: "परिवर्तित ऋण",
@@ -1674,8 +1587,8 @@ const translations = {
     emiChange: "ईएमआई परिवर्तन",
     interestChange: "ब्याज परिवर्तन",
     totalChange: "कुल परिवर्तन",
-    optionBMore: "विकल्प B मा प्रतिमहिना {amount} बढी पर्छ।",
-    optionBSaves: "विकल्प B ले प्रतिमहिना {amount} बचत गर्छ।",
+    optionBMore: "विकल्प ख मा प्रतिमहिना {amount} बढी पर्छ।",
+    optionBSaves: "विकल्प ख ले प्रतिमहिना {amount} बचत गर्छ।",
     emiShort: "ईएमआई",
     affordability: "क्षमता",
     compare: "तुलना",
@@ -1684,11 +1597,11 @@ const translations = {
     affordableEmi: "तिर्न सकिने ईएमआई",
     affordableLoanAmount: "लिन सकिने ऋण रकम",
     totalInterestPayable: "तिर्नुपर्ने कुल ब्याज",
-    sipCalculatorTitle: "SIP क्याल्कुलेटर",
-    rdCalculatorTitle: "RD क्याल्कुलेटर",
+    sipCalculatorTitle: "एसआईपी क्याल्कुलेटर",
+    rdCalculatorTitle: "आरडी क्याल्कुलेटर",
     fdCalculatorsTitle: "फिक्स्ड डिपोजिट क्याल्कुलेटर",
-    cumulativeFdTitle: "क्युमुलेटिभ FD",
-    payoutFdTitle: "पayout FD",
+    cumulativeFdTitle: "एकमुष्ट भुक्तानी हुने एफडी",
+    payoutFdTitle: "आवधिक ब्याज दिने एफडी",
     investmentAmount: "लगानी रकम",
     monthlyInvestment: "मासिक लगानी",
     frequency: "आवृत्ति",
@@ -1704,20 +1617,15 @@ const translations = {
     maturityDate: "परिपक्व मिति",
     compoundingFrequency: "कम्पाउन्ड आवृत्ति",
     payoutFrequency: "भुक्तानी आवृत्ति",
-    payoutAmount: "भुक्तानी रकम",
-    financeProfilesTitle: "वित्तीय प्रोफाइल",
-    financeProfilesNotice: "छिटो हेर्नका लागि यो उपकरणमा एउटा स्थानीय स्न्यापसट सेभ गर्नुहोस्। संवेदनशील बैंक विवरण नराख्नुहोस्।",
-    saveCurrentSnapshot: "हालको स्न्यापसट सेभ",
-    clearSnapshot: "स्न्यापसट हटाउनुहोस्",
-    savedSnapshot: "सेभ गरिएको स्न्यापसट",
-    noSavedSnapshot: "अहिलेसम्म स्न्यापसट छैन।",
+    financeProfilesTitle: "तपाईंका सुरक्षित नतिजा",
+    financeProfilesNotice: "यी नतिजा यही उपकरणमा राख्न सकिन्छ। यहाँ बैंकको विवरण नराख्नुहोस्।",
+    saveCurrentSnapshot: "यी नतिजा सुरक्षित गर्नुहोस्",
+    clearSnapshot: "सुरक्षित नतिजा हटाउनुहोस्",
+    savedSnapshot: "सुरक्षित गरेको मिति",
+    noSavedSnapshot: "अहिलेसम्म केही सुरक्षित गरिएको छैन।",
     principalBackAtMaturity: "साँवा परिपक्वतामा फिर्ता",
-    expectedNotGuaranteed: "अपेक्षित प्रतिफल, ग्यारेन्टी होइन",
-    openTool: "खोल्नुहोस्",
     convert: "परिवर्तन",
-    quickTools: "दैनिक टुल्स",
-    dailyUtilities: "उपयोगी सेवा",
-    publicReady: "सार्वजनिक प्रयोगका लागि",
+    dailyUtilities: "उपयोगी साधन",
     shareNepalPatro: "नेपाल पात्रो सेयर गर्नुहोस्",
     shareNepalPatroText: "परिवार, काम, यात्रा र योजनाका लागि लगइन नचाहिने नेपाली पात्रो र दैनिक उपयोगी टुलकिट।",
     shareTool: "सेयर",
@@ -1726,12 +1634,10 @@ const translations = {
     shareFailed: "सेयर गर्न सकिएन",
     panchang: "पञ्चाङ्ग",
     saveNote: "नोट राख्नुहोस्",
-    saved: "सेभ भयो",
+    saved: "सुरक्षित भयो",
     chooseMonth: "महिना छान्नुहोस्",
-    noFestival: "मुख्य पर्व छैन",
-    eventNote: "यो मितिमा विशेष रूपमा देखाइएको छ। पात्रो नछोडी पञ्चाङ्ग, बजार संकेत र आफ्नो रिमाइन्डर हेर्न सक्नुहुन्छ।",
-    cleanDayNote: "पञ्चाङ्ग, राशि, बजार संकेत र व्यक्तिगत नोटका लागि सफा दिन विवरण।",
-    todaysSignals: "आजको संकेत",
+    noFestival: "पर्व छैन",
+    todaysSignals: "आजको पञ्चाङ्ग",
     tithi: "तिथि",
     nakshatra: "नक्षत्र",
     yoga: "योग",
@@ -1742,19 +1648,18 @@ const translations = {
     sunset: "सूर्यास्त",
     moonTimes: "चन्द्रोदय / चन्द्रास्त",
     paksha: "पक्ष",
-    krishnaPaksha: "कृष्ण पक्ष",
     inauspiciousTimes: "नयाँ काम सुरु नगर्ने समय",
     dailyGuidance: "दैनिक मार्गदर्शन",
     panchangCoverage: "पञ्चाङ्ग समेटिएको विवरण",
     panchangFiveLimbs: "पाँच अङ्ग",
     panchangFiveLimbsNote: "काठमाडौंका लागि तिथि, वार, नक्षत्र, योग र करण देखाइन्छ।",
-    panchangTimeWindows: "समय झ्याल",
+    panchangTimeWindows: "शुभ र अशुभ समय",
     panchangTimeWindowsNote: "गणना उपलब्ध हुँदा सूर्योदय, सूर्यास्त, चन्द्रोदय, चन्द्रास्त, राहु काल, यमगण्ड, गुलिक, दुर मुहूर्त र शुभ समय देखिन्छ।",
-    calendarEventsCoverage: "क्यालेन्डर घटना",
+    calendarEventsCoverage: "पात्रोका घटना",
     calendarEventsCoverageNote: "प्रमुख २०८३ सार्वजनिक बिदा उपलब्ध ठाउँमा गृह मन्त्रालयसँग मिलाइएको छ; पूर्ण चन्द्रमास चाडपर्व अधिकारका लागि आधिकारिक पात्रो आवश्यक हुन्छ।",
     auspiciousPlanner: "शुभ समय योजना",
     findAuspiciousDays: "शुभ दिन खोज्नुहोस्",
-    saitPlannerIntro: "सुरु मिति, कामको प्रकार र नकार्ने समय छानेर आउँदा शुभ योजना झ्यालहरू हेर्नुहोस्।",
+    saitPlannerIntro: "सुरु मिति, कामको प्रकार र नकार्ने समय छानेर आउँदा शुभ दिन र समय हेर्नुहोस्।",
     fromDate: "सुरु मिति",
     eventType: "कामको प्रकार",
     planningHorizon: "योजना अवधि",
@@ -1773,7 +1678,7 @@ const translations = {
     eventTravel: "यात्रा",
     eventGrihaPuja: "गृह पूजा",
     strongestUpcoming: "उत्तम आउँदा दिनहरू",
-    monthOutlook: "महिना दृष्टि",
+    monthOutlook: "महिनाको स्थिति",
     noSaitMatches: "हालका फिल्टरसँग बलियो दिन भेटिएन। लामो अवधि वा कम नकार्ने विकल्प प्रयोग गर्नुहोस्।",
     excellent: "उत्कृष्ट",
     good: "राम्रो",
@@ -1784,7 +1689,6 @@ const translations = {
     topMonth: "उत्तम महिना",
     saitCorrected: "यो पृष्ठ सच्याइएको छ। २०८३ पुष ८ अघि यहाँ सुझाइएका मितिहरू वास्तविक तिथि र नक्षत्रसँग मिल्दैनथे। तीमध्ये कुनै मिति छान्नुभएको छ भने कृपया फेरि जाँच्नुहोस्।",
     saitNotice: "विवाह, ब्रतबन्ध, गृह प्रवेश र अन्य संस्कारका लागि अन्तिम निर्णय गर्नुअघि पारिवारिक पुरोहित वा आधिकारिक पात्रो पुष्टि गर्नुहोस्।",
-    toolPreview: "टुल पूर्वावलोकन",
     overview: "सारांश",
     notes: "नोट",
     festival: "पर्व",
@@ -1995,83 +1899,53 @@ const panchangNepaliTerms = {
   Shukla: "शुक्ल पक्ष"
 };
 
+// Labels that arrive in English with the daily data.
 const toolTranslations = {
-  "Nepali <> English Date Converter": "नेपाली <> अंग्रेजी मिति परिवर्तन",
-  "Quickly convert BS and AD dates": "वि.सं. र ई.सं. मिति छिटो परिवर्तन",
-  "Nepali Land Metrics Converter": "नेपाली जग्गा मापन परिवर्तक",
-  "Convert Ropani, Bigha, Kattha, Dhur, sq.ft and sq.m": "रोपनी, बिघा, कट्ठा, धुर, वर्ग फिट र वर्ग मिटर परिवर्तन",
-  "Finance Calculators": "वित्तीय क्याल्कुलेटर",
-  "Loan EMI Calculator": "लोन ईएमआई क्याल्कुलेटर",
-  "Calculate EMI, compare installments and model loan changes": "ईएमआई गणना, किस्ता तुलना र ऋण परिवर्तनको प्रभाव",
-  "EMI, affordability, SIP, RD and fixed deposit calculators": "ईएमआई, ऋण क्षमता, SIP, RD र FD क्याल्कुलेटर",
-  "EMI": "ईएमआई",
-  "Monthly installment": "मासिक किस्ता",
-  "SIP/RD": "SIP/RD",
-  "Investment planning": "लगानी योजना",
-  "FD": "FD",
-  "Cumulative and payout": "क्युमुलेटिभ र payout",
-  "Compare": "तुलना",
-  "Two loan options": "दुई ऋण विकल्प",
-  "Amendments": "परिवर्तन",
-  "Principal, rate and tenure impact": "साँवा, ब्याजदर र अवधिको प्रभाव",
-  "Date": "मिति",
-  "Property": "सम्पत्ति",
-  "Finance": "वित्त",
-  "Rates": "दर",
-  "Patro": "पात्रो",
-  "Astrology": "ज्योतिष",
-  "Market": "बजार",
   "Forex": "विदेशी मुद्रा",
   "Gold": "सुन",
+  "Market": "तरकारी बजार",
   "Fuel": "इन्धन",
   "Panchang": "पञ्चाङ्ग",
   "Rashifal": "राशिफल",
-  "1 Ropani": "१ रोपनी",
-  "1 Bigha": "१ बिघा",
-  "1 Kattha": "१ कट्ठा",
-  "Gold & Silver Rate": "सुनचाँदी दर",
-  "Daily bullion market snapshot": "दैनिक सुनचाँदी बजार संकेत",
-  "Shubha Sait": "शुभ साइत",
-  "Auspicious time finder": "शुभ समय खोजी",
-  "Nepali Panchang": "नेपाली पञ्चाङ्ग",
-  "Tithi, nakshatra, yoga and karana": "तिथि, नक्षत्र, योग र करण",
-  "Nepali Horoscope for the month": "मासिक नेपाली राशिफल",
-  "Monthly rashi overview": "मासिक राशि संकेत",
-  "Vegetable and Fruit wholesale rates": "तरकारी तथा फलफूल थोक दर",
-  "Kalimati daily wholesale snapshot": "कालीमाटी दैनिक थोक मूल्य",
-  "Fuel Prices": "इन्धन मूल्य",
-  "Petrol, diesel and LP gas rates": "पेट्रोल, डिजेल र एलपी ग्यास दर",
-  "BS date": "वि.सं. मिति",
-  "AD date": "ई.सं. मिति",
-  "Mode": "मोड",
-  "Fine gold": "छापावाल सुन",
-  "Tejabi gold": "तेजाबी सुन",
-  "Silver": "चाँदी",
-  "Gold Hallmark - tola": "छापावाल सुन - तोला",
-  "Gold Tajabi - tola": "तेजाबी सुन - तोला",
-  "Silver - tola": "चाँदी - तोला",
-  "Gold Hallmark - 10g": "छापावाल सुन - १० ग्राम",
-  "Silver - 10g": "चाँदी - १० ग्राम",
+  "Gold Hallmark - tola": "छापावाल सुन, १ तोला",
+  "Gold Tajabi - tola": "तेजाबी सुन, १ तोला",
+  "Silver - tola": "चाँदी, १ तोला",
+  "Gold Hallmark - 10g": "छापावाल सुन, १० ग्राम",
+  "Gold Tajabi - 10g": "तेजाबी सुन, १० ग्राम",
+  "Silver - 10g": "चाँदी, १० ग्राम",
   "Last updated": "अन्तिम अद्यावधिक",
-  "Good window": "शुभ समय",
-  "Rahu kaal": "राहु काल",
-  "Direction": "दिशा",
-  "Tithi": "तिथि",
-  "Nakshatra": "नक्षत्र",
-  "Yoga": "योग",
-  "Rashi": "राशि",
-  "Lucky color": "शुभ रङ",
-  "Focus": "केन्द्र",
   "Petrol": "पेट्रोल",
   "Diesel": "डिजेल",
   "LP Gas": "एलपी ग्यास",
-  "Applies to": "लागू हुने क्षेत्र",
-  "Updated": "अद्यावधिक",
-  "Lucky number": "शुभ अंक"
+  "Kerosene": "मट्टितेल",
+  "Hamro Patro": "हाम्रो पात्रो",
+  // Rashi colours and planets
+  "Orange": "सुन्तला", "White": "सेतो", "Green": "हरियो", "Cream": "क्रिम", "Golden": "सुनौलो", "Navy": "गाढा नीलो",
+  "Pink": "गुलाबी", "Maroon": "मरुन", "Yellow": "पहेँलो", "Blue": "नीलो", "Sky blue": "आकाशे नीलो", "Sea green": "समुद्री हरियो",
+  "Mars discipline": "मंगलको अनुशासन", "Venus stability": "शुक्रको स्थिरता", "Mercury clarity": "बुधको स्पष्टता",
+  "Moon balance": "चन्द्रमाको सन्तुलन", "Sun authority": "सूर्यको नेतृत्व", "Mercury refinement": "बुधको परिष्कार",
+  "Venus harmony": "शुक्रको सामञ्जस्य", "Ketu depth": "केतुको गहिराइ", "Jupiter expansion": "बृहस्पतिको विस्तार",
+  "Saturn structure": "शनिको व्यवस्था", "Saturn innovation": "शनिको नवीनता", "Jupiter intuition": "बृहस्पतिको अन्तर्ज्ञान"
+};
+
+const plainLabels = {
+  "Market": "Vegetables and fruit",
+  "Gold Hallmark - tola": "Fine gold, 1 tola",
+  "Gold Tajabi - tola": "Tejabi gold, 1 tola",
+  "Silver - tola": "Silver, 1 tola",
+  "Gold Hallmark - 10g": "Fine gold, 10 g",
+  "Gold Tajabi - 10g": "Tejabi gold, 10 g",
+  "Silver - 10g": "Silver, 10 g",
+  "LP Gas": "LP gas"
 };
 
 const marketLabelTranslations = {
-  "Published": "Published",
+  "चिचिण्डो": "Snake gourd",
+  "काक्रो (लोकलक्रस)": "Cucumber (Local cross)",
+  "खुर्सानी हरियो (बुलेट)": "Green chilli (Bullet)",
+  "ताजा माछा (रहु)": "Fresh fish (Rohu)",
+  "ताजा माछा (बचुवा)": "Fresh fish (Bachuwa)",
+  "ताजा माछा (छडी)": "Fresh fish (Chhadi)",
   "गोलभेडा ठूलो (भारतीय)": "Large tomato (Indian)",
   "गोलभेडा सानो (लोकल)": "Small tomato (Local)",
   "गोलभेडा सानो (भारतीय)": "Small tomato (Indian)",
@@ -2198,17 +2072,26 @@ function localizePanchangTerm(value) {
 }
 
 function localizeToolText(value) {
-  return appLanguage === "ne" ? toolTranslations[value] || value : value;
+  return (appLanguage === "ne" ? toolTranslations : plainLabels)[value] || value;
 }
 
-function localizeToolPreviewValue(value) {
-  if (appLanguage === "ne") {
-    return toolTranslations[value] || value;
+// Sources write dates in several ways: "2026-05-09", "Friday, May 08,2026 - 10:45 AM", "2083 Baisakh", "बैशाख २६, २०८३".
+function formatSourceDate(value) {
+  const text = String(value || "").replace(/^Updated\s*/i, "").trim();
+  const iso = text.match(/^\d{4}-\d{2}-\d{2}/);
+  if (iso) return formatFullAdDate(new Date(`${iso[0]}T00:00:00`));
+  const named = text.match(/([A-Z][a-z]+)\s+(\d{1,2}),\s*(\d{4})(?:\D+(\d{1,2}):(\d{2})\s*([AP]M))?/);
+  const date = named && new Date(`${named[1]} ${named[2]}, ${named[3]}`);
+  if (date && !Number.isNaN(date.getTime())) {
+    if (!named[4]) return formatFullAdDate(date);
+    if (appLanguage === "en") return `${formatFullAdDate(date)}, ${named[4]}:${named[5]} ${named[6]}`;
+    const hour = (Number(named[4]) % 12) + (named[6] === "PM" ? 12 : 0);
+    const part = hour < 4 || hour >= 20 ? "राति" : hour < 12 ? "बिहान" : hour < 16 ? "दिउँसो" : "साँझ";
+    return `${formatFullAdDate(date)}, ${part} ${toNepaliNumber(`${named[4]}:${named[5]}`)} बजे`;
   }
-  if (value === "वैशाख २२, २०८३") return "Baisakh 22, 2083";
-  if (value === "पूर्व") return "East";
-  if (value === "मेष") return "Aries";
-  return localizeTerm(value);
+  if (appLanguage === "en") return localizeNepaliDateText(text);
+  const month = Object.entries(monthTranslations).find(([, english]) => text.includes(english));
+  return toNepaliNumber(month ? text.replace(month[1], month[0]) : text);
 }
 
 function toEnglishNumber(value) {
@@ -2231,85 +2114,25 @@ function localizeNepaliDateText(value) {
 }
 
 function localizeMarketLabel(label) {
-  if (appLanguage === "ne") {
-    return label;
-  }
   const normalized = String(label).replace(/\s*\(/g, " (").trim();
-  return marketLabelTranslations[normalized] || marketLabelTranslations[label] || label;
+  return appLanguage === "ne" ? normalized : marketLabelTranslations[normalized] || marketLabelTranslations[label] || label;
 }
 
-function localizeMarketValue(value, label) {
+function localizeMarketValue(value) {
+  const tidy = String(value).replace(/के\.?\s?जी\.?/g, "के.जी.");
   if (appLanguage === "ne") {
-    return value;
+    return tidy.replaceAll("रू", "रु");
   }
-  if (label === "Published") {
-    return localizeNepaliDateText(value);
-  }
-  return toEnglishNumber(value)
+  return toEnglishNumber(tidy)
     .replaceAll("के.जी.", "kg")
-    .replaceAll("केजी", "kg")
-    .replaceAll("के जी", "kg")
     .replaceAll("दर्जन", "dozen")
     .replaceAll("प्रति गोटा", "each")
     .replaceAll("रू", "Rs")
     .replaceAll("औसत", "avg");
 }
 
-function produceIcon(label) {
-  const text = label.toLowerCase();
-  if (label === "Published") return "calendar";
-  if (/गोलभेडा|tomato/.test(text)) return "tomato";
-  if (/आलु|potato|सखरखण्ड|sweet/.test(text)) return "potato";
-  if (/प्याज|onion/.test(text)) return "onion";
-  if (/गाजर|carrot/.test(text)) return "carrot";
-  if (/बन्दा|cabbage|रायो|पालूगो|चमसूर|तोरी|मेथी|साग|greens|spinach/.test(text)) return "greens";
-  if (/काउली|cauliflower|ब्रोकाउली|broccoli/.test(text)) return "cauliflower";
-  if (/भन्टा|eggplant/.test(text)) return "eggplant";
-  if (/बोडी|सिमी|bean|peas|मटर/.test(text)) return "beans";
-  if (/करेला|लौका|परवर|घिरौला|झिगूनी|फर्सी|भिण्डी|स्कूस|काक्रो|gourd|pumpkin|okra|squash|cucumber/.test(text)) return "gourd";
-  if (/च्याउ|mushroom/.test(text)) return "mushroom";
-  if (/स्याउ|apple|अनार|pomegranate/.test(text)) return "apple";
-  if (/केरा|banana/.test(text)) return "banana";
-  if (/कागती|lemon/.test(text)) return "lemon";
-  if (/अंगुर|grape/.test(text)) return "grapes";
-  if (/तरबुजा|watermelon/.test(text)) return "watermelon";
-  if (/कटहर|pineapple|jackfruit/.test(text)) return "pineapple";
-  if (/नासपाती|pear/.test(text)) return "pear";
-  if (/मेवा|papaya|आभोकाडो|avocado/.test(text)) return "tropical";
-  if (/अदुवा|ginger/.test(text)) return "ginger";
-  if (/खुर्सानी|चिली|chili|capsicum/.test(text)) return "chili";
-  if (/लसुन|garlic/.test(text)) return "garlic";
-  if (/धनिया|coriander|पुदीना|mint|parsley|celery|fennel|dill/.test(text)) return "herbs";
-  return "produce";
-}
-
-function currencyFlag(code) {
-  return {
-    USD: "🇺🇸",
-    CNY: "🇨🇳",
-    EUR: "🇪🇺",
-    GBP: "🇬🇧",
-    JPY: "🇯🇵",
-    AUD: "🇦🇺",
-    CAD: "🇨🇦"
-  }[code] || "🏳";
-}
-
-function appendProduceIcon(parent, label) {
-  const icon = makeElement("span", `produce-icon produce-${produceIcon(label)}`);
-  icon.setAttribute("aria-hidden", "true");
-  parent.append(icon);
-}
-
 function getTodayKey() {
   return getNepalDateKey();
-}
-
-function updateToolPreview(title, preview) {
-  const tool = tools.find((item) => item.title === title);
-  if (tool && Array.isArray(preview)) {
-    tool.preview = preview;
-  }
 }
 
 function clearNode(node) {
@@ -2329,13 +2152,60 @@ function makeElement(tagName, className, text) {
   return element;
 }
 
-function formatLandValue(value) {
+// A small ink drawing. It repeats the words beside it, so screen readers skip it.
+function makeDrawing(name) {
+  const image = makeElement("img", "drawing");
+  image.src = `art/${name}.webp`;
+  image.alt = "";
+  image.width = 240;
+  image.height = 240;
+  image.loading = "lazy";
+  return image;
+}
+
+function makeEmptyState(text) {
+  const box = makeElement("div", "wide-empty");
+  const image = makeDrawing("page-empty");
+  image.width = 600;
+  image.height = 400;
+  box.append(image, makeElement("p", "", text));
+  return box;
+}
+
+function getFestivalDrawing(title) {
+  return festivalDrawings.find(([pattern]) => pattern.test(title))?.[1] || "marigold";
+}
+
+function localizeDigits(value) {
+  return appLanguage === "ne" ? String(value).replace(/\d/g, (digit) => nepaliDigits[digit]) : String(value);
+}
+
+// "Nrs. 299,900.00" and "NRs 200.0/L" become "Rs 299,900" and "Rs 200". A price of zero means the source lists none.
+function formatPrice(value) {
+  const match = String(value).replace(/,/g, "").match(/\d+(\.\d+)?/);
+  if (!match) return String(value);
+  const amount = Number(match[0]);
+  if (!amount) return t("priceNotListed");
+  const number = new Intl.NumberFormat("en-US", { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2 }).format(amount);
+  return `${appLanguage === "ne" ? "रु" : "Rs"} ${localizeDigits(number)}`;
+}
+
+function localizePlace(value) {
+  return appLanguage === "ne" ? placeNames[value] || value : value;
+}
+
+function localizeWindowText(value) {
+  return appLanguage === "ne" ? timeWindowTranslations[value] || value : value;
+}
+
+function roundLandValue(value) {
   if (!Number.isFinite(value)) return "";
-  if (value === 0) return "0";
-  const decimals = value >= 1000 ? 2 : value >= 10 ? 3 : 4;
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: decimals
-  }).format(Number(value.toFixed(decimals)));
+  return Number(value.toFixed(value >= 1000 ? 2 : value >= 10 ? 3 : 4));
+}
+
+function formatLandValue(value) {
+  const rounded = roundLandValue(value);
+  return rounded === "" ? "" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 }).format(rounded);
 }
 
 function renderLandConverter(sourceUnit = "ropani") {
@@ -2352,19 +2222,20 @@ function renderLandConverter(sourceUnit = "ropani") {
       return;
     }
     const unit = input.dataset.landUnit;
-    input.value = formatLandValue(sqft / landUnitSqft[unit]);
+    // A number input shows nothing if its value has commas.
+    input.value = roundLandValue(sqft / landUnitSqft[unit]);
   });
   const summary = document.querySelector("#landSummary");
   if (summary) {
-    summary.textContent = `${formatLandValue(sqft)} sq.ft = ${formatLandValue(sqft / landUnitSqft.sqm)} sq.m · ${formatLandValue(sqft / landUnitSqft.ropani)} ropani · ${formatLandValue(sqft / landUnitSqft.bigha)} bigha`;
+    const part = (unit) => `${localizeDigits(formatLandValue(sqft / landUnitSqft[unit]))} ${t(unit).toLowerCase()}`;
+    summary.textContent = `${part("sqft")} = ${part("sqm")} · ${part("ropani")} · ${part("bigha")}`;
   }
 }
 
 function formatMoney(value) {
   const amount = Number.isFinite(value) ? value : 0;
-  return `NPR ${new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 0
-  }).format(Math.round(amount))}`;
+  const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.round(amount));
+  return `${appLanguage === "ne" ? "रु" : "NPR"} ${localizeDigits(number)}`;
 }
 
 function signedMoney(value) {
@@ -2396,6 +2267,8 @@ function getFinanceDateValue(id) {
   }
   return input.value;
 }
+
+let financeTotals = {};
 
 function renderLoanCalculator() {
   const amount = getNumberValue("loanAmount");
@@ -2463,18 +2336,13 @@ function renderLoanCalculator() {
   const pfdStart = new Date(`${getFinanceDateValue("pfdStartDate")}T00:00:00`);
   document.querySelector("#pfdPayout").textContent = formatMoney(pfd.payout);
   document.querySelector("#pfdDetails").textContent = `${t("expectedReturns")}: ${formatMoney(pfd.totalInterest)} · ${t("maturityDate")}: ${formatFullAdDate(addMonths(pfdStart, pfd.months))} · ${t("principalBackAtMaturity")}`;
+  financeTotals = { emi: base.emi, interest: base.interest, endDate: formatDateKey(endDate), sip: sip.maturity, rd: rd.maturity };
   renderFinanceProfileSummary();
 }
 
+// Saved as numbers and dates, so the snapshot follows the chosen language.
 function getFinanceSnapshot() {
-  return {
-    emi: document.querySelector("#loanEmi")?.textContent || formatMoney(0),
-    interest: document.querySelector("#loanInterest")?.textContent || formatMoney(0),
-    endDate: document.querySelector("#loanEndDate")?.textContent || "-",
-    sip: document.querySelector("#sipMaturity")?.textContent || formatMoney(0),
-    rd: document.querySelector("#rdMaturity")?.textContent || formatMoney(0),
-    savedAt: formatFullAdDate(new Date())
-  };
+  return { ...financeTotals, savedAt: getNepalDateKey() };
 }
 
 function getSavedFinanceSnapshot() {
@@ -2496,13 +2364,15 @@ function renderFinanceProfileSummary() {
     host.append(makeElement("div", "wide-empty", t("noSavedSnapshot")));
     return;
   }
+  // Older snapshots hold ready-made text such as "NPR 49,919".
+  const money = (value) => formatMoney(typeof value === "number" ? value : Number(String(value).replace(/[^\d.-]/g, "")));
   [
-    [t("monthlyEmi"), profile.emi],
-    [t("totalInterest"), profile.interest],
-    [t("emiEndDate"), profile.endDate],
-    [t("sipCalculatorTitle"), profile.sip],
-    [t("rdCalculatorTitle"), profile.rd],
-    [t("savedSnapshot"), profile.savedAt]
+    [t("monthlyEmi"), money(profile.emi)],
+    [t("totalInterest"), money(profile.interest)],
+    [t("emiEndDate"), formatSourceDate(profile.endDate)],
+    [t("sipCalculatorTitle"), money(profile.sip)],
+    [t("rdCalculatorTitle"), money(profile.rd)],
+    [t("savedSnapshot"), formatSourceDate(profile.savedAt)]
   ].forEach(([label, value]) => {
     const card = makeElement("div");
     card.append(makeElement("span", "", label));
@@ -2559,21 +2429,16 @@ function applyDailyData(data) {
   dailyDataSnapshot = data;
 
   if (data.gold) {
-    updateToolPreview("Gold & Silver Rate", data.gold.preview);
     goldSilverRows = data.gold.preview || goldSilverRows;
     goldUpdatedAt = data.gold.updatedAt || data.gold.lastUpdated || data.updatedAt || goldUpdatedAt;
-    document.querySelector("#goldInsightValue").textContent = data.gold.insight || goldSilverRows[0]?.[1] || "";
   }
 
   if (data.fuel) {
-    updateToolPreview("Fuel Prices", data.fuel.preview);
     fuelRows = data.fuel.rows || data.fuel.preview || fuelRows;
     fuelUpdatedAt = data.fuel.updatedAt || data.updatedAt || fuelUpdatedAt;
-    document.querySelector("#fuelInsightValue").textContent = data.fuel.insight || fuelRows[0]?.[1] || "";
   }
 
   if (data.market?.preview) {
-    updateToolPreview("Vegetable and Fruit wholesale rates", data.market.preview);
     marketRows = data.market.preview;
     marketUpdatedAt = data.market.updatedAt || data.updatedAt || marketUpdatedAt;
   }
@@ -2702,28 +2567,39 @@ function formatEnglishDate(month, day) {
   return date;
 }
 
+function getWeekdayName(date) {
+  return appLanguage === "ne" ? nepaliWeekdays[date.getDay()] : date.toLocaleDateString("en-US", { weekday: "long" });
+}
+
 function formatReadableDate(date) {
-  return date.toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric"
-  });
+  return `${getWeekdayName(date)}, ${formatFullAdDate(date)}`;
 }
 
 function formatCompactAdDate(date) {
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric"
-  });
+  return appLanguage === "ne"
+    ? `${nepaliAdMonths[date.getMonth()]} ${toNepaliNumber(date.getDate())}`
+    : date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 function formatFullAdDate(date) {
-  return date.toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric"
-  });
+  return appLanguage === "ne"
+    ? `${toNepaliNumber(date.getDate())} ${nepaliAdMonths[date.getMonth()]} ${toNepaliNumber(date.getFullYear())}`
+    : date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}
+
+function formatAdMonthYear(date) {
+  return appLanguage === "ne"
+    ? `${nepaliAdMonths[date.getMonth()]} ${toNepaliNumber(date.getFullYear())}`
+    : date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
+
+function formatAdMonthRange(month) {
+  const start = formatEnglishDate(month, 1);
+  const end = formatEnglishDate(month, month.days);
+  const from = start.getFullYear() === end.getFullYear()
+    ? formatAdMonthYear(start).replace(/ \S+$/, "")
+    : formatAdMonthYear(start);
+  return `${from} ${appLanguage === "ne" ? "देखि" : "to"} ${formatAdMonthYear(end)}`;
 }
 
 function getVerifiedMonth(year, month) {
@@ -2955,7 +2831,9 @@ function getDayData(month, day) {
     nakshatra: term("nakshatra"),
     yoga: term("yoga"),
     karana: term("karana"),
-    rashi: panchang?.rashi || ""
+    rashi: panchang?.rashi || "",
+    sunrise: panchang ? formatMinutes(panchang.sunrise) : "",
+    sunset: panchang ? formatMinutes(panchang.sunset) : ""
   };
 }
 
@@ -3005,20 +2883,21 @@ function getDisplayAdjacentMonth(month, direction) {
 
 function renderCalendarDayCell(month, day, options = {}) {
   const data = getDayData(month, day);
-  const button = document.createElement("button");
+  const button = makeElement("button", "day-cell");
   button.type = "button";
-  button.className = "day-cell";
   button.setAttribute("role", "gridcell");
-  button.setAttribute("aria-label", `${formatBsDate(month, day)}, ${data.englishDate}`);
+  button.tabIndex = -1;
+  const spoken = [formatBsDate(month, day), data.englishDate, localizeEvent(data.event), localizeTerm(data.tithi)];
 
   if (options.outside) {
-    button.classList.add("outside-month", options.direction === "previous" ? "previous-month" : "next-month");
+    button.classList.add("outside-month");
   }
 
   const current = getCurrentCalendarDay();
   const currentMonth = months[current.monthIndex];
   if (currentMonth && month.year === currentMonth.year && month.name === currentMonth.name && day === current.day) {
     button.classList.add("today");
+    button.setAttribute("aria-current", "date");
   }
 
   if (data.weekday === 6) {
@@ -3027,21 +2906,18 @@ function renderCalendarDayCell(month, day, options = {}) {
 
   if (localStorage.getItem(`note:${month.year}-${month.name}-${day}`)) {
     button.classList.add("has-note");
+    spoken.push(t("savedNotes"));
   }
-
-  const primaryDay = calendarMode === "ad" ? data.englishDay : formatBsNumber(day);
-  const secondaryDay = calendarMode === "ad" ? formatBsNumber(day) : data.englishDay;
-  const secondaryLabel = calendarMode === "ad" ? `${secondaryDay} BS` : secondaryDay;
+  button.setAttribute("aria-label", spoken.filter(Boolean).join(", "));
 
   const dayTop = makeElement("span", "day-top");
-  dayTop.append(makeElement("span", "nepali-day", primaryDay));
-  dayTop.append(makeElement("span", "english-day", secondaryLabel));
+  dayTop.append(makeElement("span", "nepali-day", calendarMode === "ad" ? data.englishDay : formatBsNumber(day)));
+  dayTop.append(makeElement("span", "english-day", calendarMode === "ad" ? formatBsNumber(day) : data.englishDay));
   button.append(dayTop);
 
   if (data.event) {
-    button.append(makeElement("span", "event-chip", localizeEvent(data.event)));
-  } else if (options.outside) {
-    button.append(makeElement("span", "event-chip muted-event", "--"));
+    button.classList.add("has-event");
+    button.append(makeElement("span", "day-event", localizeEvent(data.event)));
   }
 
   button.append(makeElement("span", "tithi", localizeTerm(data.tithi)));
@@ -3050,36 +2926,104 @@ function renderCalendarDayCell(month, day, options = {}) {
   return button;
 }
 
+function renderWeekdayRow() {
+  const row = makeElement("div", "calendar-row weekday-row");
+  row.setAttribute("role", "row");
+  for (let day = 0; day < 7; day += 1) {
+    // 2 August 2026 was a Sunday.
+    const date = new Date(2026, 7, 2 + day);
+    const cell = makeElement("span", day === 6 ? "weekday weekend" : "weekday", appLanguage === "ne" ? nepaliShortWeekdays[day] : date.toLocaleDateString("en-US", { weekday: "short" }));
+    cell.setAttribute("role", "columnheader");
+    cell.setAttribute("aria-label", getWeekdayName(date));
+    row.append(cell);
+  }
+  return row;
+}
+
+// Keeps one day in the tab order, so Tab passes the grid in one step and the arrow keys move inside it.
+function setGridFocus(cell, focus = true) {
+  calendarGrid.querySelectorAll(".day-cell").forEach((item) => {
+    item.tabIndex = item === cell ? 0 : -1;
+  });
+  if (focus) {
+    cell.focus();
+  }
+}
+
+function setMonthPainting(image, name, size) {
+  image.src = `art/month-${name}${size}.webp`;
+}
+
+function renderMonthPainting(month) {
+  const [name, en, ne] = monthPaintings[getBsMonthNumber(month.name) - 1];
+  document.querySelector("#monthPaintingPhone").srcset = `art/month-${name}-phone.webp`;
+  const image = document.querySelector("#monthPainting");
+  setMonthPainting(image, name, "");
+  image.alt = appLanguage === "ne" ? ne : en;
+}
+
+function renderYearPaintings(month) {
+  document.querySelector("#yearStripTitle").textContent = t("yearInPaintings").replace("{year}", formatBsNumber(month.year));
+  const container = document.querySelector("#yearPaintings");
+  clearNode(container);
+  monthPaintings.forEach(([name, en, ne], index) => {
+    const target = findMonthByBs(month.year, index + 1);
+    if (!target) return;
+    const button = makeElement("button", "year-painting");
+    button.type = "button";
+    if (target === month) {
+      button.setAttribute("aria-current", "true");
+    }
+    const image = document.createElement("img");
+    image.loading = "lazy";
+    image.width = 352;
+    image.height = 216;
+    image.alt = "";
+    setMonthPainting(image, name, "-small");
+    button.append(image, makeElement("strong", "", localizeMonthName(target.name)), makeElement("span", "", appLanguage === "ne" ? ne : en));
+    button.addEventListener("click", () => {
+      syncMonthView(months.indexOf(target));
+      document.querySelector("#calendar").scrollIntoView({ block: "start" });
+      setGridFocus(calendarGrid.querySelector("[tabindex='0']"));
+    });
+    container.append(button);
+  });
+}
+
 function renderCalendar() {
   const month = months[activeMonthIndex];
-  const current = getCurrentCalendarDay();
-  monthLabel.textContent = calendarMode === "ad"
-    ? `${month.englishRange} (${formatBsMonthYear(month)})`
-    : `${formatBsMonthYear(month)} (${month.englishRange})`;
-  monthSubLabel.textContent = "";
-  const calendarNotice = document.querySelector("#calendarNotice");
-  calendarNotice.hidden = false;
-  calendarNotice.textContent = month.provisional ? t("calendarProvisionalNotice") : t("calendarReliabilityNotice");
+  monthLabel.textContent = calendarMode === "ad" ? formatAdMonthRange(month) : formatBsMonthYear(month);
+  monthSubLabel.textContent = calendarMode === "ad" ? formatBsMonthYear(month) : formatAdMonthRange(month);
+  document.querySelector("#calendarNotice").textContent = month.provisional ? t("calendarProvisionalNotice") : t("calendarReliabilityNotice");
   monthSelect.value = String(activeMonthIndex);
   monthSelect.setAttribute("aria-label", t("chooseMonth"));
   clearNode(calendarGrid);
 
+  const cells = [];
   const previousMonth = getDisplayAdjacentMonth(month, -1);
-  const leadingStart = previousMonth.days - month.startOffset + 1;
-  for (let day = leadingStart; day <= previousMonth.days; day += 1) {
-    calendarGrid.append(renderCalendarDayCell(previousMonth, day, { outside: true, direction: "previous" }));
+  for (let day = previousMonth.days - month.startOffset + 1; day <= previousMonth.days; day += 1) {
+    cells.push(renderCalendarDayCell(previousMonth, day, { outside: true }));
   }
-
   for (let day = 1; day <= month.days; day += 1) {
-    calendarGrid.append(renderCalendarDayCell(month, day));
+    cells.push(renderCalendarDayCell(month, day));
   }
-
-  const trailingCount = (7 - ((month.startOffset + month.days) % 7)) % 7;
+  const trailingCount = (7 - (cells.length % 7)) % 7;
   const nextMonth = getDisplayAdjacentMonth(month, 1);
   for (let day = 1; day <= trailingCount; day += 1) {
-    calendarGrid.append(renderCalendarDayCell(nextMonth, day, { outside: true, direction: "next" }));
+    cells.push(renderCalendarDayCell(nextMonth, day, { outside: true }));
   }
+
+  calendarGrid.append(renderWeekdayRow());
+  for (let index = 0; index < cells.length; index += 7) {
+    const row = makeElement("div", "calendar-row");
+    row.setAttribute("role", "row");
+    row.append(...cells.slice(index, index + 7));
+    calendarGrid.append(row);
+  }
+  setGridFocus(cells.find((cell) => cell.matches(".today:not(.outside-month)")) || cells[month.startOffset], false);
+  renderMonthPainting(month);
   renderMonthlyHolidays(month);
+  renderYearPaintings(month);
 }
 
 function getHolidayTypeLabel(type) {
@@ -3094,15 +3038,15 @@ function getHolidayDetail(title) {
   const knownPart = title.split(" / ").find((part) => holidayDetails[part]);
   return holidayDetails[title] || holidayDetails[knownPart] || {
     type: "observance",
-    en: "Calendar observance included for planning context. Confirm religious details with an official patro when needed.",
-    ne: "योजना सन्दर्भका लागि समावेश गरिएको पात्रो अवसर। आवश्यक परे धार्मिक विवरण आधिकारिक पात्रोसँग पुष्टि गर्नुहोस्।"
+    en: "",
+    ne: ""
   };
 }
 
 function renderMonthlyHolidays(month = months[activeMonthIndex]) {
   const list = document.querySelector("#monthlyHolidayList");
-  const count = document.querySelector("#monthlyHolidayCount");
-  if (!list || !count || !month) return;
+  if (!list || !month) return;
+  document.querySelector("#monthlyHolidayTitle").textContent = t("festivalsIn").replace("{month}", localizeMonthName(month.name));
   clearNode(list);
   const rows = Object.entries(month.events || {})
     .map(([day, title]) => ({
@@ -3112,7 +3056,6 @@ function renderMonthlyHolidays(month = months[activeMonthIndex]) {
       date: formatEnglishDate(month, Number(day))
     }))
     .sort((a, b) => a.day - b.day);
-  count.textContent = appLanguage === "ne" ? `${formatBsNumber(rows.length)} ${rows.length === 1 ? "दिन" : "दिन"}` : `${rows.length} ${rows.length === 1 ? "day" : "days"}`;
   if (!rows.length) {
     list.append(makeElement("p", "empty-state wide-empty", t("monthlyHolidayEmpty")));
     return;
@@ -3123,14 +3066,16 @@ function renderMonthlyHolidays(month = months[activeMonthIndex]) {
     card.setAttribute("aria-label", `${t("openDayDetails")}: ${localizeEvent(item.title)}`);
     const dateBadge = makeElement("span", "holiday-date-badge");
     dateBadge.append(makeElement("strong", "", calendarMode === "ad" ? String(item.date.getDate()) : formatBsNumber(item.day)));
-    dateBadge.append(makeElement("small", "", calendarMode === "ad" ? localizeMonthName(month.name) : formatCompactAdDate(item.date)));
     const body = makeElement("span", "holiday-card-body");
     const top = makeElement("span", "holiday-card-top");
     top.append(makeElement("strong", "", localizeEvent(item.title)));
     top.append(makeElement("em", `holiday-type holiday-type-${item.detail.type || "observance"}`, getHolidayTypeLabel(item.detail.type)));
     body.append(top);
-    body.append(makeElement("span", "holiday-card-meta", `${formatBsDate(month, item.day)} · ${formatReadableDate(item.date)}${month.provisional && item.day !== 1 ? ` · ${t("expectedDate")}` : ""}`));
-    body.append(makeElement("span", "holiday-card-detail", appLanguage === "ne" ? item.detail.ne : item.detail.en));
+    body.append(makeElement("span", "holiday-card-meta", `${formatReadableDate(item.date)}${month.provisional && item.day !== 1 ? `. ${t("expectedDate")}` : ""}`));
+    const detail = appLanguage === "ne" ? item.detail.ne : item.detail.en;
+    if (detail) {
+      body.append(makeElement("span", "holiday-card-detail", detail));
+    }
     card.append(dateBadge, body);
     card.addEventListener("click", () => openDayModal(month, getDayData(month, item.day)));
     list.append(card);
@@ -3142,51 +3087,23 @@ function renderMonthPicker() {
   months.forEach((month, index) => {
     const option = document.createElement("option");
     option.value = String(index);
-    option.textContent = calendarMode === "ad" ? month.englishRange : formatBsMonthYear(month);
+    option.textContent = calendarMode === "ad" ? formatAdMonthRange(month) : formatBsMonthYear(month);
     monthSelect.append(option);
   });
 }
 
 function renderTools() {
   const toolList = document.querySelector("#toolList");
-  document.querySelector("#toolCountBadge").textContent = String(tools.length);
   clearNode(toolList);
-  tools.forEach((tool, index) => {
+  tools.forEach((tool) => {
     const button = makeElement("button", "tool-link");
     button.type = "button";
-    button.dataset.toolIndex = String(index);
-    button.setAttribute("aria-label", localizeToolText(tool.title));
-    const icon = makeElement("span", `tool-icon tool-${tool.iconKey || "default"}`);
-    icon.setAttribute("aria-hidden", "true");
     const textWrap = document.createElement("span");
-    textWrap.append(makeElement("em", "tool-category", localizeToolText(tool.category || "Tool")));
-    textWrap.append(makeElement("strong", "", localizeToolText(tool.title)));
-    textWrap.append(makeElement("span", "", localizeToolText(tool.description)));
-    const affordance = makeElement("small", "tool-affordance", t("openTool"));
-    button.append(icon, textWrap, affordance);
+    textWrap.append(makeElement("strong", "", t(tool.title)));
+    textWrap.append(makeElement("span", "", t(tool.description)));
+    button.append(makeDrawing(`tool-${tool.drawing}`), textWrap);
+    button.addEventListener("click", () => navigateToSection(tool.route));
     toolList.append(button);
-  });
-
-  toolList.querySelectorAll(".tool-link").forEach((button) => {
-    button.addEventListener("click", () => {
-      const tool = tools[Number(button.dataset.toolIndex)];
-      const route = {
-        "Nepali <> English Date Converter": "date-converter",
-        "Nepali Land Metrics Converter": "land-converter",
-        "Finance Calculators": "loan-calculator",
-        "Gold & Silver Rate": "gold-silver",
-        "Shubha Sait": "shubha-sait",
-        "Nepali Panchang": "panchang",
-        "Nepali Horoscope for the month": "horoscope",
-        "Vegetable and Fruit wholesale rates": "market",
-        "Fuel Prices": "fuel"
-      }[tool.title];
-      if (route) {
-        navigateToSection(route);
-      } else {
-        openToolModal(tool);
-      }
-    });
   });
 }
 
@@ -3226,7 +3143,7 @@ function renderUpdatedText(selector, text, sourceKey) {
   const node = document.querySelector(selector);
   const health = (dailyDataSnapshot || window.NEPAL_PATRO_DAILY_DATA)?.sourceHealth?.[sourceKey];
   clearNode(node);
-  node.append(document.createTextNode(health?.via ? `${text} · ${t("sourceVia")} ${health.via}` : text));
+  node.append(document.createTextNode(health?.via ? `${text} · ${t("sourceVia")} ${localizeToolText(health.via)}` : text));
   if (health?.status === "fallback" || health?.status === "stale") {
     node.append(makeElement("span", "saved-price-note", t(health.status === "stale" ? "sourceStale" : "savedPrices")));
   }
@@ -3234,21 +3151,20 @@ function renderUpdatedText(selector, text, sourceKey) {
 
 function renderRates() {
   const forex = (dailyDataSnapshot || window.NEPAL_PATRO_DAILY_DATA)?.forex;
-  renderUpdatedText("#forexUpdatedBadge", forex?.badge || forex?.updatedAt || "", "forex");
+  renderUpdatedText("#forexUpdatedBadge", `${localizeToolText("Last updated")}: ${formatSourceDate(forex?.badge || forex?.updatedAt)}`, "forex");
   const rateList = document.querySelector("#exchangeRates");
   clearNode(rateList);
   exchangeRates.forEach(([code, label, unit, buy, sell]) => {
     const row = document.createElement("tr");
     const currencyCell = document.createElement("td");
     const labelRow = makeElement("strong", "currency-label");
-    labelRow.append(makeElement("span", "flag-icon", currencyFlag(code)));
     labelRow.append(makeElement("span", "", code));
     currencyCell.append(labelRow);
-    currencyCell.append(makeElement("span", "", label));
+    currencyCell.append(makeElement("span", "", appLanguage === "ne" ? currencyNames[code] || label : label));
     row.append(currencyCell);
-    row.append(makeElement("td", "", unit));
-    row.append(makeElement("td", "numeric", buy));
-    row.append(makeElement("td", "numeric", sell));
+    row.append(makeElement("td", "", localizeDigits(unit)));
+    row.append(makeElement("td", "numeric", localizeDigits(buy)));
+    row.append(makeElement("td", "numeric", localizeDigits(sell)));
     rateList.append(row);
   });
 }
@@ -3263,33 +3179,31 @@ function renderGoldSilver() {
     }
     const row = makeElement("div", "price-row");
     row.append(makeElement("span", "", localizeToolText(label)));
-    row.append(makeElement("strong", "", localizeToolPreviewValue(value)));
+    row.append(makeElement("strong", "", formatPrice(value)));
     rows.append(row);
   });
 
-  renderUpdatedText("#goldUpdatedText", `${localizeToolText("Last updated")}: ${localizeToolPreviewValue(goldUpdatedAt)}`, "gold");
+  document.querySelector("#goldInsightValue").textContent = formatPrice(goldSilverRows[0]?.[1]);
+  renderUpdatedText("#goldUpdatedText", `${localizeToolText("Last updated")}: ${formatSourceDate(goldUpdatedAt)}`, "gold");
 }
 
 function renderMarket() {
   const container = document.querySelector("#marketRows");
   clearNode(container);
-  renderUpdatedText("#marketUpdatedText", `${localizeToolText("Last updated")}: ${localizeMarketValue(marketUpdatedAt, "Published")}`, "market");
+  renderUpdatedText("#marketUpdatedText", `${localizeToolText("Last updated")}: ${formatSourceDate(marketUpdatedAt)}`, "market");
   const query = marketSearchQuery.trim().toLowerCase();
   const rows = marketRows
     .filter(([label]) => label !== "Published")
     .filter(([label, value]) => !query || `${label} ${localizeMarketLabel(label)} ${value}`.toLowerCase().includes(query));
   document.querySelector("#marketCountBadge").textContent = appLanguage === "ne" ? `${formatBsNumber(rows.length)} वस्तु` : `${rows.length} items`;
   if (!rows.length) {
-    container.append(makeElement("p", "empty-state wide-empty", t("noMarketMatches")));
+    container.append(makeEmptyState(t("noMarketMatches")));
     return;
   }
   rows.forEach(([label, value]) => {
     const card = makeElement("article", "market-card");
-    const title = makeElement("span", "market-name");
-    appendProduceIcon(title, label);
-    title.append(makeElement("strong", "", localizeMarketLabel(label)));
-    card.append(title);
-    card.append(makeElement("p", "", localizeMarketValue(value, label)));
+    card.append(makeElement("strong", "", localizeMarketLabel(label)));
+    card.append(makeElement("p", "", localizeMarketValue(value)));
     container.append(card);
   });
 }
@@ -3297,13 +3211,14 @@ function renderMarket() {
 function renderFuel() {
   const container = document.querySelector("#fuelRows");
   clearNode(container);
-  renderUpdatedText("#fuelUpdatedText", `${localizeToolText("Last updated")}: ${fuelUpdatedAt}`, "fuel");
+  document.querySelector("#fuelInsightValue").textContent = formatPrice(fuelRows[0]?.[1]);
+  renderUpdatedText("#fuelUpdatedText", `${localizeToolText("Last updated")}: ${formatSourceDate(fuelUpdatedAt)}`, "fuel");
   fuelRows.filter(([label]) => !["Applies to", "Updated"].includes(label)).forEach(([label, value, area]) => {
     const card = makeElement("article", "fuel-card");
-    card.append(makeElement("span", "fuel-icon", label === "LP Gas" ? "LPG" : label === "Diesel" ? "DSL" : "MS"));
     card.append(makeElement("strong", "", localizeToolText(label)));
-    card.append(makeElement("p", "", value));
-    card.append(makeElement("small", "", area || "Kathmandu, Pokhara, Dipayal"));
+    card.append(makeElement("p", "", formatPrice(value)));
+    card.append(makeElement("small", "", t(label === "LP Gas" ? "perCylinder" : "perLitre")));
+    card.append(makeElement("small", "", localizePlace(area || "Kathmandu, Pokhara, Dipayal")));
     container.append(card);
   });
 }
@@ -3312,7 +3227,7 @@ function renderDailyOverview() {
   const [nextEvent] = getUpcomingEvents(1);
   if (!nextEvent) return;
   document.querySelector("#nextEventTitle").textContent = localizeEvent(nextEvent.title);
-  document.querySelector("#nextEventTitle").nextElementSibling.textContent = formatCountdown(getDaysUntil(nextEvent.date));
+  document.querySelector("#nextEventCountdown").textContent = formatCountdown(getDaysUntil(nextEvent.date));
 }
 
 function renderNepalClock() {
@@ -3358,13 +3273,16 @@ function renderFreshness() {
     const healthClass = sourceHealth?.status === "fallback" ? "needs-review" : sourceHealth?.status === "stale" ? "is-stale" : "";
     const item = makeElement("div", `freshness-item ${healthClass}`.trim());
     item.append(makeElement("span", "", localizeToolText(label)));
-    const valueText = value ? localizeToolPreviewValue(value) : today ? t("cachedToday") : t("fallbackData");
+    const valueText = value ? formatSourceDate(value) : today ? t("cachedToday") : t("fallbackData");
     const healthMessage = sourceHealth?.status === "fallback"
       ? t("sourceNeedsReview")
       : sourceHealth?.status === "stale"
         ? t("sourceStale")
         : "";
-    item.append(makeElement("strong", "", healthMessage ? `${valueText} · ${healthMessage}` : valueText));
+    item.append(makeElement("strong", "", valueText));
+    if (healthMessage) {
+      item.lastChild.append(makeElement("span", "saved-price-note", healthMessage));
+    }
     container.append(item);
   });
   const hasFallbackSource = Object.values(health).some((item) => item?.status === "fallback");
@@ -3458,7 +3376,7 @@ function getHoroscopeActionPlan(data, period) {
       [t("bestDays"), "बुधबार/बिहीबार योजना, वार्ता र अध्ययनका लागि; आइतबार बिहान आत्मविश्वास चाहिने कामका लागि।"],
       [t("careerMove"), "वरिष्ठ, ग्राहक वा साझेदारसँग लिखित अपडेट पठाउनुहोस्; अधुरा कागजपत्र सफा गर्नुहोस्।"],
       [t("moneyMove"), "किस्ता, बचत र ठूला खरिदलाई छुट्टै नोटमा राखेर महिनाको सीमा तय गर्नुहोस्।"],
-      [t("wellnessMove"), `शुभ रङ ${color} प्रयोग गर्नुहोस्, निद्रा र पानीलाई प्राथमिकता दिनुहोस्, र ${dasha} अनुसार अनुशासन बढाउनुहोस्।`]
+      [t("wellnessMove"), `शुभ रङ ${color} प्रयोग गर्नुहोस्, निद्रा र पानीलाई प्राथमिकता दिनुहोस्, र ${dasha}लाई ध्यानमा राख्नुहोस्।`]
     ];
     const yearlyPlan = [
       [t("yearlyStrategy"), `${focus}लाई वर्षको मुख्य विषय बनाउनुहोस्। ९०-दिने लक्ष्य बनाएर प्रत्येक महिनाको अन्त्यमा समीक्षा गर्नुहोस्।`],
@@ -3490,7 +3408,7 @@ function getHoroscopeActionPlan(data, period) {
     [t("bestDays"), "Use Wednesday or Thursday for planning, negotiation, and study; use Sunday morning for confidence-heavy work."],
     [t("careerMove"), "Send a written update to a senior, client, or partner, then clear one pending document trail."],
     [t("moneyMove"), "Separate installments, savings, and major purchases into one note before setting the month limit."],
-    [t("wellnessMove"), `Use ${color} as a subtle support color, protect sleep and hydration, and work with the discipline of ${dasha}.`]
+    [t("wellnessMove"), `Use ${color.toLowerCase()} as a subtle support color, protect sleep and hydration, and work with the discipline of ${dasha}.`]
   ];
   const yearlyPlan = [
     [t("yearlyStrategy"), `Make ${focus.toLowerCase()} the annual theme. Break it into 90-day goals and review at the end of each month.`],
@@ -3509,7 +3427,7 @@ function getHoroscopeCardInsights(data, period) {
   const focus = appLanguage === "ne" ? data.focusNe : data.focusEn;
   if (appLanguage === "ne") {
     if (period === "yearly") {
-      return [`वार्षिक विषय: ${focus}`, "९०-दिने समीक्षा", `शुभ अंक: ${data.number}`];
+      return [`वार्षिक विषय: ${focus}`, "९०-दिने समीक्षा", `शुभ अंक: ${localizeDigits(data.number)}`];
     }
     if (period === "monthly") {
       return [`मुख्य फोकस: ${focus}`, "बजेट र सीमा", `शुभ रङ: ${localizeToolText(data.color)}`];
@@ -3517,7 +3435,7 @@ function getHoroscopeCardInsights(data, period) {
     if (period === "weekly") {
       return [`फोकस: ${focus}`, "३ प्राथमिकता", "बुध/बिही राम्रो"];
     }
-    return [`आज: ${focus}`, `अंक ${data.number}`, localizeToolText(data.color)];
+    return [`आज: ${focus}`, `अंक ${localizeDigits(data.number)}`, localizeToolText(data.color)];
   }
   if (period === "yearly") {
     return [`Annual theme: ${focus}`, "90-day reviews", `Lucky number: ${data.number}`];
@@ -3588,8 +3506,8 @@ function getHoroscopeDetailBlocks(data, period) {
     {
       title: t("timingAndLuck"),
       body: appLanguage === "ne"
-        ? `शुभ रङ ${localizeToolText(data.color)}लाई कपडा, नोटबुक वा काम गर्ने ठाउँमा सानो संकेतका रूपमा प्रयोग गर्न सकिन्छ। शुभ अंक ${data.number}लाई प्राथमिकता वा रिमाइन्डर नम्बरका रूपमा राख्नुहोस्। ग्रह संकेत ${dasha} भएकाले अनुशासन र स्पष्टता बढाउनु राम्रो।`
-        : `Use ${data.color} as a small support cue in clothing, notes, or workspace, not as a superstition. Lucky number ${data.number} can be used as a reminder or priority marker. Planetary cue ${dasha} points toward discipline and clarity.`
+        ? `शुभ रङ (${localizeToolText(data.color)}) लाई कपडा, नोटबुक वा काम गर्ने ठाउँमा सानो संकेतका रूपमा प्रयोग गर्न सकिन्छ। शुभ अंक ${localizeDigits(data.number)}लाई प्राथमिकता वा रिमाइन्डर नम्बरका रूपमा राख्नुहोस्। ग्रह संकेत ${dasha} हो, त्यसैले अनुशासन र स्पष्टता बढाउनु राम्रो।`
+        : `Use ${data.color.toLowerCase()} as a small support cue in clothing, notes, or workspace, not as a superstition. Lucky number ${data.number} can be used as a reminder or priority marker. Planetary cue ${dasha} points toward discipline and clarity.`
     },
     {
       title: t("practicalRemedy"),
@@ -3621,7 +3539,7 @@ function getCommandItems() {
     title: getLocalizedRashi(data),
     section: "horoscope-detail",
     rashi: key,
-    keywords: `${key} ${data.en} ${data.ne} ${data.icon}`
+    keywords: `${key} ${data.en} ${data.ne}`
   }));
   return [...pageItems, ...rashiItems];
 }
@@ -3678,23 +3596,23 @@ function renderHoroscope() {
   const grid = document.querySelector("#horoscopeGrid");
   clearNode(grid);
   const health = dailyDataSnapshot?.sourceHealth?.horoscope;
-  const livePeriods = Array.isArray(horoscopeReference?.periods) ? horoscopeReference.periods.join(", ") : "";
-  const sourceDates = Array.isArray(horoscopeReference?.sourceDates) ? horoscopeReference.sourceDates.join(", ") : "";
-  document.querySelector("#horoscopeUpdatedText").textContent = horoscopeReference?.source === "Free Horoscope API" && health?.status === "live"
-    ? `${t("refreshedToday")} · ${livePeriods || "daily, weekly, monthly"}${sourceDates ? ` · ${sourceDates}` : ""}`
+  // The live feed is in English only, so the Nepali page never claims it.
+  const live = appLanguage === "en" && horoscopeReference?.source === "Free Horoscope API" && health?.status === "live";
+  document.querySelector("#horoscopeUpdatedText").textContent = live
+    ? `${t("refreshedToday")}. ${t("horoscopeNotice")}`
     : t("horoscopeNotice");
   renderSourcePanel("#horoscopeSourcePanel", [
     {
       label: t("sourceStatus"),
       title: health?.status === "live" ? t("sourceLive") : t("sourceFallback"),
-      note: horoscopeReference?.providerNote || t("noLicensedHoroscope"),
+      note: t("freeHoroscopeNotice"),
       status: health?.status || "fallback",
       url: horoscopeReference?.sourceUrl || "https://www.hamropatro.com/rashifal"
     },
     {
       label: t("licensedContent"),
       title: t("advisoryOnly"),
-      note: horoscopeReference?.source === "Free Horoscope API" ? t("freeHoroscopeNotice") : t("noLicensedHoroscope")
+      note: t("noLicensedHoroscope")
     }
   ]);
   horoscopePeriodButtons.forEach((button) => {
@@ -3706,7 +3624,7 @@ function renderHoroscope() {
     const card = makeElement("button", "rashi-card");
     card.type = "button";
     card.dataset.rashi = key;
-    card.append(makeElement("span", "rashi-icon", data.icon));
+    card.append(makeDrawing(`rashi-${key}`));
     card.append(makeElement("strong", "", getLocalizedRashi(data)));
     card.append(makeElement("p", "", getHoroscopePeriodText(data, activeHoroscopePeriod)));
     const insights = makeElement("span", "rashi-insights");
@@ -3729,6 +3647,7 @@ function renderHoroscope() {
 function renderHoroscopeDetail() {
   const data = horoscopeData[activeRashi] || horoscopeData.meen;
   document.querySelector("#horoscopeDetailTitle").textContent = getLocalizedRashi(data);
+  document.querySelector("#rashiArt").src = `art/rashi-${horoscopeData[activeRashi] ? activeRashi : "meen"}.webp`;
   const periodLabel = t(activeHoroscopePeriod === "yearly" ? "yearlyHoroscope" : activeHoroscopePeriod === "monthly" ? "monthlyHoroscope" : activeHoroscopePeriod === "weekly" ? "weeklyHoroscope" : "dailyHoroscope");
   document.querySelector("#horoscopeDetailSubtitle").textContent = appLanguage === "ne" ? `${periodLabel} मार्गदर्शन` : `${periodLabel} guidance`;
   const detail = document.querySelector("#horoscopeDetail");
@@ -3757,7 +3676,7 @@ function renderHoroscopeDetail() {
   });
   plan.append(planList);
   const meta = makeElement("article", "horoscope-card horoscope-meta-card");
-  [[t("luckyColor"), localizeToolText(data.color)], [appLanguage === "ne" ? "शुभ अंक" : "Lucky number", data.number], [t("recommendation"), appLanguage === "ne" ? data.focusNe : data.focusEn]].forEach(([label, value]) => {
+  [[t("luckyColor"), localizeToolText(data.color)], [appLanguage === "ne" ? "शुभ अंक" : "Lucky number", localizeDigits(data.number)], [t("recommendation"), appLanguage === "ne" ? data.focusNe : data.focusEn]].forEach(([label, value]) => {
     const item = makeElement("span", "");
     item.append(makeElement("small", "", label));
     item.append(makeElement("strong", "", value));
@@ -3778,9 +3697,9 @@ function renderMiniList(targetId, rows) {
   clearNode(container);
   rows.forEach(([title, time, note]) => {
     const row = makeElement("div", "mini-row");
-    row.append(makeElement("strong", "", title));
-    row.append(makeElement("span", "", time));
-    if (note) row.append(makeElement("small", "", note));
+    row.append(makeElement("strong", "", localizeWindowText(title)));
+    row.append(makeElement("span", "", localizeDigits(time)));
+    if (note) row.append(makeElement("small", "", localizeWindowText(note)));
     container.append(row);
   });
 }
@@ -3796,8 +3715,6 @@ function getLocalPanchangReference() {
     date: getTodayKey(),
     updatedAt: getTodayKey(),
     tithiLine: localizeSaitLabel(today.tithi),
-    note: t("panchangAuthorityNote"),
-    sourceUrl: "https://www.npmjs.com/package/panchang-ts",
     components: {
       nakshatra: localizeSaitLabel(today.nakshatra),
       yoga: localizeSaitLabel(today.yoga),
@@ -3821,19 +3738,22 @@ function getLocalPanchangReference() {
 
 function renderPanchangDetails() {
   const health = dailyDataSnapshot?.sourceHealth?.panchang;
-  const reference = panchangReference?.date === getTodayKey() ? panchangReference : getLocalPanchangReference() || panchangReference;
+  // The bundled calculation has every name in both languages. The live one is in English, and adds moonrise and moonset.
+  const local = getLocalPanchangReference();
+  const live = panchangReference?.date === getTodayKey() ? panchangReference : null;
+  const reference = local || live || panchangReference;
   const components = reference?.components || {};
   if (reference?.tithiLine) {
     document.querySelector("#todayTithi").textContent = appLanguage === "ne" ? reference.tithiLine : localizeNepaliDateText(reference.tithiLine);
   }
   if (components.nakshatra) {
-    document.querySelector("#todayNakshatra").textContent = appLanguage === "ne" ? components.nakshatra : localizeTerm(components.nakshatra);
+    document.querySelector("#todayNakshatra").textContent = localizeSaitLabel(components.nakshatra);
   }
   if (components.yoga) {
-    document.querySelector("#todayYoga").textContent = appLanguage === "ne" ? components.yoga : localizeTerm(components.yoga);
+    document.querySelector("#todayYoga").textContent = localizeSaitLabel(components.yoga);
   }
   if (components.karana) {
-    document.querySelector("#todayKarana").textContent = appLanguage === "ne" ? components.karana : localizeTerm(components.karana);
+    document.querySelector("#todayKarana").textContent = localizeSaitLabel(components.karana);
   }
   if (components.vara) {
     document.querySelector("#todayVara").textContent = localizePanchangTerm(components.vara);
@@ -3841,7 +3761,9 @@ function renderPanchangDetails() {
   if (components.paksha) {
     document.querySelector("#todayPaksha").textContent = localizePanchangTerm(components.paksha);
   }
-  const timings = reference?.timings || {};
+  const timings = Object.fromEntries(Object.entries({ ...live?.timings, ...reference?.timings })
+    .filter(([, time]) => time)
+    .map(([name, time]) => [name, localizeDigits(time)]));
   if (timings.abhijitMuhurta) {
     document.querySelector("#todayGoodTime").textContent = timings.abhijitMuhurta;
   }
@@ -3851,6 +3773,8 @@ function renderPanchangDetails() {
   if (timings.sunset) {
     document.querySelector("#todaySunset").textContent = timings.sunset;
   }
+  renderSkyStrip();
+  document.querySelector("#todayMoonTimes").parentElement.hidden = !timings.moonrise && !timings.moonset;
   if (timings.moonrise || timings.moonset) {
     document.querySelector("#todayMoonTimes").textContent = `${timings.moonrise || "-"} / ${timings.moonset || "-"}`;
   }
@@ -3858,13 +3782,13 @@ function renderPanchangDetails() {
     {
       label: t("liveReference"),
       title: health?.status === "live" ? t("sourceLive") : t("sourceFallback"),
-      note: reference?.note || t("panchangAuthorityNote"),
+      note: t("panchangCalculatedNote"),
       status: health?.status || "fallback",
-      url: reference?.sourceUrl || "https://www.hamropatro.com/rashifal"
+      url: "https://www.npmjs.com/package/panchang-ts"
     },
     {
       label: t("officialAuthority"),
-      title: "Nepal Panchang Nirnayak Bikas Samiti",
+      title: t("panchangAuthority"),
       note: t("panchangAuthorityNote")
     }
   ]);
@@ -3888,6 +3812,49 @@ function renderPanchangDetails() {
     [t("panchangTimeWindows"), t("dailyGuidance"), t("panchangTimeWindowsNote")],
     [t("calendarEventsCoverage"), t("sourceReference"), t("calendarEventsCoverageNote")]
   ]);
+}
+
+function makeSvg(tagName, attributes, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tagName);
+  Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, value));
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// The sun on its path between today's sunrise and sunset, and the moon in today's phase.
+function renderSkyStrip() {
+  const holder = document.querySelector("#skyStrip");
+  clearNode(holder);
+  const today = getPanchangDay(new Date(`${getTodayKey()}T00:00:00`));
+  if (!today) return;
+  const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kathmandu", hour: "2-digit", minute: "2-digit" }).format(new Date()).split(":");
+  const now = Number(clock[0]) * 60 + Number(clock[1]);
+  const progress = (now - today.sunrise) / (today.sunset - today.sunrise);
+  const isDay = progress >= 0 && progress <= 1;
+  const sunrise = localizeDigits(formatMinutes(today.sunrise));
+  const sunset = localizeDigits(formatMinutes(today.sunset));
+  const tithi = localizeSaitLabel(today.tithi);
+  const svg = makeSvg("svg", { viewBox: "0 0 480 236", role: "img", "aria-label": `${t("sunrise")} ${sunrise}, ${t("sunset")} ${sunset}. ${t("tithi")}: ${tithi}` });
+  svg.append(makeSvg("path", { class: "sky-wash", d: "M34 168C60 60 150 14 240 14S420 60 446 168Z" }));
+  svg.append(makeSvg("path", { class: "sky-path", d: "M60 168A180 132 0 0 1 420 168" }));
+  if (isDay) {
+    const angle = Math.PI * (1 - progress);
+    const sun = makeSvg("g", { transform: `translate(${240 + 180 * Math.cos(angle)} ${168 - 132 * Math.sin(angle)})` });
+    sun.append(makeSvg("path", { class: "sky-line", d: "M0-26V-32M0 26V32M-26 0H-32M26 0H32M18-18L23-23M-18-18L-23-23M18 18L23 23M-18 18L-23 23" }));
+    sun.append(makeSvg("path", { class: "sky-sun", d: "M-18 1C-19-11-8-19 2-18 13-17 19-8 18 2 17 13 8 19-2 18-12 17-18 10-18 1Z" }));
+    svg.append(sun);
+  }
+  const phase = (today.tithiIndex + 0.5) * 12 * Math.PI / 180;
+  const width = Math.abs(Math.cos(phase)) * 26;
+  const moon = makeSvg("g", { transform: `translate(240 104)${today.tithiIndex < 15 ? "" : " scale(-1 1)"}` });
+  moon.append(makeSvg("circle", { class: "sky-moon", r: 26 }));
+  moon.append(makeSvg("path", { class: "sky-moonlight", d: `M0-26A26 26 0 0 1 0 26A${width} 26 0 0 ${Math.cos(phase) > 0 ? 0 : 1} 0-26Z` }));
+  svg.append(moon);
+  svg.append(makeSvg("text", { x: 240, y: 154, "text-anchor": "middle" }, tithi));
+  svg.append(makeSvg("path", { class: "sky-hills", d: "M4 184L52 164 88 176 128 160 168 174 216 162 262 176 312 160 356 174 400 162 476 184Z" }));
+  svg.append(makeSvg("text", { x: 60, y: 206, "text-anchor": "middle" }, t("sunrise")), makeSvg("text", { x: 60, y: 228, "text-anchor": "middle" }, sunrise));
+  svg.append(makeSvg("text", { x: 420, y: 206, "text-anchor": "middle" }, t("sunset")), makeSvg("text", { x: 420, y: 228, "text-anchor": "middle" }, sunset));
+  holder.append(svg);
 }
 
 function getSaitAvoidOptions() {
@@ -3925,15 +3892,6 @@ function localizeSaitLabel(value) {
 function getSaitBsDate(date) {
   const converted = convertAdToBs(date);
   return formatConverterBsDate(converted.year, converted.month, converted.day);
-}
-
-function formatSaitAdDate(date) {
-  return date.toLocaleDateString(appLanguage === "ne" ? "ne-NP" : "en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric"
-  });
 }
 
 function scoreSaitDate(date, profile, avoidOptions) {
@@ -4030,20 +3988,19 @@ function renderSaitPlanner() {
   summary.append(makeElement("span", "", `${profileName} · ${t("recommendedWindow")}: ${windowName}`));
 
   if (!recommendations.length) {
-    results.append(makeElement("div", "wide-empty", t("noSaitMatches")));
+    results.append(makeEmptyState(t("noSaitMatches")));
     return;
   }
 
   recommendations.slice(0, 6).forEach((item, index) => {
     const card = makeElement("article", "sait-result-card");
     const meta = makeElement("div", "sait-result-meta");
-    meta.append(makeElement("span", `sait-icon sait-${profile.icon}`));
     const text = makeElement("div");
-    text.append(makeElement("strong", "", formatSaitAdDate(item.date)));
+    text.append(makeElement("strong", "", formatReadableDate(item.date)));
     text.append(makeElement("small", "", getSaitBsDate(item.date)));
     meta.append(text);
     card.append(meta);
-    card.append(makeElement("p", "sait-score", `${getSaitRating(item.score)} · ${item.score}/100`));
+    card.append(makeElement("p", "sait-score", `${getSaitRating(item.score)} · ${localizeDigits(`${item.score}/100`)}`));
     card.append(makeElement("small", "", `${t("recommendedWindow")}: ${windowName} ${formatWindow(item.signal.windows[profile.windowKey])}`));
     const matched = item.matched.slice(0, 3).join(" · ") || (appLanguage === "ne" ? profile.focusNe : profile.focusEn);
     card.append(makeElement("small", "", `${t("matchedSignals")}: ${matched}`));
@@ -4058,7 +4015,7 @@ function renderSaitPlanner() {
 
   const monthScores = new Map();
   recommendations.forEach((item) => {
-    const key = item.date.toLocaleDateString(appLanguage === "ne" ? "ne-NP" : "en-US", { month: "short", year: "numeric" });
+    const key = formatAdMonthYear(item.date);
     const entry = monthScores.get(key) || { total: 0, count: 0, best: 0 };
     entry.total += item.score;
     entry.count += 1;
@@ -4070,7 +4027,7 @@ function renderSaitPlanner() {
     const card = makeElement("article", "sait-month-card");
     card.append(makeElement("span", "eyebrow", entry.best >= 86 ? t("topMonth") : t("monthOutlook")));
     card.append(makeElement("strong", "", month));
-    card.append(makeElement("p", "", `${entry.count} ${appLanguage === "ne" ? "दिन" : "days"} · ${Math.round(entry.total / entry.count)}/100`));
+    card.append(makeElement("p", "", localizeDigits(`${entry.count} ${appLanguage === "ne" ? "दिन" : entry.count === 1 ? "day" : "days"} · ${Math.round(entry.total / entry.count)}/100`)));
     outlook.append(card);
   });
 }
@@ -4091,10 +4048,10 @@ function renderShubhaSait() {
     ["Avoid", "Rahu Kaal", "rahu", "Avoid starting new ventures unless unavoidable."]
   ].forEach(([category, title, key, note]) => {
     const card = makeElement("article", "sait-card");
-    card.append(makeElement("span", "eyebrow", category));
-    card.append(makeElement("strong", "", title));
-    card.append(makeElement("p", "", formatWindow(today.windows[key])));
-    card.append(makeElement("small", "", note));
+    card.append(makeElement("span", "eyebrow", localizeWindowText(category)));
+    card.append(makeElement("strong", "", localizeWindowText(title)));
+    card.append(makeElement("p", "", localizeDigits(formatWindow(today.windows[key]))));
+    card.append(makeElement("small", "", localizeWindowText(note)));
     container.append(card);
   });
   document.querySelector("#saitInsightValue").textContent = formatMinutes(today.windows.abhijit[0]);
@@ -4104,7 +4061,6 @@ function renderEvents() {
   const eventList = document.querySelector("#eventList");
   const upcoming = getUpcomingEvents(12);
 
-  document.querySelector("#eventCountBadge").textContent = String(upcoming.length);
   clearNode(eventList);
   upcoming.forEach((item) => {
     const data = getDayData(item.month, item.day);
@@ -4114,8 +4070,9 @@ function renderEvents() {
     button.dataset.eventDay = String(item.day);
     const textWrap = document.createElement("span");
     textWrap.append(makeElement("strong", "", localizeEvent(item.title)));
-    textWrap.append(makeElement("span", "", `${data.englishDate} · ${formatCountdown(getDaysUntil(item.date))}${data.provisional ? ` · ${t("expectedDate")}` : ""}`));
-    button.append(textWrap);
+    textWrap.append(makeElement("span", "event-countdown", formatCountdown(getDaysUntil(item.date))));
+    textWrap.append(makeElement("span", "", data.provisional ? `${data.englishDate} (${t("expectedDate")})` : data.englishDate));
+    button.append(makeDrawing(`fest-${getFestivalDrawing(item.title)}`), textWrap);
     button.append(makeElement("span", "event-date", calendarMode === "ad" ? formatCompactAdDate(formatEnglishDate(item.month, item.day)) : formatBsDate(item.month, item.day)));
     eventList.append(button);
   });
@@ -4145,9 +4102,6 @@ function renderBsMonthOptions() {
 
 function renderSidebarBsMonthOptions() {
   const select = document.querySelector("#sidebarBsMonthInput");
-  if (!select.value) {
-    select.value = String(getCurrentCalendarDay().monthIndex + 1);
-  }
   renderBsMonthOptionsFor(select, document.querySelector("#sidebarBsYearInput")?.value || converterStartYear);
 }
 
@@ -4193,9 +4147,12 @@ function syncSidebarConverterDefaults() {
   const dayInput = document.querySelector("#sidebarBsDayInput");
   const adInput = document.querySelector("#sidebarAdDateInput");
 
-  if (!yearInput.value) yearInput.value = String(month.year);
-  if (!monthInput.value) monthInput.value = String(current.monthIndex + 1);
-  if (!dayInput.value) dayInput.value = String(current.day);
+  if (!yearInput.value && !dayInput.value) {
+    renderSidebarBsMonthOptions();
+    yearInput.value = String(month.year);
+    monthInput.value = String(getBsMonthNumber(month.name));
+    dayInput.value = String(current.day);
+  }
   if (!adInput.value) adInput.value = formatDateKey(adDate);
 }
 
@@ -4232,29 +4189,6 @@ function runSidebarConversion() {
   document.querySelector("#converterResult").textContent = `${formatConverterBsDate(converted.year, converted.month, converted.day)} = ${formatFullAdDate(converted.date)}`;
 }
 
-function openToolModal(tool) {
-  toolModalReturnFocus = document.activeElement;
-  const previewGrid = document.querySelector("#toolPreviewGrid");
-  document.querySelector("#toolTitle").textContent = localizeToolText(tool.title);
-  document.querySelector("#toolDescription").textContent = localizeToolText(tool.description);
-  previewGrid.classList.toggle("market-grid", Boolean(tool.market));
-  clearNode(previewGrid);
-  tool.preview.forEach(([label, value]) => {
-    const item = document.createElement("div");
-    const labelWrap = makeElement("span", "market-name");
-    if (tool.market) {
-      appendProduceIcon(labelWrap, label);
-    }
-    labelWrap.append(makeElement("span", "", tool.market ? localizeMarketLabel(label) : localizeToolText(label)));
-    item.append(labelWrap);
-    item.append(makeElement("strong", "", tool.market ? localizeMarketValue(value, label) : localizeToolPreviewValue(value)));
-    previewGrid.append(item);
-  });
-  toolBackdrop.hidden = false;
-  document.body.style.overflow = "hidden";
-  requestAnimationFrame(() => document.querySelector("#closeToolModal")?.focus());
-}
-
 function openDayModal(month, data) {
   dayModalReturnFocus = document.activeElement;
   activeDay = `${month.year}-${month.name}-${data.day}`;
@@ -4271,10 +4205,16 @@ function openDayModal(month, data) {
   document.querySelector("#modalNakshatra").textContent = localizeTerm(data.nakshatra);
   document.querySelector("#modalYoga").textContent = localizeTerm(data.yoga);
   document.querySelector("#modalKarana").textContent = localizeTerm(data.karana);
-  document.querySelector("#modalFestival").textContent = data.event ? localizeEvent(data.event) : t("noFestival");
-  document.querySelector("#modalNote").textContent = data.event
-    ? `${localizeEvent(data.event)} ${data.provisional ? `(${t("expectedDate")}) ` : ""}${t("eventNote")}`
-    : t("cleanDayNote");
+  const detail = data.event ? getHolidayDetail(data.event) : null;
+  const drawing = document.querySelector("#modalDrawing");
+  drawing.hidden = !detail;
+  if (detail) drawing.src = `art/fest-${getFestivalDrawing(data.event)}.webp`;
+  document.querySelector("#modalDayType").textContent = detail ? getHolidayTypeLabel(detail.type) : t("noFestival");
+  document.querySelector("#modalSunrise").textContent = data.sunrise;
+  document.querySelector("#modalSunset").textContent = data.sunset;
+  const note = [detail?.[appLanguage], data.provisional ? `${t("expectedDate")}.` : ""].filter(Boolean).join(" ");
+  document.querySelector("#modalNote").textContent = note;
+  document.querySelector("#modalNote").hidden = !note;
   noteBox.value = localStorage.getItem(`note:${activeDay}`) || "";
   document.querySelector("#saveNote").textContent = t("saveNote");
   modalBackdrop.hidden = false;
@@ -4287,13 +4227,6 @@ function closeModal() {
   document.body.style.overflow = "";
   dayModalReturnFocus?.isConnected && dayModalReturnFocus.focus();
   dayModalReturnFocus = null;
-}
-
-function closeToolModal() {
-  toolBackdrop.hidden = true;
-  document.body.style.overflow = "";
-  toolModalReturnFocus?.isConnected && toolModalReturnFocus.focus();
-  toolModalReturnFocus = null;
 }
 
 function trapDialogFocus(event, backdrop) {
@@ -4328,12 +4261,18 @@ function renderHero() {
   const current = getCurrentCalendarDay();
   const month = months[current.monthIndex];
   const data = getDayData(month, current.day);
-  document.querySelector("#calendarTitle").textContent = calendarMode === "ad"
-    ? formatFullAdDate(formatEnglishDate(month, current.day))
-    : `${formatBsNumber(data.day)} ${localizeMonthName(month.name)} ${formatBsNumber(month.year)}`;
-  document.querySelector(".hero-copy").textContent = calendarMode === "ad"
-    ? `${formatBsDate(month, data.day)} · ${localizeTerm(data.tithi)}`
-    : `${data.englishDate} · ${localizeTerm(data.tithi)}`;
+  const date = formatEnglishDate(month, current.day);
+  const inAd = calendarMode === "ad";
+  const weekday = getWeekdayName(date);
+  const monthName = inAd ? formatAdMonthYear(date) : formatBsMonthYear(month);
+  const title = document.querySelector("#calendarTitle");
+  clearNode(title);
+  title.append(makeElement("span", "today-number", inAd ? data.englishDay : formatBsNumber(data.day)), " ");
+  title.append(makeElement("span", "today-weekday", weekday), " ", makeElement("span", "today-month", monthName));
+  document.querySelector(".hero-copy").textContent = `${inAd ? formatBsDate(month, data.day) : formatFullAdDate(date)}, ${localizeTerm(data.tithi)}`;
+  const event = document.querySelector("#todayEvent");
+  event.textContent = localizeEvent(data.event);
+  event.hidden = !data.event;
 }
 
 function renderConverter() {
@@ -4350,7 +4289,11 @@ function updateLanguage() {
   document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
     node.setAttribute("placeholder", t(node.dataset.i18nPlaceholder));
   });
-  document.querySelector("#nextEventTitle").textContent = localizeEvent("किराँत समाज सुधार दिवस");
+  document.querySelectorAll("[data-i18n-label]").forEach((node) => {
+    node.setAttribute("aria-label", t(node.dataset.i18nLabel));
+  });
+  document.querySelector("#prevMonth").setAttribute("aria-label", t("previousMonth"));
+  document.querySelector("#nextMonth").setAttribute("aria-label", t("nextMonth"));
   document.querySelector("#saveNote").textContent = t("saveNote");
   renderDateConverterPage();
   if (!commandBackdrop.hidden) {
@@ -4362,7 +4305,7 @@ function updateControlStates() {
   document.body.dataset.calendarMode = calendarMode;
   document.documentElement.dataset.theme = appTheme;
   document.body.dataset.theme = appTheme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", appTheme === "dark" ? "#101114" : "#f7f5f1");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", appTheme === "dark" ? "#191a2b" : "#ffffff");
   languageButtons.forEach((button) => {
     button.classList.toggle("active", button.dataset.language === appLanguage);
     button.setAttribute("aria-pressed", String(button.dataset.language === appLanguage));
@@ -4374,10 +4317,7 @@ function updateControlStates() {
   const nextThemeLabel = appTheme === "dark" ? t("switchToLight") : t("switchToDark");
   themeToggle.setAttribute("aria-label", nextThemeLabel);
   themeToggle.setAttribute("title", nextThemeLabel);
-  themeToggle.querySelector("span").textContent = appTheme === "dark" ? "◑" : "◐";
   document.querySelector("#openCommandPalette")?.setAttribute("aria-label", t("quickJump"));
-  document.querySelector("#todayButton")?.setAttribute("aria-label", t("jumpToToday"));
-  document.querySelector("#todayButton")?.setAttribute("title", t("jumpToToday"));
 }
 
 function renderAll() {
@@ -4411,19 +4351,32 @@ function renderAll() {
 
 function updateActiveNav() {
   const sectionId = getCurrentSectionId();
-  let activeInMoreMenu = false;
+  const page = sectionId === "horoscope-detail" ? "horoscope" : sectionId;
+  const group = Object.keys(sectionGroups).find((name) => sectionGroups[name].some(([id]) => id === page)) || page;
   navLinks.forEach((link) => {
-    if (link.dataset.sectionLink === sectionId) {
-      link.setAttribute("aria-current", "page");
-      if (moreNavMenu?.contains(link)) {
-        activeInMoreMenu = true;
-      }
+    if (link.dataset.navGroup === group) {
+      link.setAttribute("aria-current", link.dataset.sectionLink === page ? "page" : "true");
     } else {
       link.removeAttribute("aria-current");
     }
   });
-  moreNavButton?.classList.toggle("active", activeInMoreMenu);
-  moreNavButton?.setAttribute("aria-current", activeInMoreMenu ? "page" : "false");
+
+  const sectionNav = document.querySelector("#sectionNav");
+  const pages = sectionGroups[group] || [];
+  clearNode(sectionNav);
+  sectionNav.hidden = !pages.length;
+  pages.forEach(([id, label]) => {
+    const link = makeElement("a", "", t(label));
+    link.href = `#${id}`;
+    if (id === page) {
+      link.setAttribute("aria-current", "page");
+    }
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      navigateToSection(id);
+    });
+    sectionNav.append(link);
+  });
 }
 
 function getCurrentSectionId() {
@@ -4466,6 +4419,19 @@ monthSelect.addEventListener("change", () => {
   syncMonthView(Number(monthSelect.value));
 });
 
+calendarGrid.addEventListener("keydown", (event) => {
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+  const cells = [...calendarGrid.querySelectorAll(".day-cell")];
+  const next = cells[cells.indexOf(event.target) + step];
+  if (!step || !cells.includes(event.target)) {
+    return;
+  }
+  event.preventDefault();
+  if (next) {
+    setGridFocus(next);
+  }
+});
+
 let calendarTouchStart = null;
 
 calendarGrid.addEventListener("touchstart", (event) => {
@@ -4499,42 +4465,8 @@ calendarGrid.addEventListener("touchend", (event) => {
 sectionLinks.forEach((link) => {
   link.addEventListener("click", (event) => {
     event.preventDefault();
-    closeMoreNav();
     navigateToSection(link.dataset.sectionLink);
   });
-});
-
-function openMoreNav() {
-  if (!moreNavMenu || !moreNavButton) {
-    return;
-  }
-  moreNavMenu.hidden = false;
-  moreNavButton.setAttribute("aria-expanded", "true");
-}
-
-function closeMoreNav() {
-  if (!moreNavMenu || !moreNavButton) {
-    return;
-  }
-  moreNavMenu.hidden = true;
-  moreNavButton.setAttribute("aria-expanded", "false");
-}
-
-moreNavButton?.addEventListener("click", () => {
-  if (moreNavMenu?.hidden) {
-    openMoreNav();
-  } else {
-    closeMoreNav();
-  }
-});
-
-document.addEventListener("click", (event) => {
-  if (!moreNavMenu || !moreNavButton || moreNavMenu.hidden) {
-    return;
-  }
-  if (!moreNavMenu.contains(event.target) && !moreNavButton.contains(event.target)) {
-    closeMoreNav();
-  }
 });
 
 languageButtons.forEach((button) => {
@@ -4587,20 +4519,14 @@ document.querySelector("#todayButton").addEventListener("click", () => {
 });
 
 document.querySelector("#closeModal").addEventListener("click", closeModal);
-document.querySelector("#closeToolModal").addEventListener("click", closeToolModal);
 modalBackdrop.addEventListener("click", (event) => {
   if (event.target === modalBackdrop) {
     closeModal();
   }
 });
-toolBackdrop.addEventListener("click", (event) => {
-  if (event.target === toolBackdrop) {
-    closeToolModal();
-  }
-});
 
 document.addEventListener("keydown", (event) => {
-  const activeBackdrop = !commandBackdrop.hidden ? commandBackdrop : !modalBackdrop.hidden ? modalBackdrop : !toolBackdrop.hidden ? toolBackdrop : null;
+  const activeBackdrop = !commandBackdrop.hidden ? commandBackdrop : !modalBackdrop.hidden ? modalBackdrop : null;
   if (activeBackdrop) {
     trapDialogFocus(event, activeBackdrop);
   }
@@ -4611,14 +4537,8 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !modalBackdrop.hidden) {
     closeModal();
   }
-  if (event.key === "Escape" && !toolBackdrop.hidden) {
-    closeToolModal();
-  }
   if (event.key === "Escape" && !commandBackdrop.hidden) {
     closeCommandPalette();
-  }
-  if (event.key === "Escape" && moreNavMenu && !moreNavMenu.hidden) {
-    closeMoreNav();
   }
 });
 
@@ -4637,14 +4557,11 @@ document.querySelector("#saveNote").addEventListener("click", () => {
   }
   localStorage.setItem(`note:${activeDay}`, noteBox.value.trim());
   renderCalendar();
+  renderSavedNotes();
   document.querySelector("#saveNote").textContent = t("saved");
   setTimeout(() => {
     document.querySelector("#saveNote").textContent = t("saveNote");
   }, 1200);
-});
-
-document.querySelector("#convertButton").addEventListener("click", () => {
-  runSidebarConversion();
 });
 
 document.querySelector("#convertBsToAd").addEventListener("click", runBsToAdConversion);
