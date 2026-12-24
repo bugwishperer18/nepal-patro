@@ -9,6 +9,15 @@ class Settings(context: Context) {
     val nepali get() = store.getString("language", "en") == "ne"
     /** "light" or "dark" once someone has picked one, and null to follow the phone. */
     val theme get() = store.getString("theme", null)
+    /** The same for the widgets. They match the pages until someone picks a look for them. */
+    val widgetTheme get() = when (val look = store.getString("widgets", null)) {
+        null -> theme
+        PHONE -> null
+        else -> look
+    }
+
+    /** Takes "light", "dark" or null, like [widgetTheme]. */
+    fun saveWidgetTheme(look: String?) = store.edit().putString("widgets", look ?: PHONE).apply()
 
     /** Returns true when something changed. */
     fun save(language: String?, theme: String?): Boolean {
@@ -25,4 +34,8 @@ class Settings(context: Context) {
         val names = widgets?.map { "month$it" } ?: store.all.keys.filter { it.startsWith("month") }
         names.forEach(::remove)
     }.apply()
+
+    private companion object {
+        const val PHONE = "phone"
+    }
 }

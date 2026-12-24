@@ -117,6 +117,76 @@ class WidgetsTest {
         assertEquals(View.GONE to View.VISIBLE, shown(Configuration.UI_MODE_NIGHT_YES))
     }
 
+    private fun shades(id: Int) = listOf(R.id.light, R.id.dark).map {
+        val picture = (shadowOf(manager).getViewFor(id).findViewById<ImageView>(it).drawable as BitmapDrawable).bitmap
+        android.graphics.Color.luminance(picture.getPixel(picture.width / 2, picture.height / 40)) < 0.2f
+    }
+
+    @Test
+    fun widgetsMatchThePagesUntilTheyGetTheirOwnLook() {
+        val id = place(MonthWidget::class.java, 340, 380)
+        fun darkAfter(change: Settings.() -> Unit): List<Boolean> {
+            Settings(app).change()
+            Widgets.redraw(app)
+            return shades(id)
+        }
+        assertEquals(listOf(false, true), shades(id))
+        assertEquals(listOf(true, true), darkAfter { save("en", "dark") })
+        assertEquals(listOf(false, false), darkAfter { save("en", "light") })
+        assertEquals(listOf(true, true), darkAfter { saveWidgetTheme("dark") })
+        assertEquals(listOf(false, true), darkAfter { saveWidgetTheme(null) })
+        assertEquals(listOf(false, true), darkAfter { save("en", "dark") })
+    }
+
+    @Test
+    fun theWidgetsScreenChangesPlacedWidgets() {
+        val id = place(MonthWidget::class.java, 340, 380)
+        for (language in listOf("en", "ne")) {
+            Settings(app).save(language, "light")
+            Settings(app).saveWidgetTheme(null)
+            val screen = org.robolectric.Robolectric.buildActivity(WidgetsActivity::class.java).setup()
+            settle()
+            fun find(view: View): android.widget.RadioGroup? = view as? android.widget.RadioGroup
+                ?: (view as? android.view.ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { find(group.getChildAt(it)) } }
+            val choice = find(screen.get().window.decorView)!!
+            fun picked() = (0 until choice.childCount).single { (choice.getChildAt(it) as android.widget.RadioButton).isChecked }
+            assertEquals(0, picked())
+            choice.getChildAt(2).performClick()
+            settle()
+            assertEquals(2, picked())
+            assertEquals("dark", Settings(app).widgetTheme)
+            assertEquals(listOf(true, true), shades(id))
+            choice.jumpDrawablesToCurrentState()
+            save(screen.get().window.decorView, "widgets-screen-$language")
+            choice.getChildAt(1).performClick()
+            settle()
+            assertEquals(listOf(false, false), shades(id))
+            screen.pause().stop().destroy()
+        }
+    }
+
+    @Test
+    fun tappingTheLookAlreadyShownKeepsIt() {
+        Settings(app).save("en", "dark")
+        val screen = org.robolectric.Robolectric.buildActivity(WidgetsActivity::class.java).setup()
+        settle()
+        val shown = arrayListOf<View>()
+        screen.get().window.decorView.findViewsWithText(shown, "Dark", View.FIND_VIEWS_WITH_TEXT)
+        val dark = shown.single() as android.widget.RadioButton
+        assertTrue(dark.isChecked)
+        dark.performClick()
+        settle()
+        Settings(app).save("en", "light")
+        assertEquals("dark", Settings(app).widgetTheme)
+        screen.pause().stop().destroy()
+    }
+
+    private fun save(view: View, name: String) {
+        val picture = android.graphics.Bitmap.createBitmap(view.width, view.height, android.graphics.Bitmap.Config.ARGB_8888)
+        view.draw(android.graphics.Canvas(picture))
+        java.io.File("build/faces").apply { mkdirs() }.resolve("$name.png").outputStream().use { picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     @Test
     fun hourlyAlarmAndPriceJobRunWhileAWidgetIsPlaced() {
         assertFalse(Widgets.any(app))

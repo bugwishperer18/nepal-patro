@@ -81,6 +81,7 @@ class FacesTest {
     fun picturesForTheWidgetPicker() {
         for ((face, size) in mapOf(Face.DATE to (90 to 90), Face.TODAY to (320 to 160), Face.MONTH to (320 to 340), Face.FESTIVAL to (160 to 160), Face.PRICES to (320 to 170), Face.SKY to (320 to 160))) {
             draw("preview_${face.name.lowercase()}", face, scene("2026-12-24T14:00:00", false), false, size.first, size.second)
+            draw("night_preview_${face.name.lowercase()}", face, scene("2026-12-24T14:00:00", false), true, size.first, size.second)
         }
     }
 }
