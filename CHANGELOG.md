@@ -6,6 +6,7 @@
 - New look in ink and watercolour: a painting for every month, a drawing on every page, and small ones for festivals, tools and the twelve rashi, in light and dark mode
 - Pages are grouped into Calendar, Festivals, Prices, Tools and Panchang. On phones the menu sits at the foot of the screen
 - The day window shows the kind of day, moon sign, sunrise and sunset, with a note about the festival
+- The X closes the day window again on phones, in the browser and in the Android app
 - Nepali mode now covers prices, dates, panchang names, calculator results, colours and screen reader labels
 - Saved calculator results follow the chosen language
 - English mode translates all the names on today's Kalimati list, and its Poush dates

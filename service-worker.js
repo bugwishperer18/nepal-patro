@@ -1,8 +1,8 @@
-const SHELL_CACHE = "nepal-patro-shell-v9";
+const SHELL_CACHE = "nepal-patro-shell-v10";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=33",
+  "./styles.css?v=34",
   "./data/panchang-days.js?v=1",
   "./calculators.js?v=2",
   "./app.js?v=36",
