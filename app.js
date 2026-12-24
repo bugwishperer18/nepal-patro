@@ -1940,6 +1940,40 @@ const plainLabels = {
 };
 
 const marketLabelTranslations = {
+  "गोलभेडा ठूलो (नेपाली)": "Large tomato (Nepali)",
+  "गोलभेडा सानो (टनेल)": "Small tomato (Tunnel-grown)",
+  "आलु रातो (लाम्चो)": "Red potato (Long)",
+  "रातो आलु (गोलो)": "Red potato (Round)",
+  "आलु सेतो": "White potato",
+  "काउली तराई": "Cauliflower (Terai)",
+  "मूला रातो": "Red radish",
+  "टाटे सिमी": "Tate bean",
+  "बरेला": "Barela (Balsam apple)",
+  "बकूला": "Bakula",
+  "तरुल": "Yam",
+  "रुख टमाटर": "Tree tomato",
+  "स्याउ (जुम्ला)": "Apple (Jumla)",
+  "स्याउ (मुस्ताङ्ग)": "Apple (Mustang)",
+  "केरा (नेपाली)": "Banana (Nepali)",
+  "केरा (मालभोग)": "Banana (Malbhog)",
+  "सुन्तला (नेपाली)": "Mandarin (Nepali)",
+  "सुन्तला (भारतीय)": "Mandarin (Indian)",
+  "मौसम": "Mausam (Sweet lime)",
+  "जुनार": "Junar (Sweet orange)",
+  "निबुवा": "Lemon (Nibuwa)",
+  "अम्बा": "Guava",
+  "लप्सी": "Lapsi (Nepali hog plum)",
+  "स्ट्रबेरी भुईऐसेलु": "Strawberry",
+  "किवि": "Kiwi",
+  "शरीफा": "Custard apple",
+  "अमला": "Amla (Indian gooseberry)",
+  "नरिवल (काँचो)": "Coconut (Raw)",
+  "नरिवल (हरियो)": "Coconut (Green)",
+  "ड्रागन फ्रुट (नेपाली)": "Dragon fruit (Nepali)",
+  "खुर्सानी हरियो (लाम्चो)": "Green chilli (Long)",
+  "छ्यापी सुकेको": "Shallot, dry (Chhyapi)",
+  "छ्यापी हरियो": "Shallot, green (Chhyapi)",
+  "माछा सुकेको": "Dried fish",
   "चिचिण्डो": "Snake gourd",
   "काक्रो (लोकलक्रस)": "Cucumber (Local cross)",
   "खुर्सानी हरियो (बुलेट)": "Green chilli (Bullet)",
@@ -2107,7 +2141,7 @@ function localizeNepaliDateText(value) {
     .replace(/आश्विन/g, "Ashwin")
     .replace(/कार्तिक/g, "Kartik")
     .replace(/मंसिर/g, "Mangsir")
-    .replace(/पुष/g, "Poush")
+    .replace(/पुष|पुस|पौष/g, "Poush")
     .replace(/माघ/g, "Magh")
     .replace(/फागुन/g, "Falgun")
     .replace(/चैत/g, "Chaitra");
