@@ -309,12 +309,13 @@ td > strong { display: block; }
 .sait-score { font-weight: 600; }
 
 /* Dialogs */
-.modal-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; overflow-y: auto; background: var(--veil); }
+.modal-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 20px; overflow-y: auto; background: var(--veil); }
 .day-modal, .command-palette { position: relative; width: min(520px, 100%); padding: 28px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 16px 22px 14px 20px / 20px 14px 22px 16px; }
 .command-backdrop { align-items: start; padding-top: 12vh; }
-.close-button { position: absolute; right: 14px; top: 14px; }
+.close-button { position: absolute; right: 14px; top: 14px; z-index: 1; }
 .modal-date { display: flex; align-items: center; gap: 22px; padding-right: 44px; }
 .modal-date > span { color: var(--red); font: 400 4.5rem/1.2 var(--display); }
+.modal-date > div { min-width: 0; overflow-wrap: break-word; }
 .modal-date p { color: var(--quiet); }
 .modal-tabs { display: flex; gap: 8px; margin: 14px 0 14px -10px; }
 .tab { min-height: 44px; padding: 0 10px; color: var(--quiet); background: no-repeat 50% calc(100% - 5px) / calc(100% - 18px) 6px; }
@@ -398,8 +399,14 @@ td > strong { display: block; }
   .event-row { gap: 8px 14px; }
   .event-date { font-size: 1.0625rem; white-space: normal; text-align: end; max-width: 84px; }
   .day-modal, .command-palette { padding: 20px; }
-  .modal-date { position: relative; }
+  .modal-date { position: relative; gap: 14px; }
   .modal-date .drawing { position: absolute; top: 100%; right: 0; width: 60px; }
+  .modal-tabs { position: relative; z-index: 1; gap: 0; }
+}
+
+/* The drawing has no room beside the tabs here. */
+@media (max-width: 350px) {
+  .modal-date .drawing { display: none; }
 }
 
 @media (max-width: 420px) {

@@ -27,6 +27,37 @@ for (const viewport of viewports) {
   });
 }
 
+for (const viewport of viewports) {
+  test(`${viewport.name} day details close with the X`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.clock.setFixedTime(new Date("2026-12-23T08:00:00Z"));
+    await page.goto("/#calendar");
+    const dialog = page.locator("#modalBackdrop [role='dialog']");
+    // An ordinary day, and one with a festival drawing beside its title.
+    for (const day of [".today", ":not(.outside-month):has(.day-event)"]) {
+      await page.locator(`#calendarGrid [role='gridcell']${day}`).first().click();
+      await expect(dialog).toBeVisible();
+      await page.locator("#closeModal").click();
+      await expect(dialog).toBeHidden();
+    }
+  });
+}
+
+test("a long festival name keeps the X on a narrow phone's screen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.clock.setFixedTime(new Date("2026-06-05T08:00:00Z"));
+  await page.goto("/#calendar");
+  await page.locator("#calendarGrid .today").click();
+  await expect(page.locator("#modalTitle")).toHaveText("World Environment Day");
+  await expect(page.locator("#closeModal")).toBeInViewport({ ratio: 1 });
+  // The festival drawing sits beside the tabs and must not take their taps.
+  const tab = page.locator("[data-tab='notes']");
+  await tab.click({ position: { x: (await tab.boundingBox()).width - 3, y: 22 } });
+  await expect(page.locator("#personalNote")).toBeVisible();
+  await page.locator("#closeModal").click();
+  await expect(page.locator("#modalBackdrop")).toBeHidden();
+});
+
 test("major tools navigate as dedicated pages", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   for (const route of ["tools", "rates", "horoscope", "loan-calculator", "panchang", "shubha-sait"]) {
