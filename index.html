@@ -17,12 +17,12 @@
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Nepal Patro calendar, Panchang, rates, and tools preview">
+    <meta property="og:image:alt" content="Nepal Patro, with a painting of an old city square at Yomari Punhi">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Nepal Patro | नेपाली पात्रो">
     <meta name="twitter:description" content="A no-login Nepali calendar with Panchang, BS/AD conversion, exchange rates, gold, fuel, market prices, horoscope, land, EMI, SIP, RD, and FD tools.">
     <meta name="twitter:image" content="https://nepal-patro.vercel.app/build/social-preview.png">
-    <meta name="twitter:image:alt" content="Nepal Patro calendar, Panchang, rates, and tools preview">
+    <meta name="twitter:image:alt" content="Nepal Patro, with a painting of an old city square at Yomari Punhi">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://nepal-patro.vercel.app https://www.nrb.org.np https://www.hamropatro.com https://noc.org.np https://kalimatimarket.gov.np; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
     <title>Nepal Patro</title>
     <link rel="icon" href="favicon.ico" sizes="any">
@@ -37,7 +37,7 @@
       <header class="topbar">
         <a class="brand" href="#calendar" data-section-link="calendar" data-i18n="brandName">Nepal Patro</a>
 
-        <nav class="main-nav" aria-label="Main">
+        <nav class="main-nav" aria-label="Main" data-i18n-label="mainMenu">
           <a href="#calendar" data-section-link="calendar" data-nav-group="calendar" data-i18n="navCalendar">Calendar</a>
           <a href="#events" data-section-link="events" data-nav-group="events" data-i18n="navEvents">Festivals</a>
           <a href="#rates" data-section-link="rates" data-nav-group="prices" data-i18n="navPrices">Prices</a>
@@ -52,14 +52,14 @@
           <button class="icon-button" id="themeToggle" type="button" aria-label="Switch to dark mode">
             <svg class="pen-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.300C13 16.500 7.800 11 10 4.300 5.600 5.600 3.600 9.800 4.700 13.700c1.200 4.200 5 6.500 9 5.800 2.800-.500 4.800-2.500 5.800-5.200Z"></path></svg>
           </button>
-          <div class="segmented-control" role="group" aria-label="Website language">
+          <div class="segmented-control" role="group" aria-label="Website language" data-i18n-label="websiteLanguage">
             <button class="segment" type="button" data-language="en" aria-pressed="true" aria-label="EN, English">EN</button>
             <button class="segment" type="button" data-language="ne" aria-pressed="false" aria-label="नेपाली, Nepali" lang="ne">ने</button>
           </div>
         </div>
       </header>
 
-      <nav class="section-nav" id="sectionNav" aria-label="In this section" hidden></nav>
+      <nav class="section-nav" id="sectionNav" aria-label="In this section" data-i18n-label="inThisSection" hidden></nav>
 
       <main class="app-pages" id="mainContent" tabindex="-1">
         <section class="page active" id="calendar" data-page="calendar" aria-labelledby="calendarTitle" tabindex="-1">
@@ -86,12 +86,12 @@
                   <p id="monthSubLabel"></p>
                 </div>
                 <div class="month-controls">
-                  <div class="segmented-control" role="group" aria-label="Calendar system">
+                  <div class="segmented-control" role="group" aria-label="Calendar system" data-i18n-label="calendarSystem">
                     <button class="segment" type="button" data-calendar-mode="bs" aria-pressed="true" data-i18n="bsShort">BS</button>
                     <button class="segment" type="button" data-calendar-mode="ad" aria-pressed="false" data-i18n="adShort">AD</button>
                   </div>
                   <button class="text-button" id="todayButton" type="button" data-i18n="today">Today</button>
-                  <select class="month-select" id="monthSelect" aria-label="Choose Nepali month"></select>
+                  <select class="month-select" id="monthSelect" aria-label="Choose Nepali month" data-i18n-label="chooseMonth"></select>
                   <button class="icon-button" id="prevMonth" type="button" aria-label="Previous month">
                     <svg class="pen-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5C12 7.500 9.700 9.600 8 12c2 2.200 4.300 4.400 6.700 7"></path></svg>
                   </button>
@@ -148,7 +148,7 @@
           <div class="calendar-extras wrap">
             <section class="quick-converter" aria-labelledby="quickConverterTitle">
               <h2 id="quickConverterTitle" data-i18n="dateConverter">Date converter</h2>
-              <div class="segmented-control" role="group" aria-label="Date converter mode">
+              <div class="segmented-control" role="group" aria-label="Date converter mode" data-i18n-label="converterMode">
                 <button class="segment" type="button" data-sidebar-converter-mode="bs" data-i18n="nepaliDate">Nepali date</button>
                 <button class="segment" type="button" data-sidebar-converter-mode="ad" data-i18n="englishDate">English date</button>
               </div>
@@ -212,7 +212,7 @@
             <img class="page-art" src="art/page-rates.webp" width="960" height="520" alt="" loading="lazy">
           </div>
           <div class="table-shell">
-            <table class="forex-table" aria-label="NRB forex buy and sell rates">
+            <table class="forex-table" aria-label="NRB forex buy and sell rates" data-i18n-label="forexSnapshot">
               <thead>
                 <tr>
                   <th scope="col" data-i18n="currency">Currency</th>
@@ -235,7 +235,7 @@
             <button class="secondary-button" type="button" data-refresh-button data-i18n="refreshData">Refresh</button>
             <img class="page-art" src="art/page-gold.webp" width="960" height="520" alt="" loading="lazy">
           </div>
-          <div class="price-table" id="goldSilverRows" aria-label="Gold and silver prices"></div>
+          <div class="price-table" id="goldSilverRows" aria-label="Gold and silver prices" data-i18n-label="goldSilverPrice"></div>
         </section>
 
         <section class="page page-panel" id="market" data-page="market" tabindex="-1">
@@ -277,14 +277,14 @@
             <button class="secondary-button" type="button" data-refresh-button data-i18n="refreshData">Refresh</button>
             <img class="page-art" src="art/page-horoscope.webp" width="960" height="520" alt="" loading="lazy">
           </div>
-          <div class="horoscope-toolbar" aria-label="Horoscope view">
+          <div class="horoscope-toolbar" aria-label="Horoscope view" data-i18n-label="horoscopeView">
             <button class="active" type="button" data-horoscope-period="daily" data-i18n="dailyHoroscope">Daily</button>
             <button type="button" data-horoscope-period="weekly" data-i18n="weeklyHoroscope">Weekly</button>
             <button type="button" data-horoscope-period="monthly" data-i18n="monthlyHoroscope">Monthly</button>
             <button type="button" data-horoscope-period="yearly" data-i18n="yearlyHoroscope">Yearly</button>
           </div>
           <div class="horoscope-grid" id="horoscopeGrid"></div>
-          <div class="source-panel" id="horoscopeSourcePanel" aria-label="Horoscope source status"></div>
+          <div class="source-panel" id="horoscopeSourcePanel" aria-label="Horoscope source status" data-i18n-label="sourceStatus"></div>
         </section>
 
         <section class="page page-panel" id="horoscope-detail" data-page="horoscope-detail" tabindex="-1">
@@ -312,9 +312,9 @@
             <section class="converter-panel" aria-labelledby="bsToAdTitle">
               <h2 id="bsToAdTitle" data-i18n="bsToAd">Nepali to English</h2>
               <div class="date-input-grid">
-                <input id="bsYearInput" type="number" min="1975" max="2099" value="2083" aria-label="BS year">
-                <select id="bsMonthInput" aria-label="BS month"></select>
-                <input id="bsDayInput" type="number" min="1" max="32" value="22" aria-label="BS day">
+                <input id="bsYearInput" type="number" min="1975" max="2099" value="2083" aria-label="BS year" data-i18n-label="bsYear">
+                <select id="bsMonthInput" aria-label="BS month" data-i18n-label="bsMonth"></select>
+                <input id="bsDayInput" type="number" min="1" max="32" value="22" aria-label="BS day" data-i18n-label="bsDay">
               </div>
               <button class="primary-button" id="convertBsToAd" type="button" data-i18n="convert">Convert</button>
               <p class="converter-result large" id="bsToAdResult">Baisakh 22, 2083 = May 5, 2026</p>
@@ -322,7 +322,7 @@
             <section class="converter-panel" aria-labelledby="adToBsTitle">
               <h2 id="adToBsTitle" data-i18n="adToBs">English to Nepali</h2>
               <div class="date-input-grid">
-                <input id="adDateInput" type="date" min="1918-04-13" max="2043-04-13" value="2026-05-05" aria-label="AD date">
+                <input id="adDateInput" type="date" min="1918-04-13" max="2043-04-13" value="2026-05-05" aria-label="AD date" data-i18n-label="adDate">
               </div>
               <button class="primary-button" id="convertAdToBs" type="button" data-i18n="convert">Convert</button>
               <p class="converter-result large" id="adToBsResult">May 5, 2026 = Baisakh 22, 2083</p>
@@ -339,9 +339,9 @@
           </div>
           <p class="notice-banner visible" data-i18n="landConverterNotice">Use this for everyday land-area conversion. Verify legal documents with the official survey map or land-revenue office.</p>
           <div class="land-equivalence-strip">
-            <span>1 Ropani = 16 Aana = 64 Paisa = 256 Daam</span>
-            <span>1 Bigha = 20 Kattha = 400 Dhur</span>
-            <span>1 Sq.M = 10.764 Sq.Ft</span>
+            <span data-i18n="ropaniEquals">1 ropani = 16 aana = 64 paisa = 256 daam</span>
+            <span data-i18n="bighaEquals">1 bigha = 20 kattha = 400 dhur</span>
+            <span data-i18n="sqmEquals">1 sq.m = 10.764 sq.ft</span>
           </div>
           <div class="land-converter-grid">
             <section class="converter-panel land-system-card">
@@ -350,7 +350,7 @@
                   <h2 data-i18n="ropaniSystem">Ropani System</h2>
                 </div>
               </div>
-              <div class="land-table" role="group" aria-label="Ropani system">
+              <div class="land-table" role="group" aria-label="Ropani system" data-i18n-label="ropaniSystem">
                 <div class="land-table-head">
                   <span data-i18n="unit">Unit</span>
                   <span data-i18n="value">Value</span>
@@ -367,7 +367,7 @@
                   <h2 data-i18n="bighaSystem">Bigha System</h2>
                 </div>
               </div>
-              <div class="land-table" role="group" aria-label="Bigha system">
+              <div class="land-table" role="group" aria-label="Bigha system" data-i18n-label="bighaSystem">
                 <div class="land-table-head">
                   <span data-i18n="unit">Unit</span>
                   <span data-i18n="value">Value</span>
@@ -383,7 +383,7 @@
                   <h2 data-i18n="sqSystem">Sq.Ft/M System</h2>
                 </div>
               </div>
-              <div class="land-table" role="group" aria-label="Square feet and square meter system">
+              <div class="land-table" role="group" aria-label="Square feet and square meter system" data-i18n-label="sqSystem">
                 <div class="land-table-head">
                   <span data-i18n="unit">Unit</span>
                   <span data-i18n="value">Value</span>
@@ -404,7 +404,7 @@
             <img class="page-art" src="art/page-finance.webp" width="960" height="520" alt="" loading="lazy">
           </div>
           <p class="notice-banner visible" data-i18n="loanCalculatorNotice">Estimate monthly installments, interest cost, payoff date, comparisons, amendment impact, SIP, RD and fixed deposit returns. Confirm bank fees and repayment terms with your lender.</p>
-          <nav class="finance-switcher" aria-label="Finance calculators">
+          <nav class="finance-switcher" aria-label="Finance calculators" data-i18n-label="financeCalculatorsTitle">
             <a href="#finance-emi" data-finance-jump="finance-emi" data-i18n="emiShort">EMI</a>
             <a href="#finance-affordability" data-finance-jump="finance-affordability" data-i18n="affordability">Affordability</a>
             <a href="#finance-compare" data-finance-jump="finance-compare" data-i18n="compare">Compare</a>
@@ -634,7 +634,7 @@
               <div class="mini-list" id="panchangCoverageList"></div>
             </section>
           </div>
-          <div class="source-panel" id="panchangSourcePanel" aria-label="Panchang source status"></div>
+          <div class="source-panel" id="panchangSourcePanel" aria-label="Panchang source status" data-i18n-label="sourceStatus"></div>
         </section>
 
         <section class="page page-panel" id="shubha-sait" data-page="shubha-sait" tabindex="-1">
@@ -704,22 +704,11 @@
       </footer>
     </div>
 
-    <div class="modal-backdrop" id="toolBackdrop" hidden>
-      <article class="tool-modal" role="dialog" aria-modal="true" aria-labelledby="toolTitle">
-        <button class="icon-button close-button" id="closeToolModal" type="button" aria-label="Close tool details" title="Close">
-          <svg class="pen-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.300c4 3.700 8 7.600 12 11.500M18 6c-3.800 4-7.900 8-12 12"></path></svg>
-        </button>
-        <h2 id="toolTitle">Nepali Panchang</h2>
-        <p id="toolDescription">Tithi, nakshatra, yoga and karana.</p>
-        <div class="tool-preview-grid" id="toolPreviewGrid"></div>
-      </article>
-    </div>
-
     <div class="modal-backdrop command-backdrop" id="commandBackdrop" hidden>
       <section class="command-palette" role="dialog" aria-modal="true" aria-labelledby="commandTitle">
         <div class="command-head">
           <h2 id="commandTitle" data-i18n="quickJump">Quick jump</h2>
-          <button class="icon-button close-button" id="closeCommandPalette" type="button" aria-label="Close command palette" title="Close">
+          <button class="icon-button close-button" id="closeCommandPalette" type="button" aria-label="Close" data-i18n-label="close">
             <svg class="pen-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.300c4 3.700 8 7.600 12 11.500M18 6c-3.800 4-7.900 8-12 12"></path></svg>
           </button>
         </div>
@@ -731,33 +720,42 @@
 
     <div class="modal-backdrop" id="modalBackdrop" hidden>
       <article class="day-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-        <button class="icon-button close-button" id="closeModal" type="button" aria-label="Close day details" title="Close">
+        <button class="icon-button close-button" id="closeModal" type="button" aria-label="Close" data-i18n-label="close">
           <svg class="pen-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.300c4 3.700 8 7.600 12 11.500M18 6c-3.800 4-7.900 8-12 12"></path></svg>
         </button>
         <div class="modal-date">
           <span id="modalNepaliDay">२२</span>
           <div>
             <p class="modal-month" id="modalMonth">वैशाख २०८३</p>
-            <h2 id="modalTitle">मंगलचौथी व्रत</h2>
-            <p id="modalEnglishDate">Tuesday, May 5, 2026</p>
+            <h2 id="modalTitle"></h2>
+            <p id="modalEnglishDate"></p>
           </div>
+          <img class="drawing" id="modalDrawing" width="240" height="240" alt="" hidden>
         </div>
-        <div class="modal-tabs" aria-label="Day details">
+        <div class="modal-tabs" aria-label="Day details" data-i18n-label="dayDetails">
           <button class="tab active" type="button" data-tab="overview" data-i18n="overview">Overview</button>
           <button class="tab" type="button" data-tab="panchang" data-i18n="panchang">Panchang</button>
           <button class="tab" type="button" data-tab="notes" data-i18n="notes">Notes</button>
         </div>
         <div class="tab-panel active" data-panel="overview">
-          <div class="detail-grid">
+          <dl class="modal-dl">
             <div>
-              <span data-i18n="festival">Festival</span>
-              <strong id="modalFestival">मंगलचौथी व्रत</strong>
+              <dt data-i18n="kindOfDay">Kind of day</dt>
+              <dd id="modalDayType"></dd>
             </div>
             <div>
-              <span data-i18n="rashi">Rashi</span>
-              <strong id="modalRashi"></strong>
+              <dt data-i18n="moonSign">Moon sign</dt>
+              <dd id="modalRashi"></dd>
             </div>
-          </div>
+            <div>
+              <dt data-i18n="sunrise">Sunrise</dt>
+              <dd id="modalSunrise"></dd>
+            </div>
+            <div>
+              <dt data-i18n="sunset">Sunset</dt>
+              <dd id="modalSunset"></dd>
+            </div>
+          </dl>
           <p class="day-note" id="modalNote"></p>
         </div>
         <div class="tab-panel" data-panel="panchang">

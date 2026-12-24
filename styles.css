@@ -129,7 +129,7 @@ label > span { display: block; color: var(--quiet); }
 }
 /* Ink lines need a pale edge on night-blue paper, like a drawing cut out and pasted down. */
 [data-theme="dark"] :is(.page-art, .drawing) { filter: drop-shadow(0 0 1px #f0eadf) drop-shadow(0 0 1px #f0eadf); }
-.last-updated, .section-badge, .subtle-copy { color: var(--quiet); }
+.last-updated, .section-badge { color: var(--quiet); }
 .notice-banner, .calendar-note { max-width: 78ch; color: var(--quiet); }
 .notice-banner { margin-bottom: 28px; padding-left: 16px; border-left: 2px solid var(--red); }
 .saved-price-note { display: inline-block; margin-left: 10px; padding: 0 10px; background: var(--wash); color: var(--ink); border-radius: var(--cut); }
@@ -310,7 +310,7 @@ td > strong { display: block; }
 
 /* Dialogs */
 .modal-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; overflow-y: auto; background: var(--veil); }
-.day-modal, .tool-modal, .command-palette { position: relative; width: min(520px, 100%); padding: 28px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 16px 22px 14px 20px / 20px 14px 22px 16px; }
+.day-modal, .command-palette { position: relative; width: min(520px, 100%); padding: 28px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 16px 22px 14px 20px / 20px 14px 22px 16px; }
 .command-backdrop { align-items: start; padding-top: 12vh; }
 .close-button { position: absolute; right: 14px; top: 14px; }
 .modal-date { display: flex; align-items: center; gap: 22px; padding-right: 44px; }
@@ -321,8 +321,8 @@ td > strong { display: block; }
 .tab.active { color: var(--ink); font-weight: 600; background-image: url("art/pen-line.svg"); }
 .tab-panel { display: none; }
 .tab-panel.active { display: grid; gap: 14px; justify-items: start; }
-.detail-grid, .modal-dl, .tool-preview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; width: 100%; }
-.detail-grid span, .modal-dl dt { display: block; color: var(--quiet); }
+.modal-dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; width: 100%; }
+.modal-dl dt { display: block; color: var(--quiet); }
 .modal-dl dd { font-weight: 600; }
 .day-note { color: var(--quiet); }
 .command-head { margin-bottom: 14px; }
@@ -397,7 +397,9 @@ td > strong { display: block; }
   .drawing { width: 68px; }
   .event-row { gap: 8px 14px; }
   .event-date { font-size: 1.0625rem; white-space: normal; text-align: end; max-width: 84px; }
-  .day-modal, .tool-modal, .command-palette { padding: 20px; }
+  .day-modal, .command-palette { padding: 20px; }
+  .modal-date { position: relative; }
+  .modal-date .drawing { position: absolute; top: 100%; right: 0; width: 60px; }
 }
 
 @media (max-width: 420px) {

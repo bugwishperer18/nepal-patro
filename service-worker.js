@@ -20,8 +20,7 @@ const APP_SHELL = [
   "./art/pen-ring.svg",
   "./art/pen-line.svg",
   "./art/pen-tick.svg",
-  "./art/skyline.webp",
-  "./build/social-preview.png"
+  "./art/skyline.webp"
 ];
 
 self.addEventListener("install", (event) => {

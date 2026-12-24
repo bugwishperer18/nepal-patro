@@ -60,6 +60,7 @@ All remote data must show source-health/fallback state instead of silently prese
 - Calendar day details can use a modal, but the backdrop should only dim lightly.
 - The homepage calendar should fit a whole month in the first loaded frame when practical.
 - Bilingual support must update the whole visible site, including dynamically rendered cards.
+- The API sends labels, dates and panchang names in English. Show them through `localizeToolText`, `formatSourceDate`, `formatPrice` and `localizeSaitLabel`, never as they arrive. Bundled data hides mistakes here, so check Nepali with live data too.
 - Theme and display choices are remembered in `localStorage`.
 
 ## Gotchas

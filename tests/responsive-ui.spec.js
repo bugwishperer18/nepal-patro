@@ -167,3 +167,52 @@ test("BS 2084 shows a full year of expected events", async ({ page }) => {
   await page.locator("#monthSelect").selectOption("23");
   await expect(page.locator("#calendarGrid [role='gridcell']:not(.outside-month)")).toHaveCount(31);
 });
+
+test("Nepali pages show no English from the live data", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-24T08:00:00Z"));
+  await page.addInitScript(() => localStorage.setItem("nepalPatro:language", "ne"));
+  await page.route("**/api/daily-data*", async (route) => {
+    const data = structuredClone(require("../data/daily-data.json"));
+    Object.values(data.sourceHealth).forEach((item) => { item.status = "live"; });
+    data.sourceHealth.fuel.via = "Hamro Patro";
+    data.horoscope.source = "Free Horoscope API";
+    data.panchang = {
+      ...data.panchang,
+      date: "2026-12-24",
+      tithiLine: "Margashirsha Purnima",
+      components: { yoga: "Shukla", karana: "Bava", nakshatra: "Ardra", vara: "Thursday", paksha: "Shukla" },
+      timings: { sunrise: "06:51", sunset: "17:14", moonrise: "17:30", moonset: "08:05" }
+    };
+    await route.fulfill({ json: data });
+  });
+  await page.goto("/#panchang");
+  await expect(page.locator("#todayMoonTimes")).toHaveText("१७:३० / ०८:०५");
+
+  // Names that stay in Latin letters: the language button, currency codes and two software names.
+  const allowed = /^(EN|USD|CNY|EUR|GBP|JPY|AUD|CAD)$|API|panchang-ts|nepali-date-converter/;
+  for (const route of ["calendar", "events", "tools", "rates", "gold-silver", "market", "fuel", "horoscope", "horoscope-detail", "date-converter", "land-converter", "loan-calculator", "panchang", "shubha-sait"]) {
+    await page.evaluate((hash) => { window.location.hash = hash; }, route);
+    await expect(page.locator(`#${route}`)).toBeVisible();
+    const english = await page.evaluate(() => {
+      const found = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const parent = walker.currentNode.parentElement;
+        const text = walker.currentNode.textContent.trim();
+        // The small Gregorian day in the calendar grid uses Latin digits on purpose.
+        if (/[A-Za-z0-9]/.test(text) && !parent.matches(".english-day, script, style") && (parent.closest("select") || parent).checkVisibility()) found.push(text);
+      }
+      return found;
+    });
+    expect(english.filter((text) => !allowed.test(text)), route).toEqual([]);
+  }
+});
+
+test("saved calculator results follow the chosen language", async ({ page }) => {
+  await page.goto("/#loan-calculator");
+  await page.locator("[data-i18n='saveCurrentSnapshot']").click();
+  await expect(page.locator("#financeProfileSummary")).toContainText("NPR 49,919");
+  await page.locator("[data-language='ne']").click();
+  await expect(page.locator("#financeProfileSummary")).toContainText("रु ४९,९१९");
+  await expect(page.locator("#financeProfileSummary")).not.toContainText(/[A-Za-z0-9]/);
+});

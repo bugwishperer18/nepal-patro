@@ -8,6 +8,7 @@ The pictures in `art/` are drawn by the code here. They are original artwork, an
 - `pages.mjs`: a scene per page, and small festival, tool and rashi drawings. They are WebP files 480 by 260 or 120 by 120 at twice the size.
 - `ink.mjs`: the ink line and watercolour. The ground is transparent, so one file works on light and dark paper.
 - `render.mjs`, `encode.py`: draw everything, or only the names given.
+- `share.mjs`: `build/social-preview.png`, the picture shown when someone shares the link.
 
 ```sh
 node scripts/art/render.mjs 'month-*'
