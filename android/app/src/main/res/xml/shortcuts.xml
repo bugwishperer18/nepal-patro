@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="festivals" android:shortcutShortLabel="@string/festival_name" android:icon="@mipmap/ic_launcher">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.bugwhisperer.nepalpatro" android:targetClass="com.bugwhisperer.nepalpatro.MainActivity" android:data="nepalpatro://open/events" />
+    </shortcut>
+    <shortcut android:shortcutId="prices" android:shortcutShortLabel="@string/prices_name" android:icon="@mipmap/ic_launcher">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.bugwhisperer.nepalpatro" android:targetClass="com.bugwhisperer.nepalpatro.MainActivity" android:data="nepalpatro://open/gold-silver" />
+    </shortcut>
+    <shortcut android:shortcutId="widgets" android:shortcutShortLabel="@string/widgets_long" android:icon="@mipmap/ic_launcher">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.bugwhisperer.nepalpatro" android:targetClass="com.bugwhisperer.nepalpatro.WidgetsActivity" android:data="nepalpatro://open/widgets" />
+    </shortcut>
+</shortcuts>

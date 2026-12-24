@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nepal Patro</string>
+    <string name="date_name">Date</string>
+    <string name="date_about">Today’s Nepali date, from one small square up</string>
+    <string name="today_name">Today</string>
+    <string name="today_about">Today with the month’s painting, tithi and festival</string>
+    <string name="month_name">Month</string>
+    <string name="month_about">The whole month, with festivals marked. Turn the pages on the widget</string>
+    <string name="festival_name">Next festival</string>
+    <string name="festival_about">A marigold opens each day of the last week</string>
+    <string name="prices_name">Prices</string>
+    <string name="prices_about">Dollar, gold, silver and fuel, each with its date</string>
+    <string name="sky_name">Sun and moon</string>
+    <string name="sky_about">The sun’s place in the sky, tonight’s moon, sunrise and sunset</string>
+    <string name="widgets">Widgets</string>
+    <string name="widgets_long">Add widgets</string>
+</resources>

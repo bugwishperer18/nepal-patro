@@ -1,0 +1,40 @@
+name: Android app
+
+on:
+  pull_request:
+    paths:
+      - "android/**"
+      - "app.js"
+      - "index.html"
+      - "data/**"
+      - "scripts/generate-android-data.mjs"
+      - ".github/workflows/android-app.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test the Android app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Test and build
+        working-directory: android
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+
+      - name: Keep the widget pictures
+        uses: actions/upload-artifact@v7
+        with:
+          name: widget-pictures
+          path: android/app/build/faces/
+          retention-days: 14

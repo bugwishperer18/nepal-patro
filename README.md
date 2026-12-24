@@ -40,6 +40,10 @@ npm install
 npm run electron
 ```
 
+## Build the Android app
+
+The app and its widgets are in [`android/`](android/README.md).
+
 ## Build macOS DMG
 
 ```sh

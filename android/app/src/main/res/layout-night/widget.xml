@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- layout/ and layout-night/ differ only in which picture shows. The home screen picks between them, so dark mode needs no redraw. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/light"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_blank"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/dark"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_blank"
+        android:visibility="visible" />
+
+    <LinearLayout
+        android:id="@+id/month_bar"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_gravity="bottom"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/previous"
+            android:layout_width="56dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/press" />
+
+        <FrameLayout
+            android:id="@+id/middle"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/press" />
+
+        <FrameLayout
+            android:id="@+id/next"
+            android:layout_width="56dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/press" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/refresh"
+        android:layout_width="56dp"
+        android:layout_height="48dp"
+        android:layout_gravity="bottom|end"
+        android:background="@drawable/press"
+        android:visibility="gone" />
+</FrameLayout>
