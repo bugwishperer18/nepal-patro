@@ -58,7 +58,8 @@ class WidgetsActivity : Activity() {
             setTextColor(color)
             typeface = face
             includeFontPadding = false
-            setLineSpacing(0f, 1.1f)
+            // Both fonts leave a lot of room around their lines.
+            setLineSpacing(0f, if (face === art.display) 0.8f else 0.92f)
             list.addView(this, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(top) })
         }
 

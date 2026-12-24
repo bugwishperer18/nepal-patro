@@ -98,20 +98,24 @@ class WidgetsTest {
         place(TodayWidget::class.java, 340, 160)
         assertTrue(Widgets.any(app))
         Updates.start(app)
-        val alarm = shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.single()
-        val wait = alarm.triggerAtTime - System.currentTimeMillis()
+        val alarms = shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.sortedBy { it.type }
+        assertEquals(listOf(AlarmManager.RTC_WAKEUP, AlarmManager.RTC), alarms.map { it.type })
+        val midnight = java.time.Instant.ofEpochMilli(alarms[0].triggerAtTime).atZone(java.time.ZoneId.of("Asia/Kathmandu"))
+        assertEquals("00:00:01", midnight.toLocalTime().toString())
+        val wait = alarms[1].triggerAtTime - System.currentTimeMillis()
         assertTrue("$wait", wait in 0..3_602_000)
         val hourly = app.getSystemService(JobScheduler::class.java).allPendingJobs.single { it.isPeriodic }
         assertEquals(3_600_000L, hourly.intervalMillis)
 
-        // The alarm sets the next one.
+        // Each alarm sets the next ones.
         shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.clear()
         app.sendBroadcast(Intent(app, WidgetEvents::class.java).setAction(WidgetEvents.HOUR))
         shadowOf(android.os.Looper.getMainLooper()).idle()
         settle()
-        assertEquals(1, shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.size)
+        assertEquals(2, shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.size)
 
         Updates.stop(app)
+        assertTrue(shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.isEmpty())
         assertTrue(app.getSystemService(JobScheduler::class.java).allPendingJobs.isEmpty())
     }
 

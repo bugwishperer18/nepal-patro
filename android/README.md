@@ -11,7 +11,7 @@ The website's pages in an app, with six home screen widgets drawn in the same in
 
 ## Hourly updates
 
-`widget/Updates.kt` redraws every widget at each full hour in Nepal, which includes midnight, and reads the prices again when a connection is available. Android delays background work while a phone is idle or in battery saver, so an update can come late. The hourly alarm does not wake a sleeping phone, except at midnight. Exact alarms need a special permission, so the app does without them.
+`widget/Updates.kt` redraws every widget at each full hour in Nepal, which includes midnight, and reads the prices again when a connection is available. Android delays background work while a phone is idle or in battery saver, so an update can come late. The hourly alarm asks for a ten minute window, the shortest that Android allows without a special permission, and does not wake a sleeping phone. A second alarm at midnight does. Force stopping the app in Settings cancels its alarms until the app is opened again.
 
 ## Build
 

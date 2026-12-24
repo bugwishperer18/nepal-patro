@@ -2,6 +2,7 @@ package com.bugwhisperer.nepalpatro
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
@@ -65,7 +66,29 @@ class MainActivity : Activity() {
         })
         web.webViewClient = Pages()
         web.addJavascriptInterface(PageBridge(this), "NepalPatroApp")
+        if (pagesCannotRun()) {
+            askForUpdate()
+            return
+        }
         if (state == null || web.restoreState(state) == null) web.loadUrl("$SITE/${section(intent)?.let { "#$it" } ?: ""}")
+    }
+
+    /** Part of Android draws the pages, and phones that never update it cannot run them. The widgets still work there. */
+    private fun pagesCannotRun(): Boolean {
+        val version = WebView.getCurrentWebViewPackage()?.versionName?.substringBefore('.')?.toIntOrNull() ?: return false
+        return version < OLDEST_WEBVIEW
+    }
+
+    private fun askForUpdate() {
+        val say = Speech(Settings(this).nepali)
+        AlertDialog.Builder(this)
+            .setTitle(say("Update Android System WebView", "Android System WebView अद्यावधिक गर्नुहोस्"))
+            .setMessage(say("This phone’s version is too old to show Nepal Patro’s pages. Update it in the Play Store, then open Nepal Patro again. The widgets work without it.",
+                "यो फोनको संस्करण पुरानो भएकाले नेपाली पात्रोका पृष्ठ खुल्दैनन्। प्ले स्टोरबाट अद्यावधिक गरेर फेरि खोल्नुहोस्। विजेट भने अहिले नै चल्छन्।"))
+            .setPositiveButton(say("Open Play Store", "प्ले स्टोर खोल्नुहोस्")) { _, _ -> openLink(Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.webview")); finish() }
+            .setNegativeButton(say("See widgets", "विजेट हेर्नुहोस्")) { _, _ -> startActivity(Intent(this, WidgetsActivity::class.java)); finish() }
+            .setOnCancelListener { finish() }
+            .show()
     }
 
     private fun isNight() = when (Settings(this).theme) {
@@ -197,6 +220,8 @@ class MainActivity : Activity() {
         const val HOST = "nepal-patro.vercel.app"
         const val SITE = "https://$HOST"
         private const val SAVE = 1
+        /** The website uses replaceAll, which came with this version. */
+        private const val OLDEST_WEBVIEW = 85
         private const val CLOSE_DIALOG =
             "(() => { const open = ['commandBackdrop', 'modalBackdrop'].find((id) => document.getElementById(id)?.hidden === false); if (!open) return false; (open === 'modalBackdrop' ? closeModal : closeCommandPalette)(); return true; })()"
         private val TYPES = mapOf(
