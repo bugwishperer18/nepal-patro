@@ -1,6 +1,6 @@
 # Nepal Patro Privacy Note
 
-Last updated: 2026-08-09
+Last updated: 2026-12-24
 
 Nepal Patro is designed as a no-login public utility. It does not ask for an account, password, email address, payment details, or location permission.
 
@@ -31,6 +31,10 @@ Like most hosted sites, Vercel may process standard request metadata such as IP 
 ## Third-Party Links
 
 Some source links open official or reference websites such as NRB, NOC, Kalimati, Hamro Patro, and package/license pages. Those sites have their own privacy practices.
+
+## Android App
+
+The Android app carries its own copy of the website's pages. Its only connection is to this site's `/api/daily-data`, for prices, when you open the app and about once an hour while a widget is on your home screen. It has no account, ads or tracking. Notes and settings stay on the phone and are not included in Android's backups, so uninstalling the app removes them.
 
 ## Desktop App
 

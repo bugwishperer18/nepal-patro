@@ -39,6 +39,8 @@ For private-repository deployments, use the GitHub-verified commit identity `bug
 - `data/daily-data.json` and `data/daily-data.js` are bundled offline fallback data for static file/Electron use.
 - `vendor/remotemerge-nepali-date-converter/` contains the vendored MIT BS/AD converter and license. Do not replace it with a network dependency unless the offline app path is redesigned.
 - `electron/main.cjs` is a hardened wrapper around the static app. Keep the desktop shell no-login and local-file friendly.
+- `android/` is the Android app: the same web pages in a WebView, plus native home screen widgets. `android/README.md` explains it. The build copies the pages from the repository root, so never keep a second copy in `android/`.
+- `android/app/src/main/assets/widget-data.json` is generated from `app.js` and `data/panchang-days.js`. After changing festivals, months or panchang data, run `npm run generate:android`; `check:all` fails when it is out of date.
 - `BUILD_NOTES.md` is the detailed release/history record. Keep `AGENTS.md` shorter and operational.
 
 ## Data Sources

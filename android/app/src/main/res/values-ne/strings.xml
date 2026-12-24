@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">नेपाली पात्रो</string>
+    <string name="date_name">मिति</string>
+    <string name="date_about">आजको मिति, एउटा सानो कोठादेखि</string>
+    <string name="today_name">आज</string>
+    <string name="today_about">महिनाको चित्रसँग आजको मिति, तिथि र चाडपर्व</string>
+    <string name="month_name">महिना</string>
+    <string name="month_about">चाडपर्वसहित पूरा महिना। विजेटमै महिना पल्टाउनुहोस्</string>
+    <string name="festival_name">आउँदो चाडपर्व</string>
+    <string name="festival_about">अन्तिम साता हरेक दिन एउटा सयपत्री फुल्छ</string>
+    <string name="prices_name">मूल्य</string>
+    <string name="prices_about">डलर, सुन, चाँदी र इन्धन, आ-आफ्नो मितिसहित</string>
+    <string name="sky_name">घाम र जून</string>
+    <string name="sky_about">आकाशमा घामको ठाउँ, आजको जून, सूर्योदय र सूर्यास्त</string>
+    <string name="widgets">विजेट</string>
+    <string name="widgets_long">विजेट राख्नुहोस्</string>
+</resources>
