@@ -10,6 +10,7 @@ Nepal Patro is a static-first Nepali calendar and daily utility app with an opti
 npm run serve          # Static local server at http://localhost:5173
 npm run check:all      # JS syntax, data/source/security/converter guardrails
 npm run check:ui       # Responsive Playwright checks at desktop/tablet/mobile sizes
+                       # Prefix PLAYWRIGHT_CHANNEL=chrome where Playwright cannot download a browser
 npm run electron       # Launch Electron shell
 npm run dist:mac       # Build unsigned macOS DMG
 ```
