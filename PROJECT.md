@@ -6,7 +6,7 @@ Nepal Patro is a no-login Nepali calendar and utility app for everyday Nepal-foc
 
 ## Current Surface
 
-- Calendar covering BS 2083 plus the first month of BS 2084.
+- Calendar covering BS 2083 and BS 2084, with 2084 marked as expected.
 - BS/AD calendar toggle.
 - English/Nepali site language toggle.
 - Accessible light/dark mode with remembered preference.

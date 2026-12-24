@@ -160,7 +160,7 @@
                   </article>
                   <article class="insight-card">
                     <span data-i18n="shubhaSait">Shubha sait</span>
-                    <strong>11:42 AM</strong>
+                    <strong id="saitInsightValue"></strong>
                     <small data-i18n="bestWindow">Best window starts</small>
                   </article>
                   <article class="insight-card">
@@ -640,43 +640,43 @@
             <dl>
               <div>
                 <dt data-i18n="tithi">Tithi</dt>
-                <dd id="todayTithi">कृष्ण चतुर्थी</dd>
+                <dd id="todayTithi"></dd>
               </div>
               <div>
                 <dt data-i18n="nakshatra">Nakshatra</dt>
-                <dd id="todayNakshatra">अनुराधा</dd>
+                <dd id="todayNakshatra"></dd>
               </div>
               <div>
                 <dt data-i18n="yoga">Yoga</dt>
-                <dd id="todayYoga">परिधि</dd>
+                <dd id="todayYoga"></dd>
               </div>
               <div>
                 <dt data-i18n="karana">Karana</dt>
-                <dd id="todayKarana">वणिज</dd>
+                <dd id="todayKarana">-</dd>
               </div>
               <div>
                 <dt data-i18n="vara">Vara</dt>
-                <dd id="todayVara">Tuesday</dd>
+                <dd id="todayVara">-</dd>
               </div>
               <div>
                 <dt data-i18n="goodTime">Good time</dt>
-                <dd id="todayGoodTime">11:42 AM - 1:18 PM</dd>
+                <dd id="todayGoodTime">-</dd>
               </div>
               <div>
                 <dt data-i18n="sunrise">Sunrise</dt>
-                <dd id="todaySunrise">5:16 AM</dd>
+                <dd id="todaySunrise">-</dd>
               </div>
               <div>
                 <dt data-i18n="sunset">Sunset</dt>
-                <dd id="todaySunset">6:45 PM</dd>
+                <dd id="todaySunset">-</dd>
               </div>
               <div>
                 <dt data-i18n="moonTimes">Moonrise / Moonset</dt>
-                <dd id="todayMoonTimes">10:42 PM / 8:58 AM</dd>
+                <dd id="todayMoonTimes">-</dd>
               </div>
               <div>
                 <dt data-i18n="paksha">Paksha</dt>
-                <dd id="todayPaksha" data-i18n="krishnaPaksha">Krishna Paksha</dd>
+                <dd id="todayPaksha">-</dd>
               </div>
             </dl>
           </section>
@@ -704,8 +704,8 @@
             </div>
             <span class="section-badge">Kathmandu</span>
           </div>
-          <p class="notice-banner visible" id="saitCorrectionNotice" data-i18n="saitCorrecting">We found that the dates on this page did not follow the real tithi and nakshatra, so we have hidden them while we correct them. If you chose a date here, please check it with a priest or an official patro.</p>
-          <section class="sait-planner-panel" aria-labelledby="saitPlannerTitle" hidden>
+          <p class="notice-banner visible" id="saitCorrectionNotice" data-i18n="saitCorrected">This page has been corrected. Dates it suggested before 23 December 2026 did not follow the real tithi and nakshatra. If you chose one of them, please check it again.</p>
+          <section class="sait-planner-panel" aria-labelledby="saitPlannerTitle">
             <div class="planner-panel-head">
               <div>
                 <h2 id="saitPlannerTitle" data-i18n="findAuspiciousDays">Find auspicious days</h2>
@@ -749,7 +749,7 @@
             <div class="sait-result-grid" id="saitPlannerResults"></div>
             <div class="sait-month-grid" id="saitMonthOutlook"></div>
           </section>
-          <div class="sait-grid" id="saitRows" hidden></div>
+          <div class="sait-grid" id="saitRows"></div>
           <p class="notice-banner visible" data-i18n="saitNotice">For marriage, bratabandha, griha prabesh and other sanskar-level decisions, confirm with a family priest or official patro before finalizing.</p>
         </section>
       </main>
@@ -807,15 +807,7 @@
             </div>
             <div>
               <span data-i18n="rashi">Rashi</span>
-              <strong id="modalRashi">मेष</strong>
-            </div>
-            <div>
-              <span data-i18n="luckyColor">Lucky color</span>
-              <strong id="modalColor">Crimson</strong>
-            </div>
-            <div>
-              <span data-i18n="marketNote">Market note</span>
-              <strong id="modalMarket">Gold steady</strong>
+              <strong id="modalRashi"></strong>
             </div>
           </div>
           <p class="day-note" id="modalNote"></p>
@@ -824,19 +816,19 @@
           <dl class="modal-dl">
             <div>
               <dt data-i18n="tithi">Tithi</dt>
-              <dd id="modalTithi">कृष्ण चतुर्थी</dd>
+              <dd id="modalTithi"></dd>
             </div>
             <div>
               <dt data-i18n="nakshatra">Nakshatra</dt>
-              <dd id="modalNakshatra">अनुराधा</dd>
+              <dd id="modalNakshatra"></dd>
             </div>
             <div>
               <dt data-i18n="yoga">Yoga</dt>
-              <dd id="modalYoga">परिधि</dd>
+              <dd id="modalYoga"></dd>
             </div>
             <div>
               <dt data-i18n="karana">Karana</dt>
-              <dd id="modalKarana">वणिज</dd>
+              <dd id="modalKarana"></dd>
             </div>
           </dl>
         </div>
@@ -850,7 +842,8 @@
 
     <script src="data/daily-data.js?v=26"></script>
     <script src="vendor/remotemerge-nepali-date-converter/ndc-browser.js"></script>
-    <script src="calculators.js?v=1"></script>
-    <script src="app.js?v=33"></script>
+    <script src="data/panchang-days.js?v=1"></script>
+    <script src="calculators.js?v=2"></script>
+    <script src="app.js?v=34"></script>
   </body>
 </html>

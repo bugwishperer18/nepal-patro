@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.4 (2026-12-24)
+
+- The calendar now shows the real tithi, nakshatra, yoga, karana and moon sign of each day. Before, these came from the day number, and the tithi was right on only 21 of the 365 days of BS 2083
+- Shubha Sait now uses the real tithi, nakshatra and yoga, and shows each day's own muhurat times. It lowers the score when Rahu Kaal or another time to avoid overlaps the recommended time
+- BS 2084 has all twelve months with holidays, festivals and observances, marked as expected
+- Corrected wrong BS 2083 dates, including Mata Tirtha Aunsi, Guru Purnima, Nirjala Ekadashi and several international days, and added Nag Panchami, Kushe Aunsi, Indra Jatra, Jitiya and Kojagrat Purnima
+- Removed the made-up lucky color and market note from the day details
+
 ## 1.0.3 (2026-12-23)
 
 - When a price source is down, the app shows the last prices it read successfully, with their real date, instead of the older prices built into the app

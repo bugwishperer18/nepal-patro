@@ -1,37 +1,4 @@
 const nepaliDigits = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
-const tithis = [
-  "कृष्ण प्रतिपदा",
-  "कृष्ण द्वितीया",
-  "कृष्ण तृतिया",
-  "कृष्ण चतुर्थी",
-  "कृष्ण पञ्चमी",
-  "कृष्ण षष्ठी",
-  "कृष्ण सप्तमी",
-  "कृष्ण अष्टमी",
-  "कृष्ण नवमी",
-  "कृष्ण दशमी",
-  "कृष्ण एकादशी",
-  "कृष्ण द्वादशी",
-  "कृष्ण त्रयोदशी",
-  "कृष्ण चतुर्दशी",
-  "औंसी",
-  "शुक्ल प्रतिपदा",
-  "शुक्ल द्वितीया",
-  "शुक्ल तृतिया",
-  "शुक्ल चतुर्थी",
-  "शुक्ल पञ्चमी",
-  "शुक्ल षष्ठी",
-  "शुक्ल सप्तमी",
-  "शुक्ल अष्टमी",
-  "शुक्ल नवमी",
-  "शुक्ल दशमी",
-  "शुक्ल एकादशी",
-  "शुक्ल द्वादशी",
-  "शुक्ल त्रयोदशी",
-  "शुक्ल चतुर्दशी",
-  "पूर्णिमा"
-];
-
 const monthSeed = [
   {
     name: "वैशाख",
@@ -40,7 +7,7 @@ const monthSeed = [
     englishStart: "2026-04-14",
     events: {
       1: "नयाँ वर्ष",
-      11: "मातातीर्थ औंसी",
+      4: "मातातीर्थ औंसी",
       18: "मजदुर दिवस / बुद्ध जयन्ती / उभौली पर्व",
       22: "मंगलचौथी व्रत",
       24: "किराँत समाज सुधार दिवस",
@@ -61,7 +28,7 @@ const monthSeed = [
       8: "जैविक विविधता दिवस",
       14: "बकर ईद",
       15: "गणतन्त्र दिवस",
-      21: "विश्व वातावरण दिवस",
+      22: "विश्व वातावरण दिवस",
       29: "प्रदोष व्रत",
       31: "विश्व रक्तदाता दिवस"
     }
@@ -72,11 +39,10 @@ const monthSeed = [
     days: 32,
     events: {
       1: "मिथुन संक्रान्ति",
-      5: "योग दिवस",
-      10: "निर्जला एकादशी",
+      7: "योग दिवस",
+      11: "निर्जला एकादशी",
       15: "धान दिवस / दहीचिउरा",
       20: "सहकारी दिवस",
-      24: "गुरु पूर्णिमा",
       29: "भानु जयन्ती"
     }
   },
@@ -88,6 +54,7 @@ const monthSeed = [
       1: "साउने संक्रान्ति",
       4: "साउन सोमबार",
       11: "साउन सोमबार",
+      13: "गुरु पूर्णिमा",
       18: "साउन सोमबार",
       25: "साउन सोमबार"
     }
@@ -97,11 +64,13 @@ const monthSeed = [
     year: 2083,
     days: 31,
     events: {
+      1: "नाग पञ्चमी",
       3: "विश्व फोटोग्राफी दिवस",
       12: "जनै पूर्णिमा / रक्षा बन्धन",
       13: "गाईजात्रा",
       19: "श्रीकृष्ण जन्माष्टमी / गौरा पर्व",
       23: "विश्व साक्षरता दिवस",
+      26: "कुशे औंसी",
       29: "हरितालिका तीज"
     }
   },
@@ -112,8 +81,9 @@ const monthSeed = [
     events: {
       3: "संविधान दिवस",
       5: "विश्व शान्ति दिवस",
-      9: "विश्व फार्मासिस्ट दिवस",
+      9: "इन्द्रजात्रा / विश्व फार्मासिस्ट दिवस",
       11: "विश्व पर्यटन दिवस",
+      18: "जितिया पर्व",
       25: "घटस्थापना",
       31: "फूलपाती"
     }
@@ -126,6 +96,7 @@ const monthSeed = [
       1: "महाअष्टमी",
       3: "महानवमी",
       4: "विजया दशमी",
+      8: "कोजाग्रत पूर्णिमा",
       22: "लक्ष्मी पूजा",
       23: "गाई तिहार",
       24: "गोवर्धन पूजा",
@@ -140,7 +111,7 @@ const monthSeed = [
     events: {
       1: "मंसिर संक्रान्ति",
       8: "पूर्णिमा / गुरु नानक जयन्ती",
-      18: "अन्तर्राष्ट्रिय अपाङ्गता दिवस",
+      17: "अन्तर्राष्ट्रिय अपाङ्गता दिवस",
       24: "मानव अधिकार दिवस"
     }
   },
@@ -162,11 +133,11 @@ const monthSeed = [
     days: 29,
     events: {
       1: "माघे संक्रान्ति",
-      11: "अन्तर्राष्ट्रिय शिक्षा दिवस",
-      12: "विश्व कुष्ठरोग दिवस",
+      10: "अन्तर्राष्ट्रिय शिक्षा दिवस",
       16: "शहीद दिवस",
-      20: "विश्व सिमसार दिवस",
-      22: "विश्व क्यान्सर दिवस",
+      17: "विश्व कुष्ठरोग दिवस",
+      19: "विश्व सिमसार दिवस",
+      21: "विश्व क्यान्सर दिवस",
       24: "सोनाम ल्होसार",
       28: "श्रीपञ्चमी"
     }
@@ -198,10 +169,170 @@ const monthSeed = [
     name: "वैशाख",
     year: 2084,
     days: 31,
+    provisional: true,
     events: {
       1: "नयाँ वर्ष",
-      11: "मातातीर्थ औंसी",
-      18: "मजदुर दिवस"
+      2: "राम नवमी",
+      18: "मजदुर दिवस",
+      23: "मातातीर्थ औंसी",
+      24: "किराँत समाज सुधार दिवस",
+      25: "विश्व रेडक्रस दिवस",
+      26: "कानून दिवस"
+    }
+  },
+  {
+    name: "जेठ",
+    year: 2084,
+    days: 32,
+    provisional: true,
+    events: {
+      1: "वृष संक्रान्ति",
+      6: "बुद्ध जयन्ती / उभौली पर्व",
+      8: "जैविक विविधता दिवस",
+      15: "गणतन्त्र दिवस",
+      22: "विश्व वातावरण दिवस",
+      31: "विश्व रक्तदाता दिवस"
+    }
+  },
+  {
+    name: "असार",
+    year: 2084,
+    days: 31,
+    provisional: true,
+    events: {
+      1: "मिथुन संक्रान्ति",
+      6: "योग दिवस",
+      15: "धान दिवस / दहीचिउरा",
+      18: "सहकारी दिवस",
+      29: "भानु जयन्ती"
+    }
+  },
+  {
+    name: "साउन",
+    year: 2084,
+    days: 32,
+    provisional: true,
+    events: {
+      1: "साउने संक्रान्ति",
+      2: "गुरु पूर्णिमा",
+      3: "साउन सोमबार",
+      10: "साउन सोमबार",
+      17: "साउन सोमबार",
+      21: "नाग पञ्चमी",
+      24: "साउन सोमबार",
+      31: "साउन सोमबार",
+      32: "जनै पूर्णिमा / रक्षा बन्धन"
+    }
+  },
+  {
+    name: "भदौ",
+    year: 2084,
+    days: 31,
+    provisional: true,
+    events: {
+      1: "गाईजात्रा",
+      2: "विश्व फोटोग्राफी दिवस",
+      8: "श्रीकृष्ण जन्माष्टमी",
+      14: "कुशे औंसी",
+      17: "हरितालिका तीज",
+      22: "विश्व साक्षरता दिवस",
+      28: "इन्द्रजात्रा"
+    }
+  },
+  {
+    name: "आश्विन",
+    year: 2084,
+    days: 30,
+    provisional: true,
+    events: {
+      3: "संविधान दिवस",
+      4: "विश्व शान्ति दिवस",
+      8: "विश्व फार्मासिस्ट दिवस",
+      10: "विश्व पर्यटन दिवस",
+      13: "घटस्थापना",
+      19: "फूलपाती",
+      20: "महाअष्टमी",
+      21: "महानवमी",
+      22: "विजया दशमी",
+      27: "कोजाग्रत पूर्णिमा"
+    }
+  },
+  {
+    name: "कार्तिक",
+    year: 2084,
+    days: 30,
+    provisional: true,
+    events: {
+      12: "लक्ष्मी पूजा",
+      13: "गोवर्धन पूजा",
+      14: "भाइटीका",
+      18: "छठ पर्व",
+      25: "फाल्गुनन्द जयन्ती",
+      28: "पूर्णिमा / गुरु नानक जयन्ती"
+    }
+  },
+  {
+    name: "मंसिर",
+    year: 2084,
+    days: 30,
+    provisional: true,
+    events: {
+      1: "मंसिर संक्रान्ति",
+      17: "अन्तर्राष्ट्रिय अपाङ्गता दिवस",
+      24: "मानव अधिकार दिवस",
+      27: "उधौली पर्व / योमरी पुन्हि"
+    }
+  },
+  {
+    name: "पुष",
+    year: 2084,
+    days: 29,
+    provisional: true,
+    events: {
+      1: "पुष संक्रान्ति",
+      9: "क्रिसमस डे",
+      15: "तमु ल्होसार",
+      27: "पृथ्वी जयन्ती"
+    }
+  },
+  {
+    name: "माघ",
+    year: 2084,
+    days: 29,
+    provisional: true,
+    events: {
+      1: "माघे संक्रान्ति",
+      10: "अन्तर्राष्ट्रिय शिक्षा दिवस",
+      13: "सोनाम ल्होसार",
+      16: "शहीद दिवस / विश्व कुष्ठरोग दिवस",
+      18: "श्रीपञ्चमी",
+      19: "विश्व सिमसार दिवस",
+      21: "विश्व क्यान्सर दिवस"
+    }
+  },
+  {
+    name: "फागुन",
+    year: 2084,
+    days: 30,
+    provisional: true,
+    events: {
+      7: "प्रजातन्त्र दिवस",
+      11: "महाशिवरात्रि",
+      14: "ग्याल्पो ल्होसार",
+      25: "नारी दिवस",
+      27: "फागु पूर्णिमा",
+      28: "तराई होली"
+    }
+  },
+  {
+    name: "चैत",
+    year: 2084,
+    days: 31,
+    provisional: true,
+    events: {
+      1: "चैत संक्रान्ति",
+      12: "घोडे जात्रा",
+      31: "वर्ष अन्त्य"
     }
   }
 ];
@@ -789,34 +920,12 @@ const horoscopeData = {
   }
 };
 
-const panchangGuidance = [
-  ["Brahma Muhurta", "4:31 AM - 5:15 AM", "Prayer, mantra, study"],
-  ["Abhijit Muhurat", "11:42 AM - 12:34 PM", "Important starts"],
-  ["Vijaya Muhurat", "2:18 PM - 3:10 PM", "Travel, official work"],
-  ["Godhuli Muhurat", "6:21 PM - 6:45 PM", "Puja, family rituals"],
-  ["Amrit Kaal", "8:06 PM - 9:34 PM", "Spiritual work"]
-];
-
-const inauspiciousTimes = [
-  ["Rahu Kaal", "10:21 AM - 12:02 PM"],
-  ["Yamaganda", "3:24 PM - 5:04 PM"],
-  ["Gulika Kaal", "7:00 AM - 8:41 AM"],
-  ["Dur Muhurat", "8:52 AM - 9:44 AM"]
-];
-
-const saitRows = [
-  ["Daily puja", "Brahma Muhurta", "4:31 AM - 5:15 AM", "Best quiet window for japa, study and sankalpa."],
-  ["New work", "Abhijit Muhurat", "11:42 AM - 12:34 PM", "General-purpose shubha window when no specific muhurat is available."],
-  ["Travel", "Vijaya Muhurat", "2:18 PM - 3:10 PM", "Good for departures, paperwork and formal visits."],
-  ["Griha puja", "Godhuli Muhurat", "6:21 PM - 6:45 PM", "Gentle evening window for household rituals."],
-  ["Avoid", "Rahu Kaal", "10:21 AM - 12:02 PM", "Avoid starting new ventures unless unavoidable."]
-];
-
 const saitEventProfiles = {
   purchase: {
     icon: "bag",
     labelEn: "Purchase",
     labelNe: "खरिद",
+    windowKey: "abhijit",
     window: "Abhijit Muhurat",
     windowNe: "अभिजित मुहूर्त",
     preferredWeekdays: [1, 3, 4, 5],
@@ -829,6 +938,7 @@ const saitEventProfiles = {
     icon: "chart",
     labelEn: "Investment",
     labelNe: "लगानी",
+    windowKey: "abhijit",
     window: "Abhijit Muhurat",
     windowNe: "अभिजित मुहूर्त",
     preferredWeekdays: [1, 3, 4, 5],
@@ -841,6 +951,7 @@ const saitEventProfiles = {
     icon: "book",
     labelEn: "Study",
     labelNe: "अध्ययन",
+    windowKey: "brahma",
     window: "Brahma Muhurta",
     windowNe: "ब्रह्म मुहूर्त",
     preferredWeekdays: [0, 1, 3, 4, 5],
@@ -853,6 +964,7 @@ const saitEventProfiles = {
     icon: "route",
     labelEn: "Travel",
     labelNe: "यात्रा",
+    windowKey: "vijaya",
     window: "Vijaya Muhurat",
     windowNe: "विजय मुहूर्त",
     preferredWeekdays: [1, 3, 4, 5, 0],
@@ -865,6 +977,7 @@ const saitEventProfiles = {
     icon: "home",
     labelEn: "Griha puja",
     labelNe: "गृह पूजा",
+    windowKey: "godhuli",
     window: "Godhuli Muhurat",
     windowNe: "गोधूलि मुहूर्त",
     preferredWeekdays: [1, 3, 4, 5],
@@ -959,19 +1072,49 @@ const saitSignalTranslations = {
   "Purva Bhadrapada": "पूर्वभाद्रपदा",
   "Uttara Bhadrapada": "उत्तराभाद्रपदा",
   Revati: "रेवती",
+  Vishkambha: "विष्कम्भ",
+  Priti: "प्रीति",
+  Ayushman: "आयुष्मान",
   Saubhagya: "सौभाग्य",
+  Shobhana: "शोभन",
+  Atiganda: "अतिगण्ड",
   Sukarma: "सुकर्मा",
+  Dhriti: "धृति",
+  Shula: "शूल",
+  Ganda: "गण्ड",
+  Vriddhi: "वृद्धि",
+  Dhruva: "ध्रुव",
+  Vyaghata: "व्याघात",
+  Harshana: "हर्षण",
+  Vajra: "वज्र",
   Siddhi: "सिद्धि",
+  Vyatipata: "व्यतीपात",
+  Variyana: "वरीयान",
+  Parigha: "परिघ",
+  Shiva: "शिव",
+  Siddha: "सिद्ध",
+  Sadhya: "साध्य",
   Shubha: "शुभ",
   Shukla: "शुक्ल",
-  Brahma: "ब्रह्म"
+  Brahma: "ब्रह्म",
+  Indra: "इन्द्र",
+  Vaidhriti: "वैधृति",
+  Bava: "बव",
+  Balava: "बालव",
+  Kaulava: "कौलव",
+  Taitila: "तैतिल",
+  Gara: "गर",
+  Vanija: "वणिज",
+  Vishti: "विष्टि",
+  Shakuni: "शकुनि",
+  Chatushpada: "चतुष्पद",
+  Naga: "नाग",
+  Kimstughna: "किंस्तुघ्न"
 };
 
-const nakshatras = ["अनुराधा", "ज्येष्ठा", "मूल", "पूर्वाषाढा", "उत्तराषाढा", "श्रवण", "धनिष्ठा"];
-const yogas = ["परिधि", "शिव", "सिद्ध", "साध्य", "शुभ", "शुक्ल", "ब्रह्म"];
-const karanas = ["वणिज", "विष्टि", "बव", "बालव", "कौलव", "तैतिल", "गर"];
-const rashis = ["मेष", "वृष", "मिथुन", "कर्कट", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुम्भ", "मीन"];
-const colors = ["Crimson", "Sapphire", "White", "Ruby", "Indigo", "Pearl"];
+const karanaNames = ["Bava", "Balava", "Kaulava", "Taitila", "Gara", "Vanija", "Vishti", "Shakuni", "Chatushpada", "Naga", "Kimstughna"];
+const moonSigns = ["मेष", "वृष", "मिथुन", "कर्कट", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुम्भ", "मीन"];
+
 const bsMonthNames = ["वैशाख", "जेठ", "असार", "साउन", "भदौ", "आश्विन", "कार्तिक", "मंसिर", "पुष", "माघ", "फागुन", "चैत"];
 const converterStartYear = 1975;
 const converterEndYear = 2099;
@@ -1088,6 +1231,8 @@ const translations = {
     skipToContent: "Skip to main content",
     verifiedRangeShort: "Verified: BS 1975 - 2099",
     advisory: "Advisory",
+    calendarProvisionalNotice: "BS 2084 dates are expected dates. The government has not published the 2084 holiday list yet, so festivals, holidays and some BS dates can still move by a day. Eid is not listed because it depends on sighting the moon.",
+    expectedDate: "Expected date",
     calendarReliabilityNotice: "Major 2083 public holidays are aligned with Nepal's Ministry of Home Affairs notice where available. Panchanga and lunar-festival detail is still advisory and should be confirmed with an official patro for religious decisions.",
     panchangNotice: "Panchang values are calculated for Kathmandu and include tithi, nakshatra, yoga, karana, vara, paksha and muhurat windows for planning context. Use an official patro or priest for muhurat, samskar, fasting, and religious decisions.",
     horoscopeNotice: "Advisory Vedic guide. Verify personal decisions with a qualified astrologer.",
@@ -1330,7 +1475,7 @@ const translations = {
     matchedSignals: "Matched signals",
     avoidedSignals: "Avoided signals",
     topMonth: "Top month",
-    saitCorrecting: "We found that the dates on this page did not follow the real tithi and nakshatra, so we have hidden them while we correct them. If you chose a date here, please check it with a priest or an official patro.",
+    saitCorrected: "This page has been corrected. Dates it suggested before 23 December 2026 did not follow the real tithi and nakshatra. If you chose one of them, please check it again.",
     saitNotice: "For marriage, bratabandha, griha prabesh and other sanskar-level decisions, confirm with a family priest or official patro before finalizing.",
     toolPreview: "Tool preview",
     overview: "Overview",
@@ -1338,7 +1483,6 @@ const translations = {
     festival: "Festival",
     rashi: "Rashi",
     luckyColor: "Lucky color",
-    marketNote: "Market note",
     personalNote: "Personal note",
     notePlaceholder: "Add a reminder for this day"
   },
@@ -1394,6 +1538,8 @@ const translations = {
     skipToContent: "मुख्य सामग्रीमा जानुहोस्",
     verifiedRangeShort: "प्रमाणित: वि.सं. १९७५ - २०९९",
     advisory: "सल्लाह",
+    calendarProvisionalNotice: "वि.सं. २०८४ का मितिहरू अनुमानित हुन्। सरकारले २०८४ को बिदा सूची अझै प्रकाशित गरेको छैन, त्यसैले चाडपर्व, बिदा र केही मिति एक दिन तलमाथि हुन सक्छन्। चन्द्रमा देखिएपछि मात्र तय हुने भएकाले ईद समावेश छैन।",
+    expectedDate: "अनुमानित मिति",
     calendarReliabilityNotice: "उपलब्ध ठाउँमा प्रमुख २०८३ सार्वजनिक बिदा नेपाल सरकार गृह मन्त्रालयको सूचनासँग मिलाइएको छ। पञ्चाङ्ग र चन्द्रमाससँग जोडिएका चाडपर्व विवरण सल्लाहात्मक छन्; धार्मिक निर्णयका लागि आधिकारिक पात्रोसँग पुष्टि गर्नुहोस्।",
     panchangNotice: "पञ्चाङ्ग संकेत काठमाडौंका लागि गणना गरिन्छ र तिथि, नक्षत्र, योग, करण, वार, पक्ष र मुहूर्त झ्याल समेट्छ। मुहूर्त, संस्कार, व्रत र धार्मिक निर्णयका लागि आधिकारिक पात्रो वा पुरोहितसँग पुष्टि गर्नुहोस्।",
     horoscopeNotice: "यो वैदिक ज्योतिष मार्गदर्शन सल्लाह मात्र हो। व्यक्तिगत निर्णयका लागि योग्य ज्योतिषीसँग पुष्टि गर्नुहोस्।",
@@ -1636,7 +1782,7 @@ const translations = {
     matchedSignals: "मिलेका संकेत",
     avoidedSignals: "नगर्ने संकेत",
     topMonth: "उत्तम महिना",
-    saitCorrecting: "यस पृष्ठका मितिहरू वास्तविक तिथि र नक्षत्रसँग नमिलेको पाइयो। सच्याउने काम भइरहेकाले ती मिति लुकाइएका छन्। यहाँबाट मिति छान्नुभएको छ भने पुरोहित वा आधिकारिक पात्रोसँग जाँच्नुहोस्।",
+    saitCorrected: "यो पृष्ठ सच्याइएको छ। २०८३ पुष ८ अघि यहाँ सुझाइएका मितिहरू वास्तविक तिथि र नक्षत्रसँग मिल्दैनथे। तीमध्ये कुनै मिति छान्नुभएको छ भने कृपया फेरि जाँच्नुहोस्।",
     saitNotice: "विवाह, ब्रतबन्ध, गृह प्रवेश र अन्य संस्कारका लागि अन्तिम निर्णय गर्नुअघि पारिवारिक पुरोहित वा आधिकारिक पात्रो पुष्टि गर्नुहोस्।",
     toolPreview: "टुल पूर्वावलोकन",
     overview: "सारांश",
@@ -1644,7 +1790,6 @@ const translations = {
     festival: "पर्व",
     rashi: "राशि",
     luckyColor: "शुभ रङ",
-    marketNote: "बजार संकेत",
     personalNote: "व्यक्तिगत नोट",
     notePlaceholder: "यो दिनको लागि रिमाइन्डर थप्नुहोस्"
   }
@@ -1737,7 +1882,16 @@ const eventTranslations = {
   "चैत संक्रान्ति": "Chaitra Sankranti",
   "नारी दिवस": "Women's Day",
   "राम नवमी": "Ram Nawami",
-  "वर्ष अन्त्य": "Year End"
+  "वर्ष अन्त्य": "Year End",
+  "नाग पञ्चमी": "Nag Panchami",
+  "कुशे औंसी": "Kushe Aunsi / Father's Day",
+  "इन्द्रजात्रा": "Indra Jatra",
+  "जितिया पर्व": "Jitiya Parva",
+  "रक्षा बन्धन": "Raksha Bandhan",
+  "धान दिवस": "National Paddy Day",
+  "दहीचिउरा": "Dahi Chiura",
+  "उधौली पर्व": "Udhauli Parva",
+  "योमरी पुन्हि": "Yomari Punhi"
 };
 
 const monthTranslations = {
@@ -1824,6 +1978,10 @@ const termTranslations = {
   "कुम्भ": "Aquarius",
   "मीन": "Pisces"
 };
+
+Object.entries(saitSignalTranslations).forEach(([english, nepali]) => {
+  termTranslations[nepali] = termTranslations[nepali] || english;
+});
 
 const panchangNepaliTerms = {
   Monday: "सोमबार",
@@ -2006,18 +2164,13 @@ const marketLabelTranslations = {
   "लसुन सुकेको नेपाली": "Dry garlic (Nepali)"
 };
 
-const marketSignalTranslations = {
-  "Vegetables softer": "तरकारी नरम",
-  "Gold steady": "सुन स्थिर",
-  "Forex mixed": "विनिमय मिश्रित"
-};
-
 function t(key) {
   return translations[appLanguage][key] || translations.en[key] || key;
 }
 
 function localizeEvent(value) {
-  return appLanguage === "en" ? eventTranslations[value] || value : value;
+  if (appLanguage !== "en" || !value) return value;
+  return eventTranslations[value] || value.split(" / ").map((part) => eventTranslations[part] || part).join(" / ");
 }
 
 function localizeMonthName(value) {
@@ -2083,10 +2236,6 @@ function localizeMarketLabel(label) {
   }
   const normalized = String(label).replace(/\s*\(/g, " (").trim();
   return marketLabelTranslations[normalized] || marketLabelTranslations[label] || label;
-}
-
-function localizeMarketSignal(value) {
-  return appLanguage === "ne" ? marketSignalTranslations[value] || value : value;
 }
 
 function localizeMarketValue(value, label) {
@@ -2752,30 +2901,61 @@ function exportUpcomingEvents() {
       `DTSTART;VALUE=DATE:${toIcsDate(item.date)}`,
       `DTEND;VALUE=DATE:${toIcsDate(end)}`,
       `SUMMARY:${escapeIcsText(localizeEvent(item.title))}`,
-      `DESCRIPTION:${escapeIcsText(`${formatBsDate(item.month, item.day)} · ${formatReadableDate(item.date)}`)}`,
+      `DESCRIPTION:${escapeIcsText(`${formatBsDate(item.month, item.day)} · ${formatReadableDate(item.date)}${item.month.provisional && item.day !== 1 ? ` · ${t("expectedDate")}` : ""}`)}`,
       "END:VEVENT"
     ].join("\r\n");
   }).join("\r\n");
   downloadTextFile("nepal-patro-upcoming-events.ics", `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//BugWhisperer//Nepal Patro//EN\r\nCALSCALE:GREGORIAN\r\n${body}\r\nEND:VCALENDAR\r\n`, "text/calendar");
 }
 
+// Real values at Kathmandu sunrise from data/panchang-days.js, or null outside the calculated range.
+function getPanchangDay(date) {
+  const days = NEPAL_PATRO_PANCHANG_DAYS;
+  const index = Math.round((Date.parse(`${formatDateKey(date)}T00:00:00Z`) - Date.parse(`${days.start}T00:00:00Z`)) / 86400000);
+  if (index < 1 || index >= days.tithi.length) {
+    return null;
+  }
+  const value = (name) => parseInt(days[name][index], 36);
+  return {
+    tithiIndex: value("tithi"),
+    nakshatraIndex: value("nakshatra"),
+    tithi: tithiCycle[value("tithi")],
+    nakshatra: nakshatraCycle[value("nakshatra")],
+    yoga: yogaCycle[value("yoga")],
+    karana: karanaNames[value("karana")],
+    rashi: moonSigns[value("rashi")],
+    sunrise: days.sunrise[index],
+    sunset: days.sunset[index],
+    windows: calculateDayWindows(days.sunrise[index], days.sunset[index], days.sunset[index - 1], date.getDay())
+  };
+}
+
+function formatMinutes(minutes) {
+  const padded = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+  return appLanguage === "ne" ? toNepaliNumber(padded) : padded;
+}
+
+function formatWindow([start, end]) {
+  return `${formatMinutes(start)} - ${formatMinutes(end)}`;
+}
+
 function getDayData(month, day) {
   const date = formatEnglishDate(month, day);
-  const lunarPending = month.year >= 2084;
+  const panchang = getPanchangDay(date);
+  const term = (name) => (panchang ? saitSignalTranslations[panchang[name]] : "");
   return {
     day,
     nepaliDay: toNepaliNumber(day),
     englishDay: date.getDate(),
     englishDate: formatReadableDate(date),
     weekday: date.getDay(),
-    event: lunarPending && day !== 1 ? "" : month.events[day] || "",
-    tithi: lunarPending ? "2084 lunar data pending" : tithis[(day + 16) % tithis.length],
-    nakshatra: nakshatras[day % nakshatras.length],
-    yoga: yogas[(day + 2) % yogas.length],
-    karana: karanas[(day + 4) % karanas.length],
-    rashi: rashis[day % rashis.length],
-    color: colors[day % colors.length],
-    market: day % 3 === 0 ? "Vegetables softer" : day % 2 === 0 ? "Gold steady" : "Forex mixed"
+    event: month.events[day] || "",
+    provisional: Boolean(month.provisional && month.events[day] && day !== 1),
+    tithi: term("tithi"),
+    nakshatra: term("nakshatra"),
+    yoga: term("yoga"),
+    karana: term("karana"),
+    rashi: panchang?.rashi || ""
   };
 }
 
@@ -2864,7 +3044,7 @@ function renderCalendarDayCell(month, day, options = {}) {
     button.append(makeElement("span", "event-chip muted-event", "--"));
   }
 
-  button.append(makeElement("span", "tithi", data.tithi === "2084 lunar data pending" ? (appLanguage === "ne" ? "तिथि पछि अद्यावधिक" : "Tithi pending") : localizeTerm(data.tithi)));
+  button.append(makeElement("span", "tithi", localizeTerm(data.tithi)));
 
   button.addEventListener("click", () => openDayModal(month, data));
   return button;
@@ -2878,13 +3058,8 @@ function renderCalendar() {
     : `${formatBsMonthYear(month)} (${month.englishRange})`;
   monthSubLabel.textContent = "";
   const calendarNotice = document.querySelector("#calendarNotice");
-  const showNotice = month.year >= 2084;
   calendarNotice.hidden = false;
-  calendarNotice.textContent = showNotice
-    ? appLanguage === "ne"
-      ? "वि.सं. २०८४ का चन्द्रमास, तिथि र चाडपर्व सम्बन्धी विवरण आधिकारिक नयाँ पात्रो सार्वजनिक भएपछि अद्यावधिक गरिनेछ।"
-      : "Lunar-calendar festivals, tithi and moon-phase dependent details for BS 2084 will be updated when the official new patro is announced."
-    : t("calendarReliabilityNotice");
+  calendarNotice.textContent = month.provisional ? t("calendarProvisionalNotice") : t("calendarReliabilityNotice");
   monthSelect.value = String(activeMonthIndex);
   monthSelect.setAttribute("aria-label", t("chooseMonth"));
   clearNode(calendarGrid);
@@ -2916,7 +3091,8 @@ function getHolidayTypeLabel(type) {
 }
 
 function getHolidayDetail(title) {
-  return holidayDetails[title] || {
+  const knownPart = title.split(" / ").find((part) => holidayDetails[part]);
+  return holidayDetails[title] || holidayDetails[knownPart] || {
     type: "observance",
     en: "Calendar observance included for planning context. Confirm religious details with an official patro when needed.",
     ne: "योजना सन्दर्भका लागि समावेश गरिएको पात्रो अवसर। आवश्यक परे धार्मिक विवरण आधिकारिक पात्रोसँग पुष्टि गर्नुहोस्।"
@@ -2953,7 +3129,7 @@ function renderMonthlyHolidays(month = months[activeMonthIndex]) {
     top.append(makeElement("strong", "", localizeEvent(item.title)));
     top.append(makeElement("em", `holiday-type holiday-type-${item.detail.type || "observance"}`, getHolidayTypeLabel(item.detail.type)));
     body.append(top);
-    body.append(makeElement("span", "holiday-card-meta", `${formatBsDate(month, item.day)} · ${formatReadableDate(item.date)}`));
+    body.append(makeElement("span", "holiday-card-meta", `${formatBsDate(month, item.day)} · ${formatReadableDate(item.date)}${month.provisional && item.day !== 1 ? ` · ${t("expectedDate")}` : ""}`));
     body.append(makeElement("span", "holiday-card-detail", appLanguage === "ne" ? item.detail.ne : item.detail.en));
     card.append(dateBadge, body);
     card.addEventListener("click", () => openDayModal(month, getDayData(month, item.day)));
@@ -3609,11 +3785,46 @@ function renderMiniList(targetId, rows) {
   });
 }
 
+// Today's values from the bundled calculation, for when the live reference is missing or from another day.
+function getLocalPanchangReference() {
+  const today = getPanchangDay(new Date(`${getTodayKey()}T00:00:00`));
+  if (!today) {
+    return null;
+  }
+  const { windows } = today;
+  return {
+    date: getTodayKey(),
+    updatedAt: getTodayKey(),
+    tithiLine: localizeSaitLabel(today.tithi),
+    note: t("panchangAuthorityNote"),
+    sourceUrl: "https://www.npmjs.com/package/panchang-ts",
+    components: {
+      nakshatra: localizeSaitLabel(today.nakshatra),
+      yoga: localizeSaitLabel(today.yoga),
+      karana: localizeSaitLabel(today.karana),
+      vara: new Date(`${getTodayKey()}T00:00:00`).toLocaleDateString("en-US", { weekday: "long" }),
+      paksha: today.tithiIndex < 15 ? "Shukla" : "Krishna"
+    },
+    timings: {
+      sunrise: formatMinutes(today.sunrise),
+      sunset: formatMinutes(today.sunset),
+      brahmaMuhurta: formatWindow(windows.brahma),
+      abhijitMuhurta: formatWindow(windows.abhijit),
+      vijayaMuhurta: formatWindow(windows.vijaya),
+      godhuliMuhurta: formatWindow(windows.godhuli),
+      rahuKalam: formatWindow(windows.rahu),
+      yamaganda: formatWindow(windows.yamaganda),
+      gulikaKalam: formatWindow(windows.gulika)
+    }
+  };
+}
+
 function renderPanchangDetails() {
   const health = dailyDataSnapshot?.sourceHealth?.panchang;
-  const components = panchangReference?.components || {};
-  if (panchangReference?.tithiLine) {
-    document.querySelector("#todayTithi").textContent = appLanguage === "ne" ? panchangReference.tithiLine : localizeNepaliDateText(panchangReference.tithiLine);
+  const reference = panchangReference?.date === getTodayKey() ? panchangReference : getLocalPanchangReference() || panchangReference;
+  const components = reference?.components || {};
+  if (reference?.tithiLine) {
+    document.querySelector("#todayTithi").textContent = appLanguage === "ne" ? reference.tithiLine : localizeNepaliDateText(reference.tithiLine);
   }
   if (components.nakshatra) {
     document.querySelector("#todayNakshatra").textContent = appLanguage === "ne" ? components.nakshatra : localizeTerm(components.nakshatra);
@@ -3630,7 +3841,7 @@ function renderPanchangDetails() {
   if (components.paksha) {
     document.querySelector("#todayPaksha").textContent = localizePanchangTerm(components.paksha);
   }
-  const timings = panchangReference?.timings || {};
+  const timings = reference?.timings || {};
   if (timings.abhijitMuhurta) {
     document.querySelector("#todayGoodTime").textContent = timings.abhijitMuhurta;
   }
@@ -3647,9 +3858,9 @@ function renderPanchangDetails() {
     {
       label: t("liveReference"),
       title: health?.status === "live" ? t("sourceLive") : t("sourceFallback"),
-      note: panchangReference?.note || t("panchangAuthorityNote"),
+      note: reference?.note || t("panchangAuthorityNote"),
       status: health?.status || "fallback",
-      url: panchangReference?.sourceUrl || "https://www.hamropatro.com/rashifal"
+      url: reference?.sourceUrl || "https://www.hamropatro.com/rashifal"
     },
     {
       label: t("officialAuthority"),
@@ -3670,8 +3881,8 @@ function renderPanchangDetails() {
     ["Godhuli Muhurat", timings.godhuliMuhurta, "Puja, family rituals"],
     ["Amrit Kaal", timings.amritKala, "Spiritual work"]
   ].filter((row) => row[1]);
-  renderMiniList("#inauspiciousTimes", avoidRows.length ? avoidRows : inauspiciousTimes);
-  renderMiniList("#dailyGuidance", guidanceRows.length ? guidanceRows : panchangGuidance);
+  renderMiniList("#inauspiciousTimes", avoidRows);
+  renderMiniList("#dailyGuidance", guidanceRows);
   renderMiniList("#panchangCoverageList", [
     [t("panchangFiveLimbs"), t("panchang"), t("panchangFiveLimbsNote")],
     [t("panchangTimeWindows"), t("dailyGuidance"), t("panchangTimeWindowsNote")],
@@ -3683,23 +3894,25 @@ function getSaitAvoidOptions() {
   return Array.from(document.querySelectorAll("[data-sait-avoid]:checked")).map((input) => input.dataset.saitAvoid);
 }
 
-function getCycleIndex(date, cycleLength, offset = 0) {
-  const diff = Math.floor((date - converterAnchor.adDate) / 86400000);
-  return ((diff + offset) % cycleLength + cycleLength) % cycleLength;
-}
-
 function getSaitSignalForDate(date) {
-  const tithiIndex = getCycleIndex(date, tithiCycle.length, 3);
-  const nakshatraIndex = getCycleIndex(date, nakshatraCycle.length, 11);
-  const yogaIndex = getCycleIndex(date, yogaCycle.length, 7);
+  const panchang = getPanchangDay(date);
+  if (!panchang) {
+    return null;
+  }
+  const isNewMoon = panchang.tithiIndex === 29;
   return {
     weekday: date.getDay(),
-    tithiNumber: (tithiIndex % 15) + 1,
-    tithiName: tithiCycle[tithiIndex],
-    nakshatraNumber: nakshatraIndex + 1,
-    nakshatraName: nakshatraCycle[nakshatraIndex],
-    yogaName: yogaCycle[yogaIndex]
+    tithiNumber: isNewMoon ? 30 : (panchang.tithiIndex % 15) + 1,
+    tithiName: panchang.tithi,
+    nakshatraNumber: panchang.nakshatraIndex + 1,
+    nakshatraName: panchang.nakshatra,
+    yogaName: panchang.yoga,
+    windows: panchang.windows
   };
+}
+
+function windowsOverlap(first, second) {
+  return first[0] < second[1] && second[0] < first[1];
 }
 
 function localizeSaitLabel(value) {
@@ -3725,6 +3938,9 @@ function formatSaitAdDate(date) {
 
 function scoreSaitDate(date, profile, avoidOptions) {
   const signal = getSaitSignalForDate(date);
+  if (!signal) {
+    return null;
+  }
   const matched = [];
   const avoided = [];
   let score = 48;
@@ -3755,7 +3971,10 @@ function scoreSaitDate(date, profile, avoidOptions) {
   }
   ["rahu", "yamaganda", "gulika"].forEach((key) => {
     if (avoidOptions.includes(key)) {
-      avoided.push(avoidLabels[key][appLanguage]);
+      avoided.push(`${avoidLabels[key][appLanguage]} ${formatWindow(signal.windows[key])}`);
+      if (windowsOverlap(signal.windows[key], signal.windows[profile.windowKey])) {
+        score -= 24;
+      }
     }
   });
 
@@ -3783,7 +4002,7 @@ function getSaitRecommendations() {
   const horizon = Number(horizonInput.value || 60);
   const avoidOptions = getSaitAvoidOptions();
   return Array.from({ length: horizon }, (_, index) => scoreSaitDate(addDays(start, index), profile, avoidOptions))
-    .filter((item) => item.score >= 66)
+    .filter((item) => item && item.score >= 66)
     .sort((a, b) => b.score - a.score || a.date - b.date)
     .slice(0, 12);
 }
@@ -3807,7 +4026,8 @@ function renderSaitPlanner() {
 
   const profileName = appLanguage === "ne" ? profile.labelNe : profile.labelEn;
   summary.append(makeElement("strong", "", t("strongestUpcoming")));
-  summary.append(makeElement("span", "", `${profileName} · ${t("recommendedWindow")}: ${appLanguage === "ne" ? profile.windowNe : profile.window}`));
+  const windowName = appLanguage === "ne" ? profile.windowNe : profile.window;
+  summary.append(makeElement("span", "", `${profileName} · ${t("recommendedWindow")}: ${windowName}`));
 
   if (!recommendations.length) {
     results.append(makeElement("div", "wide-empty", t("noSaitMatches")));
@@ -3824,7 +4044,7 @@ function renderSaitPlanner() {
     meta.append(text);
     card.append(meta);
     card.append(makeElement("p", "sait-score", `${getSaitRating(item.score)} · ${item.score}/100`));
-    card.append(makeElement("small", "", `${t("recommendedWindow")}: ${appLanguage === "ne" ? profile.windowNe : profile.window}`));
+    card.append(makeElement("small", "", `${t("recommendedWindow")}: ${windowName} ${formatWindow(item.signal.windows[profile.windowKey])}`));
     const matched = item.matched.slice(0, 3).join(" · ") || (appLanguage === "ne" ? profile.focusNe : profile.focusEn);
     card.append(makeElement("small", "", `${t("matchedSignals")}: ${matched}`));
     if (item.avoided.length) {
@@ -3859,14 +4079,25 @@ function renderShubhaSait() {
   const container = document.querySelector("#saitRows");
   clearNode(container);
   renderSaitPlanner();
-  saitRows.forEach(([category, title, time, note]) => {
+  const today = getPanchangDay(new Date(`${getTodayKey()}T00:00:00`));
+  if (!today) {
+    return;
+  }
+  [
+    ["Daily puja", "Brahma Muhurta", "brahma", "Best quiet window for japa, study and sankalpa."],
+    ["New work", "Abhijit Muhurat", "abhijit", "General-purpose shubha window when no specific muhurat is available."],
+    ["Travel", "Vijaya Muhurat", "vijaya", "Good for departures, paperwork and formal visits."],
+    ["Griha puja", "Godhuli Muhurat", "godhuli", "Gentle evening window for household rituals."],
+    ["Avoid", "Rahu Kaal", "rahu", "Avoid starting new ventures unless unavoidable."]
+  ].forEach(([category, title, key, note]) => {
     const card = makeElement("article", "sait-card");
     card.append(makeElement("span", "eyebrow", category));
     card.append(makeElement("strong", "", title));
-    card.append(makeElement("p", "", time));
+    card.append(makeElement("p", "", formatWindow(today.windows[key])));
     card.append(makeElement("small", "", note));
     container.append(card);
   });
+  document.querySelector("#saitInsightValue").textContent = formatMinutes(today.windows.abhijit[0]);
 }
 
 function renderEvents() {
@@ -3883,7 +4114,7 @@ function renderEvents() {
     button.dataset.eventDay = String(item.day);
     const textWrap = document.createElement("span");
     textWrap.append(makeElement("strong", "", localizeEvent(item.title)));
-    textWrap.append(makeElement("span", "", `${data.englishDate} · ${formatCountdown(getDaysUntil(item.date))}`));
+    textWrap.append(makeElement("span", "", `${data.englishDate} · ${formatCountdown(getDaysUntil(item.date))}${data.provisional ? ` · ${t("expectedDate")}` : ""}`));
     button.append(textWrap);
     button.append(makeElement("span", "event-date", calendarMode === "ad" ? formatCompactAdDate(formatEnglishDate(item.month, item.day)) : formatBsDate(item.month, item.day)));
     eventList.append(button);
@@ -4036,15 +4267,13 @@ function openDayModal(month, data) {
     ? formatBsDate(month, data.day)
     : data.englishDate;
   document.querySelector("#modalRashi").textContent = localizeTerm(data.rashi);
-  document.querySelector("#modalColor").textContent = data.color;
-  document.querySelector("#modalMarket").textContent = localizeMarketSignal(data.market);
   document.querySelector("#modalTithi").textContent = localizeTerm(data.tithi);
   document.querySelector("#modalNakshatra").textContent = localizeTerm(data.nakshatra);
   document.querySelector("#modalYoga").textContent = localizeTerm(data.yoga);
   document.querySelector("#modalKarana").textContent = localizeTerm(data.karana);
   document.querySelector("#modalFestival").textContent = data.event ? localizeEvent(data.event) : t("noFestival");
   document.querySelector("#modalNote").textContent = data.event
-    ? `${localizeEvent(data.event)} ${t("eventNote")}`
+    ? `${localizeEvent(data.event)} ${data.provisional ? `(${t("expectedDate")}) ` : ""}${t("eventNote")}`
     : t("cleanDayNote");
   noteBox.value = localStorage.getItem(`note:${activeDay}`) || "";
   document.querySelector("#saveNote").textContent = t("saveNote");
@@ -4121,9 +4350,6 @@ function updateLanguage() {
   document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
     node.setAttribute("placeholder", t(node.dataset.i18nPlaceholder));
   });
-  document.querySelector("#todayTithi").textContent = localizeTerm("कृष्ण चतुर्थी");
-  document.querySelector("#todayNakshatra").textContent = localizeTerm("अनुराधा");
-  document.querySelector("#todayYoga").textContent = localizeTerm("परिधि");
   document.querySelector("#nextEventTitle").textContent = localizeEvent("किराँत समाज सुधार दिवस");
   document.querySelector("#saveNote").textContent = t("saveNote");
   renderDateConverterPage();

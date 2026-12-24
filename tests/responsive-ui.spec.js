@@ -135,9 +135,35 @@ test("loan and land calculators show correct results", async ({ page }) => {
   await expect(page.locator("#loan-calculator")).toContainText(/NPR [1-9]/);
 });
 
-test("unreliable auspicious dates stay hidden behind a notice", async ({ page }) => {
+test("calendar, day details and auspicious dates use calculated panchang", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.clock.setFixedTime(new Date("2026-12-23T08:00:00Z"));
+  await page.goto("/#calendar");
+  const today = page.locator("#calendarGrid .today");
+  await expect(today.locator(".tithi")).toHaveText("Shukla Chaturdashi");
+  await today.click();
+  await expect(page.locator("#modalRashi")).toHaveText("Taurus");
+  await page.locator("[data-tab='panchang']").click();
+  await expect(page.locator("#modalNakshatra")).toHaveText("Rohini");
+  await expect(page.locator("#modalYoga")).toHaveText("Shubha");
+  await page.locator("#closeModal").click();
+
   await page.goto("/#shubha-sait");
   await expect(page.locator("#saitCorrectionNotice")).toBeVisible();
-  await expect(page.locator(".sait-planner-panel")).toBeHidden();
-  await expect(page.locator("#saitRows")).toBeHidden();
+  await expect(page.locator(".sait-result-card").first()).toContainText(/\d{2}:\d{2} - \d{2}:\d{2}/);
+  await expect(page.locator("#saitRows")).toContainText("Rahu Kaal");
+  expect(errors).toEqual([]);
+});
+
+test("BS 2084 shows a full year of expected events", async ({ page }) => {
+  await page.goto("/#calendar");
+  const months = page.locator("#monthSelect option");
+  await expect(months).toHaveCount(24);
+  await page.locator("#monthSelect").selectOption("17");
+  await expect(page.locator("#calendarNotice")).toContainText("expected dates");
+  await expect(page.locator("#calendarGrid")).toContainText("Vijaya Dashami");
+  await expect(page.locator("#monthlyHolidayList")).toContainText("Expected date");
+  await page.locator("#monthSelect").selectOption("23");
+  await expect(page.locator("#calendarGrid [role='gridcell']:not(.outside-month)")).toHaveCount(31);
 });

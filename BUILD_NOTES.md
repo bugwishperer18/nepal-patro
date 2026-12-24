@@ -12,8 +12,8 @@ Nepal Patro is a modern Nepali calendar and daily utility app built as a static 
 
 - Calendar homepage with BS/AD toggle.
 - English/Nepali language toggle across the site.
-- Month picker covering BS 2083 calendar views plus the first BS 2084 month available in the calendar.
-- Clickable day detail modal with festival, panchang, rashi, market signal, and saved personal notes.
+- Month picker covering all of BS 2083 and BS 2084, with 2084 marked as expected.
+- Clickable day detail modal with festival, calculated panchang, moon sign, and saved personal notes.
 - Dedicated top-level pages:
   - Calendar
   - Events
@@ -208,8 +208,8 @@ env ELECTRON_BUILDER_CACHE="$PWD/.cache/electron-builder" npm run dist:mac
 Expected artifacts:
 
 ```text
-dist/Nepal-Patro-1.0.3-arm64.dmg
-dist/Nepal-Patro-1.0.3-x64.dmg
+dist/Nepal-Patro-1.0.4-arm64.dmg
+dist/Nepal-Patro-1.0.4-x64.dmg
 ```
 
 The current Electron 44 package requires macOS 13 Ventura or later. It is unsigned and not notarized. Apple Developer signing and notarization should be added before public macOS distribution outside personal testing.
