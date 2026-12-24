@@ -16,6 +16,8 @@ import android.view.WindowInsets
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import com.bugwhisperer.nepalpatro.widget.Art
@@ -67,6 +69,26 @@ class WidgetsActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 28) title.isAccessibilityHeading = true
         words(say("Stretch any of them after you add it, and it fills the space. They update every hour. To save battery, your phone may do it a little later.",
             "राखेपछि तन्काएर ठूलो वा सानो बनाउनुहोस्। विजेट हरेक घण्टा अद्यावधिक हुन्छ। ब्याट्री जोगाउन फोनले केही ढिलो गर्न सक्छ।"), 16f, colors.quiet, art.body, 8)
+
+        val looks = listOf(null to say("Same as phone", "फोनजस्तै"), "light" to say("Light", "लाइट"), "dark" to say("Dark", "डार्क"))
+        val lookTitle = words(say("Widget colours", "विजेटको रङ"), 22f, colors.ink, art.display, 28)
+        if (Build.VERSION.SDK_INT >= 28) lookTitle.isAccessibilityHeading = true
+        val choice = RadioGroup(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val buttons = looks.map { (look, name) ->
+            RadioButton(this).apply {
+                id = View.generateViewId()
+                text = name
+                textSize = 16f
+                typeface = art.body
+                setTextColor(colors.ink)
+                buttonTintList = ColorStateList.valueOf(colors.ink)
+                minHeight = dp(48)
+                isSaveEnabled = false
+                choice.addView(this, RadioGroup.LayoutParams(0, WRAP_CONTENT, if (look == null) 1.6f else 1f))
+            }
+        }
+        choice.check(buttons[looks.indexOfFirst { it.first == settings.widgetTheme }].id)
+        list.addView(choice, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) })
 
         val manager = getSystemService(AppWidgetManager::class.java)
         val canPin = manager?.isRequestPinAppWidgetSupported == true
@@ -124,13 +146,23 @@ class WidgetsActivity : Activity() {
         }
 
         val app = applicationContext
-        Widgets.worker.execute {
+        fun draw() = Widgets.worker.execute {
             val scene = Widgets.scene(app)
+            val darkWidgets = Settings(app).widgetTheme?.let { it == "dark" } ?: night
             for ((item, view) in pictures) {
-                val made = runCatching { render(item.face, scene, art, dark, item.w.toFloat(), item.h.toFloat(), density) }.getOrNull() ?: continue
+                val made = runCatching { render(item.face, scene, art, darkWidgets, item.w.toFloat(), item.h.toFloat(), density) }.getOrNull() ?: continue
                 runOnUiThread { view.setImageBitmap(made) }
             }
             Art.release()
+        }
+        draw()
+        // A tap on the button that is already picked counts too: it keeps that look when the pages change theirs.
+        buttons.forEachIndexed { index, button ->
+            button.setOnClickListener {
+                settings.saveWidgetTheme(looks[index].first)
+                draw()
+                Widgets.worker.execute { runCatching { Widgets.redraw(app) } }
+            }
         }
     }
 }

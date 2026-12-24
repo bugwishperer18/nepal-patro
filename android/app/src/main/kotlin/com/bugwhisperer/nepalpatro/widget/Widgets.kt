@@ -158,7 +158,7 @@ object Widgets {
 
     private fun view(context: Context, id: Int, face: Face, scene: Scene, w: Int, h: Int, share: Int): RemoteViews {
         val metrics = context.resources.displayMetrics
-        val theme = Settings(context).theme
+        val theme = Settings(context).widgetTheme
         val looks = if (theme == null) 2 else 1
         // Android refuses a widget whose pictures take more than one and a half screens of memory.
         val room = metrics.widthPixels.toFloat() * metrics.heightPixels * 1.1f / (looks * share)
