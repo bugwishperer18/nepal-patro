@@ -2,8 +2,9 @@
 import {K,C,at,temple,shikhara,house,tree} from './folk.mjs';
 import {hills,peak,birds} from './scenes.mjs';
 import {yak,rhino,cow,palm,taraiHouse,janaki,stupa,prayer,kite} from './nature.mjs';
+import {pages} from './pages.mjs';
 const G=206;
-export const spots={
+export const spots={...pages,
 // The country from Sagarmatha on the left to the Tarai on the right, for the foot of every page.
 skyline:{w:1600,h:220,k:.42,draw:()=>{
  let s=peak(`M-20 ${G}V128L52 92L104 116L176 34L196 14L222 46L262 78L306 58L356 104L420 82L492 132L560 118L640 164V${G}Z`,'#e6edf8')+C(`M196 14L222 46L262 78L250 120L214 78L190 112ZM306 58L356 104L346 140L314 104ZM52 92L104 116L92 146L60 122Z`,'#9db4dc',.8)+K('M196 14L190 112M306 58L314 104M204 34l14 12M206 52l24 16M208 70l30 18',1);

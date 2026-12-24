@@ -8,7 +8,7 @@ const {chromium}=createRequire(import.meta.url)('@playwright/test');
 const here=path.dirname(fileURLToPath(import.meta.url)),out=path.join(here,'../../art'),tmp=fs.mkdtempSync('/tmp/patro-art-');
 const only=process.argv.slice(2),jobs=[];
 Object.entries({...scenes,...months}).forEach(([n,draw],i)=>jobs.push({n:`month-${n}`,svg:()=>painting(draw,i+3),w:1360,h:600,kind:'month'}));
-Object.entries(spots).forEach(([n,s])=>jobs.push({n,svg:()=>spot(s.draw,s.w,s.h,s.k,s.vb),w:s.w,h:s.h,kind:'spot'}));
+Object.entries(spots).forEach(([n,s])=>jobs.push({n,svg:()=>spot(s.draw,s.w,s.h,s.k,s.vb,s.fade),w:s.w,h:s.h,kind:'spot'}));
 const browser=await chromium.launch(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{});
 const queue=jobs.filter(j=>!only.length||only.some(o=>j.n===o||(o.endsWith('*')&&j.n.startsWith(o.slice(0,-1)))));
 const work=async()=>{const page=await browser.newPage({deviceScaleFactor:2});

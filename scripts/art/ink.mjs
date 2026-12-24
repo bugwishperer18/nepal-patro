@@ -15,5 +15,5 @@ export function painting(draw,seed=5,W=1360,H=600){const[wash,k]=passes(draw),[w
 <g mask="url(#v)"><g filter="url(#wc)" transform="translate(3 4)" opacity=".94">${w}</g></g><g filter="url(#wf)" transform="translate(3 4)" opacity=".94">${front}</g>${sp}<g style="mix-blend-mode:multiply" mask="url(#v2)"><g filter="url(#ik)">${k}</g></g>`)}
 
 // A small drawing on its own. k sets how coarse the paint and line wobble are.
-export function spot(draw,W,H,k=.5,vb){const[w,i]=passes(draw);
- return svg(W,H,`<defs>${filters(k,.8)}</defs><g filter="url(#wc)" transform="translate(${2.4*k} ${3*k})" opacity=".94">${w}</g><g style="mix-blend-mode:multiply"><g filter="url(#ik)">${i}</g></g>`,vb)}
+export function spot(draw,W,H,k=.5,vb,fade){const[w,i]=passes(draw);
+ return svg(W,H,`<defs>${filters(k,.8)}<filter id="soft"><feGaussianBlur stdDeviation="9"/></filter><mask id="f"><rect x="22" y="-20" width="${W-44}" height="${H+4}" rx="40" fill="#fff" filter="url(#soft)"/></mask></defs><g${fade?' mask="url(#f)"':''}><g filter="url(#wc)" transform="translate(${2.4*k} ${3*k})" opacity=".94">${w}</g><g style="mix-blend-mode:multiply"><g filter="url(#ik)">${i}</g></g></g>`,vb)}

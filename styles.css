@@ -110,12 +110,30 @@ label > span { display: block; color: var(--quiet); }
 .page { display: none; scroll-margin-top: 200px; }
 .page.active { display: block; }
 .page-panel { padding: 32px var(--edge) 72px; }
-.page-hero { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 24px; margin-bottom: 28px; }
-.page-hero > div { flex: 1 1 340px; }
+.page-hero { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; margin-bottom: 28px; }
+.drawing { flex: none; width: 88px; height: auto; }
+.sky-strip svg { display: block; width: 100%; font: 400 1rem/1 var(--body); }
+.sky-strip text { fill: var(--ink); }
+.sky-wash { fill: var(--band); }
+.sky-path { fill: none; stroke: var(--field); stroke-width: 1.6; stroke-dasharray: 2 8; stroke-linecap: round; }
+.sky-line, .sky-sun, .sky-moon, .sky-hills { stroke: #2a2433; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sky-line { stroke: var(--ink); }
+.sky-sun { fill: #edb63a; }
+.sky-moon { fill: #8f98bd; }
+.sky-moonlight { fill: #fdf3d3; }
+.sky-hills { fill: #9dbb7c; }
+@media (min-width: 721px) {
+  .page-hero:has(.page-art, .sky-strip) { min-height: 224px; position: relative; padding-right: 440px; }
+  .page-art, .sky-strip { position: absolute; right: 0; bottom: 0; width: 414px; }
+  .rashi-art { width: 200px; }
+}
+/* Ink lines need a pale edge on night-blue paper, like a drawing cut out and pasted down. */
+[data-theme="dark"] :is(.page-art, .drawing) { filter: drop-shadow(0 0 1px #f0eadf) drop-shadow(0 0 1px #f0eadf); }
 .last-updated, .section-badge, .subtle-copy { color: var(--quiet); }
 .notice-banner, .calendar-note { max-width: 78ch; color: var(--quiet); }
 .notice-banner { margin-bottom: 28px; padding-left: 16px; border-left: 2px solid var(--red); }
 .saved-price-note { display: inline-block; margin-left: 10px; padding: 0 10px; background: var(--wash); color: var(--ink); border-radius: var(--cut); }
+.wide-empty .drawing { width: 220px; }
 .empty-state, .wide-empty { grid-column: 1 / -1; color: var(--quiet); max-width: 48ch; }
 
 /* Calendar: today and the month's painting */
@@ -193,14 +211,16 @@ label > span { display: block; color: var(--quiet); }
 /* Lists, tables and forms on the other pages */
 .event-row, .tool-link, .price-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; width: 100%; min-height: 64px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .tool-link { justify-content: start; }
-.event-row > span:first-child, .tool-link > span { display: grid; }
+.event-row > span:not(.event-date), .tool-link > span { display: grid; }
+.event-date { margin-left: auto; }
 .event-row strong, .tool-link strong { font-size: 1.1875rem; }
-.event-row span span, .tool-link span span, .tool-category { color: var(--quiet); font-style: normal; }
+.event-row span span, .tool-link span span { color: var(--quiet); }
+.event-row .event-countdown { color: var(--ink); }
+.event-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); column-gap: 56px; }
 .event-row:hover strong, .tool-link:hover strong { color: var(--red); }
 .event-date { color: var(--red); font: 400 1.25rem/1.4 var(--display); white-space: nowrap; }
 .tool-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
-.tool-icon, .tool-affordance, .tool-category, .produce-icon, .sait-icon, .fuel-icon { display: none; }
-.share-tool-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; padding: 22px 24px; background: var(--band); }
+.share-tool-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 40px; padding: 22px 24px; background: var(--band); }
 .share-actions, .finance-profile-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .table-shell { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -221,7 +241,7 @@ td > strong { display: block; }
 .fuel-card p { font: 400 2.25rem/1.4 var(--display); }
 .fuel-card small { color: var(--quiet); }
 
-.source-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px 48px; margin-bottom: 28px; padding: 20px 24px; background: var(--band); }
+.source-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 48px; margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--quiet); font-size: 0.9375rem; }
 .source-card p, .eyebrow { color: var(--quiet); }
 .eyebrow { display: block; }
 .source-link { display: inline-block; padding-block: 8px; }
@@ -371,7 +391,12 @@ td > strong { display: block; }
   .year-paintings { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
   .year-painting span { display: none; }
   .loan-kpi-strip, .loan-compare-grid { grid-template-columns: minmax(0, 1fr); }
-  .event-row { flex-wrap: wrap; }
+  .page-art { order: -1; width: min(300px, 86%); }
+  .rashi-art { width: 150px; }
+  .sky-strip { width: 100%; }
+  .drawing { width: 68px; }
+  .event-row { gap: 8px 14px; }
+  .event-date { font-size: 1.0625rem; white-space: normal; text-align: end; max-width: 84px; }
   .day-modal, .tool-modal, .command-palette { padding: 20px; }
 }
 

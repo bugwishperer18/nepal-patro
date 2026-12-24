@@ -174,10 +174,10 @@
         <section class="page page-panel" id="events" data-page="events" tabindex="-1">
           <div class="page-hero">
             <div>
-              <h1 data-i18n="nextDates">Next dates</h1>
+              <h1 data-i18n="nextDates">Upcoming festivals</h1>
             </div>
-            <span class="section-badge" id="eventCountBadge">5</span>
             <button class="secondary-button" type="button" id="exportEventsButton" data-i18n="exportCalendar">Export calendar</button>
+            <img class="page-art" src="art/page-events.webp" width="960" height="520" alt="" loading="lazy">
           </div>
           <div class="event-list page-list" id="eventList"></div>
         </section>
@@ -185,10 +185,11 @@
         <section class="page page-panel" id="tools" data-page="tools" tabindex="-1">
           <div class="page-hero">
             <div>
-              <h1 data-i18n="dailyUtilities">Daily utilities</h1>
+              <h1 data-i18n="dailyUtilities">Tools</h1>
             </div>
-            <span class="section-badge" id="toolCountBadge">9</span>
+            <img class="page-art" src="art/page-tools.webp" width="960" height="520" alt="" loading="lazy">
           </div>
+          <div class="tool-list page-grid" id="toolList"></div>
           <section class="share-tool-strip" aria-labelledby="shareToolTitle">
             <div>
               <h2 id="shareToolTitle" data-i18n="shareNepalPatro">Share Nepal Patro</h2>
@@ -199,16 +200,16 @@
               <button class="secondary-button" type="button" id="shareAppButton" data-i18n="shareTool">Share</button>
             </div>
           </section>
-          <div class="tool-list page-grid" id="toolList"></div>
         </section>
 
         <section class="page page-panel" id="rates" data-page="rates" tabindex="-1">
           <div class="page-hero">
             <div>
-              <h1 data-i18n="forexSnapshot">NRB Forex Snapshot</h1>
+              <h1 data-i18n="forexSnapshot">Exchange rates</h1>
             </div>
             <span class="section-badge" id="forexUpdatedBadge">Updated May 8</span>
             <button class="secondary-button" type="button" data-refresh-button data-i18n="refreshData">Refresh</button>
+            <img class="page-art" src="art/page-rates.webp" width="960" height="520" alt="" loading="lazy">
           </div>
           <div class="table-shell">
             <table class="forex-table" aria-label="NRB forex buy and sell rates">
@@ -228,11 +229,11 @@
         <section class="page page-panel" id="gold-silver" data-page="gold-silver" tabindex="-1">
           <div class="page-hero price-page-hero">
             <div>
-              <h1 data-i18n="goldSilverPrice">Gold / Silver Price</h1>
+              <h1 data-i18n="goldSilverPrice">Gold and silver prices</h1>
               <p class="last-updated" id="goldUpdatedText">Last updated: Thursday, May 07, 2026 - 10:45 AM</p>
             </div>
-            <span class="section-badge" data-i18n="nepaliRupees">NPR</span>
             <button class="secondary-button" type="button" data-refresh-button data-i18n="refreshData">Refresh</button>
+            <img class="page-art" src="art/page-gold.webp" width="960" height="520" alt="" loading="lazy">
           </div>
           <div class="price-table" id="goldSilverRows" aria-label="Gold and silver prices"></div>
         </section>
@@ -240,10 +241,11 @@
         <section class="page page-panel" id="market" data-page="market" tabindex="-1">
           <div class="page-hero">
             <div>
-              <h1 data-i18n="vegetableFruitRates">Vegetable and Fruit wholesale rates</h1>
+              <h1 data-i18n="vegetableFruitRates">Wholesale vegetable and fruit prices</h1>
               <p class="last-updated" id="marketUpdatedText">Last updated: Baisakh 24, 2083</p>
             </div>
             <button class="secondary-button" type="button" data-refresh-button data-i18n="refreshData">Refresh</button>
+            <img class="page-art" src="art/page-market.webp" width="960" height="520" alt="" loading="lazy">
           </div>
           <div class="market-toolbar">
             <label class="visually-hidden" for="marketSearch" data-i18n="searchMarket">Search market rates</label>
@@ -256,10 +258,11 @@
         <section class="page page-panel" id="fuel" data-page="fuel" tabindex="-1">
           <div class="page-hero">
             <div>
-              <h1 data-i18n="fuelPricesTitle">Fuel Prices</h1>
+              <h1 data-i18n="fuelPricesTitle">Fuel prices</h1>
               <p class="last-updated" id="fuelUpdatedText">Last updated: 2026-05-08</p>
             </div>
             <button class="secondary-button" type="button" data-refresh-button data-i18n="refreshData">Refresh</button>
+            <img class="page-art" src="art/page-fuel.webp" width="960" height="520" alt="" loading="lazy">
           </div>
           <div class="fuel-grid" id="fuelRows"></div>
         </section>
@@ -267,13 +270,13 @@
         <section class="page page-panel" id="horoscope" data-page="horoscope" tabindex="-1">
           <div class="page-hero">
             <div>
-              <h1 data-i18n="nepaliHoroscope">Nepali Horoscope for the month</h1>
+              <h1 data-i18n="nepaliHoroscope">Rashifal</h1>
               <p class="last-updated" id="horoscopeUpdatedText" data-i18n="horoscopeNotice">Advisory Vedic guide. Verify personal decisions with a qualified astrologer.</p>
             </div>
             <span class="section-badge" data-i18n="advisory">Advisory</span>
             <button class="secondary-button" type="button" data-refresh-button data-i18n="refreshData">Refresh</button>
+            <img class="page-art" src="art/page-horoscope.webp" width="960" height="520" alt="" loading="lazy">
           </div>
-          <div class="source-panel" id="horoscopeSourcePanel" aria-label="Horoscope source status"></div>
           <div class="horoscope-toolbar" aria-label="Horoscope view">
             <button class="active" type="button" data-horoscope-period="daily" data-i18n="dailyHoroscope">Daily</button>
             <button type="button" data-horoscope-period="weekly" data-i18n="weeklyHoroscope">Weekly</button>
@@ -281,6 +284,7 @@
             <button type="button" data-horoscope-period="yearly" data-i18n="yearlyHoroscope">Yearly</button>
           </div>
           <div class="horoscope-grid" id="horoscopeGrid"></div>
+          <div class="source-panel" id="horoscopeSourcePanel" aria-label="Horoscope source status"></div>
         </section>
 
         <section class="page page-panel" id="horoscope-detail" data-page="horoscope-detail" tabindex="-1">
@@ -290,6 +294,7 @@
               <p class="last-updated" id="horoscopeDetailSubtitle">Monthly and yearly guidance</p>
             </div>
             <button class="secondary-button" type="button" id="backToHoroscope" data-i18n="allRashi">All rashi</button>
+            <img class="page-art rashi-art" id="rashiArt" width="240" height="240" alt="" loading="lazy">
           </div>
           <div class="horoscope-detail-grid" id="horoscopeDetail"></div>
         </section>
@@ -297,9 +302,10 @@
         <section class="page page-panel" id="date-converter" data-page="date-converter" tabindex="-1">
           <div class="page-hero">
             <div>
-              <h1 data-i18n="convertDates">BS ⇄ AD Converter</h1>
+              <h1 data-i18n="convertDates">Date converter</h1>
             </div>
             <span class="section-badge" id="converterRange">Verified: BS 1975 - 2099</span>
+            <img class="page-art" src="art/page-converter.webp" width="960" height="520" alt="" loading="lazy">
           </div>
           <p class="notice-banner visible" data-i18n="converterNotice">Converter uses the MIT-licensed @remotemerge/nepali-date-converter table for BS 1975-2099. Confirm official records for legal documents.</p>
           <div class="converter-page-grid">
@@ -327,9 +333,9 @@
         <section class="page page-panel" id="land-converter" data-page="land-converter" tabindex="-1">
           <div class="page-hero">
             <div>
-              <h1 data-i18n="landConverterTitle">Nepali Land Metrics Converter</h1>
+              <h1 data-i18n="landConverterTitle">Land converter</h1>
             </div>
-            <span class="section-badge" data-i18n="landStandard">Nepal land units</span>
+            <img class="page-art" src="art/page-land.webp" width="960" height="520" alt="" loading="lazy">
           </div>
           <p class="notice-banner visible" data-i18n="landConverterNotice">Use this for everyday land-area conversion. Verify legal documents with the official survey map or land-revenue office.</p>
           <div class="land-equivalence-strip">
@@ -393,9 +399,9 @@
         <section class="page page-panel" id="loan-calculator" data-page="loan-calculator" tabindex="-1">
           <div class="page-hero">
             <div>
-              <h1 data-i18n="financeCalculatorsTitle">Finance Calculators</h1>
+              <h1 data-i18n="financeCalculatorsTitle">Finance calculators</h1>
             </div>
-            <span class="section-badge" data-i18n="emiPlanning">EMI planning</span>
+            <img class="page-art" src="art/page-finance.webp" width="960" height="520" alt="" loading="lazy">
           </div>
           <p class="notice-banner visible" data-i18n="loanCalculatorNotice">Estimate monthly installments, interest cost, payoff date, comparisons, amendment impact, SIP, RD and fixed deposit returns. Confirm bank fees and repayment terms with your lender.</p>
           <nav class="finance-switcher" aria-label="Finance calculators">
@@ -564,12 +570,12 @@
         <section class="page page-panel" id="panchang" data-page="panchang" tabindex="-1">
           <div class="page-hero">
             <div>
-              <h1 data-i18n="todaysSignals">Today's signals</h1>
+              <h1 data-i18n="todaysSignals">Today's panchang</h1>
             </div>
             <span class="section-badge" data-i18n="advisory">Advisory</span>
+            <div class="sky-strip" id="skyStrip"></div>
           </div>
           <p class="notice-banner visible" data-i18n="panchangNotice">Indicative daily panchang values are shown for planning context. Use an official patro or priest for muhurat, samskar, fasting, and religious decisions.</p>
-          <div class="source-panel" id="panchangSourcePanel" aria-label="Panchang source status"></div>
           <section class="panchang-card">
             <dl>
               <div>
@@ -628,6 +634,7 @@
               <div class="mini-list" id="panchangCoverageList"></div>
             </section>
           </div>
+          <div class="source-panel" id="panchangSourcePanel" aria-label="Panchang source status"></div>
         </section>
 
         <section class="page page-panel" id="shubha-sait" data-page="shubha-sait" tabindex="-1">
@@ -635,7 +642,8 @@
             <div>
               <h1 data-i18n="auspiciousPlanner">Auspicious time planner</h1>
             </div>
-            <span class="section-badge">Kathmandu</span>
+            <span class="section-badge" data-i18n="kathmandu">Kathmandu</span>
+            <img class="page-art" src="art/page-sait.webp" width="960" height="520" alt="" loading="lazy">
           </div>
           <p class="notice-banner visible" id="saitCorrectionNotice" data-i18n="saitCorrected">This page has been corrected. Dates it suggested before 23 December 2026 did not follow the real tithi and nakshatra. If you chose one of them, please check it again.</p>
           <section class="sait-planner-panel" aria-labelledby="saitPlannerTitle">
