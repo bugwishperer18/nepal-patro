@@ -8,6 +8,7 @@
 - Pages are grouped into Calendar, Festivals, Prices, Tools and Panchang. On phones the menu sits at the foot of the screen
 - The day window shows the kind of day, moon sign, sunrise and sunset, with a note about the festival
 - The X closes the day window again on phones, in the browser and in the Android app
+- The Android app keeps a note you are still writing when you come back to it after midnight in Nepal
 - AD mode shows whole Gregorian months, such as 1 to 31 December, in the calendar, month picker, arrows and festival list. Before, it kept the Nepali month and started on 16 December
 - Converting a Nepali date to an English one no longer gives the day before for people in the Americas
 - Nepali mode now covers prices, dates, panchang names, calculator results, colours and screen reader labels
