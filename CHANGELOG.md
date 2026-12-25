@@ -14,6 +14,7 @@
 - Saved calculator results follow the chosen language
 - English mode translates all the names on today's Kalimati list, and its Poush dates
 - The land converter no longer shows an empty box for results of 1,000 or more
+- Without internet, the Mac app shows the last prices it read, marked as saved. Before, it went back to the May 2026 prices built into the app
 
 ## 1.0.4 (2026-12-24)
 

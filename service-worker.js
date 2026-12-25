@@ -5,7 +5,7 @@ const APP_SHELL = [
   "./styles.css?v=34",
   "./data/panchang-days.js?v=2",
   "./calculators.js?v=2",
-  "./app.js?v=37",
+  "./app.js?v=38",
   "./data/daily-data.js?v=26",
   "./vendor/remotemerge-nepali-date-converter/ndc-browser.js",
   "./manifest.webmanifest",

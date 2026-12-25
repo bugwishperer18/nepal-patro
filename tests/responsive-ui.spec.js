@@ -1,3 +1,5 @@
+const path = require("path");
+const { pathToFileURL } = require("url");
 const { test, expect } = require("@playwright/test");
 
 const viewports = [
@@ -325,4 +327,47 @@ test("BS dates convert to the right AD date west of Greenwich", async ({ browser
   await page.locator("#bsDayInput").fill("10");
   await expect(page.locator("#bsToAdResult")).toContainText("December 25, 2026");
   await context.close();
+});
+
+test("the Mac app keeps the last prices it read when offline", async ({ page }) => {
+  let online = true;
+  await page.route("https://nepal-patro.vercel.app/api/daily-data*", async (route) => {
+    if (!online) {
+      await route.abort("internetdisconnected");
+      return;
+    }
+    const data = structuredClone(require("../data/daily-data.json"));
+    data.updatedAt = "2026-12-24";
+    data.gold.preview[0][1] = "Nrs. 111,222.00";
+    data.horoscope.items = { mesh: { dailyEn: "Rashifal of 24 December" } };
+    Object.values(data.sourceHealth).forEach((item) => { item.status = "live"; });
+    await route.fulfill({ json: data, headers: { "Access-Control-Allow-Origin": "*" } });
+  });
+
+  // The Mac app opens the pages from disk.
+  const appUrl = `${pathToFileURL(path.join(__dirname, "../index.html")).href}#gold-silver`;
+  await page.clock.setFixedTime(new Date("2026-12-24T08:00:00Z"));
+  await page.goto(appUrl);
+  await expect(page.locator("#goldSilverRows")).toContainText("111,222");
+  await expect(page.locator("#goldUpdatedText .saved-price-note")).toHaveCount(0);
+
+  online = false;
+  for (const day of ["2026-12-25", "2026-12-26"]) {
+    await page.clock.setFixedTime(new Date(`${day}T08:00:00Z`));
+    await page.reload();
+    await expect(page.locator("#goldUpdatedText .saved-price-note")).toHaveText("Saved prices, not live");
+    await expect(page.locator("#goldSilverRows")).toContainText("111,222");
+  }
+
+  // An old rashifal would pass as today's.
+  expect(await page.evaluate(() => horoscopeData.mesh.dailyEn)).not.toBe("Rashifal of 24 December");
+
+  await page.evaluate(() => forceRefreshDailyData());
+  await expect(page.locator("#refreshStatus")).toHaveText("Refresh failed. Showing saved data.");
+  await expect(page.locator("#goldUpdatedText .saved-price-note")).toBeVisible();
+  await expect(page.locator("#goldSilverRows")).toContainText("111,222");
+
+  online = true;
+  await page.reload();
+  await expect(page.locator("#goldUpdatedText .saved-price-note")).toHaveCount(0);
 });
