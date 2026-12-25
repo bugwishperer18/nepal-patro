@@ -26,10 +26,13 @@
   new MutationObserver(tell).observe(root, { attributes: true, attributeFilter: ["lang", "data-theme"] });
   tell();
 
+  // The new day needs a reload, which would lose a note that is being written. That waits until its window closes.
+  const writing = () => !modalBackdrop.hidden && noteBox.value.trim() !== (localStorage.getItem(`note:${activeDay}`) || "");
   let day = getNepalDateKey();
   window.nepalPatroCheckDay = () => {
-    if (day === getNepalDateKey()) return;
+    if (day === getNepalDateKey() || writing()) return;
     day = getNepalDateKey();
     location.reload();
   };
+  new MutationObserver(() => { if (modalBackdrop.hidden) nepalPatroCheckDay(); }).observe(modalBackdrop, { attributes: true, attributeFilter: ["hidden"] });
 })();
