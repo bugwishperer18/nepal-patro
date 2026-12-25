@@ -371,3 +371,46 @@ test("the Mac app keeps the last prices it read when offline", async ({ page }) 
   await page.reload();
   await expect(page.locator("#goldUpdatedText .saved-price-note")).toHaveCount(0);
 });
+
+test("the Android app keeps an unsaved note when the day changes in Nepal", async ({ page }) => {
+  const extras = require("node:fs").readFileSync(require.resolve("../android/app/src/main/assets/app-extras.js"), "utf8");
+  await page.addInitScript(() => { window.NepalPatroApp = { looks() {}, widgets() {}, share() {}, save() {} }; });
+  // What MainActivity does when a page has loaded, and when the person comes back to the app.
+  const load = async () => {
+    await page.evaluate(extras);
+    await page.evaluate(() => { window.sameDay = true; });
+  };
+  const comeBack = () => page.evaluate("window.nepalPatroCheckDay && nepalPatroCheckDay()");
+  const today = page.locator("#calendarGrid .today .english-day");
+
+  // 23:50 on 24 December in Nepal.
+  await page.clock.setFixedTime(new Date("2026-12-24T18:05:00Z"));
+  await page.goto("/#calendar");
+  await load();
+  await expect(today).toHaveText("24");
+  await page.locator("#calendarGrid .today").click();
+  await page.locator("[data-tab='notes']").click();
+  await page.locator("#personalNote").fill("Call the priest");
+
+  // 00:10 on 25 December in Nepal.
+  await page.clock.setFixedTime(new Date("2026-12-24T18:25:00Z"));
+  await comeBack();
+  await page.waitForTimeout(500);
+  await expect(page.locator("#personalNote")).toBeVisible();
+  await expect(page.locator("#personalNote")).toHaveValue("Call the priest");
+
+  // Once the note is saved and its window closed, the page moves on to the new day by itself.
+  await page.locator("#saveNote").click();
+  await page.locator("#closeModal").click();
+  await page.waitForFunction(() => !window.sameDay && document.readyState === "complete");
+  await expect(today).toHaveText("25");
+  await expect(page.locator("#savedNotesList")).toContainText("Call the priest");
+
+  // With nothing unsaved, coming back on a new day still shows that day at once.
+  await load();
+  await page.locator("#calendarGrid .today").click();
+  await page.clock.setFixedTime(new Date("2026-12-25T18:25:00Z"));
+  await comeBack();
+  await page.waitForFunction(() => !window.sameDay && document.readyState === "complete");
+  await expect(today).toHaveText("26");
+});
