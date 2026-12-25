@@ -442,6 +442,22 @@ function buildMonths(seed) {
 
 const months = buildMonths(monthSeed);
 
+// Every Gregorian month that holds a day of `months`. The first and last are only partly covered.
+function buildAdMonths() {
+  const lastMonth = months[months.length - 1];
+  const end = addDays(new Date(`${lastMonth.englishStart}T00:00:00`), lastMonth.days - 1);
+  const list = [];
+  let start = new Date(`${months[0].englishStart}T00:00:00`);
+  start.setDate(1);
+  while (start <= end) {
+    list.push(start);
+    start = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+  }
+  return list;
+}
+
+const adMonths = buildAdMonths();
+
 const holidayDetails = {
   "नयाँ वर्ष": {
     type: "public",
@@ -1025,7 +1041,9 @@ const storedLanguage = localStorage.getItem("nepalPatro:language");
 const storedCalendarMode = localStorage.getItem("nepalPatro:calendarMode");
 const storedTheme = localStorage.getItem("nepalPatro:theme");
 
+// The month in view in each calendar. They move together, so BS and AD can be switched without losing the place.
 let activeMonthIndex = 0;
+let activeAdMonthIndex = 0;
 let activeDay = null;
 let activeRashi = "meen";
 let marketSearchQuery = "";
@@ -1155,6 +1173,7 @@ const translations = {
     advisory: "Advisory",
     calendarProvisionalNotice: "BS 2084 dates are expected dates. The government has not published the 2084 holiday list yet, so festivals, holidays and some BS dates can still move by a day. Eid is not listed because it depends on sighting the moon.",
     expectedDate: "Expected date",
+    calendarPartlyCoveredNotice: "Festivals are listed only for BS 2083 and 2084, so part of this month shows none.",
     calendarReliabilityNotice: "Major 2083 public holidays are aligned with Nepal's Ministry of Home Affairs notice where available. Panchanga and lunar-festival detail is still advisory and should be confirmed with an official patro for religious decisions.",
     panchangNotice: "Panchang values are calculated for Kathmandu and include tithi, nakshatra, yoga, karana, vara, paksha and muhurat windows for planning context. Use an official patro or priest for muhurat, samskar, fasting, and religious decisions.",
     horoscopeNotice: "Advisory Vedic guide. Verify personal decisions with a qualified astrologer.",
@@ -1471,6 +1490,7 @@ const translations = {
     advisory: "सल्लाह",
     calendarProvisionalNotice: "वि.सं. २०८४ का मितिहरू अनुमानित हुन्। सरकारले २०८४ को बिदा सूची अझै प्रकाशित गरेको छैन, त्यसैले चाडपर्व, बिदा र केही मिति एक दिन तलमाथि हुन सक्छन्। चन्द्रमा देखिएपछि मात्र तय हुने भएकाले ईद समावेश छैन।",
     expectedDate: "अनुमानित मिति",
+    calendarPartlyCoveredNotice: "चाडपर्व वि.सं. २०८३ र २०८४ का मात्र सूचीमा छन्, त्यसैले यो महिनाको केही भागमा चाडपर्व देखिँदैनन्।",
     calendarReliabilityNotice: "उपलब्ध ठाउँमा प्रमुख २०८३ सार्वजनिक बिदा नेपाल सरकार गृह मन्त्रालयको सूचनासँग मिलाइएको छ। पञ्चाङ्ग र चन्द्रमाससँग जोडिएका चाडपर्व विवरण सल्लाहात्मक छन्; धार्मिक निर्णयका लागि आधिकारिक पात्रोसँग पुष्टि गर्नुहोस्।",
     panchangNotice: "पञ्चाङ्ग संकेत काठमाडौंका लागि गणना गरिन्छ र तिथि, नक्षत्र, योग, करण, वार, पक्ष र मुहूर्तको समय समेट्छ। मुहूर्त, संस्कार, व्रत र धार्मिक निर्णयका लागि आधिकारिक पात्रो वा पुरोहितसँग पुष्टि गर्नुहोस्।",
     horoscopeNotice: "यो वैदिक ज्योतिष मार्गदर्शन सल्लाह मात्र हो। व्यक्तिगत निर्णयका लागि योग्य ज्योतिषीसँग पुष्टि गर्नुहोस्।",
@@ -2636,6 +2656,15 @@ function formatAdMonthRange(month) {
   return `${from} ${appLanguage === "ne" ? "देखि" : "to"} ${formatAdMonthYear(end)}`;
 }
 
+function formatAdMonthName(date) {
+  return appLanguage === "ne" ? nepaliAdMonths[date.getMonth()] : date.toLocaleDateString("en-US", { month: "long" });
+}
+
+function formatBsMonthRange(first, last) {
+  const from = first.year === last.year ? localizeMonthName(first.name) : formatBsMonthYear(first);
+  return `${from} ${appLanguage === "ne" ? "देखि" : "to"} ${formatBsMonthYear(last)}`;
+}
+
 function getVerifiedMonth(year, month) {
   const name = bsMonthNames[month - 1];
   return monthSeed.find((item) => item.year === year && item.name === name) || null;
@@ -2679,12 +2708,13 @@ function convertBsToAd(year, month, day) {
   const bounded = clampVerifiedBsDate(year, month, day);
   if (window.DateConverter) {
     try {
-      const converted = new window.DateConverter(`${bounded.year}-${bounded.month}-${bounded.day}`).toAd();
+      // toAd() reads this UTC date in local time, which is a day early west of Greenwich.
+      const converted = new window.DateConverter("2083-1-1").toAdDate(bounded.year, bounded.month, bounded.day);
       return {
         year: bounded.year,
         month: bounded.month,
         day: bounded.day,
-        date: new Date(`${converted.year}-${String(converted.month).padStart(2, "0")}-${String(converted.date).padStart(2, "0")}T00:00:00`)
+        date: new Date(converted.getUTCFullYear(), converted.getUTCMonth(), converted.getUTCDate())
       };
     } catch {
       return convertBsToAd(bounded.year, bounded.month, getBsMonthDays(bounded.year, bounded.month));
@@ -2730,6 +2760,11 @@ function getCurrentCalendarDay() {
   return { monthIndex: 0, day: 22 };
 }
 
+function getCurrentCalendarDate() {
+  const current = getCurrentCalendarDay();
+  return formatEnglishDate(months[current.monthIndex], current.day);
+}
+
 function getUpcomingEvents(limit = 8) {
   const todayKey = getNepalDateKey();
   return months.flatMap((month, monthIndex) => Object.entries(month.events).map(([day, title]) => {
@@ -2764,8 +2799,9 @@ function getSavedNotes() {
     .filter((key) => key.startsWith("note:") && localStorage.getItem(key)?.trim())
     .map((key) => {
       const [, year, monthName, day] = key.match(/^note:(\d+)-(.+)-(\d+)$/) || [];
-      const month = months.find((item) => String(item.year) === year && item.name === monthName);
-      if (!month) return null;
+      if (!bsMonthNames.includes(monthName)) return null;
+      // AD mode also shows days just outside the listed BS years, and those can hold notes too.
+      const month = findMonthByBs(Number(year), getBsMonthNumber(monthName)) || buildVirtualMonth(Number(year), getBsMonthNumber(monthName));
       const date = formatEnglishDate(month, Number(day));
       return {
         key,
@@ -2915,6 +2951,29 @@ function getDisplayAdjacentMonth(month, direction) {
   return findMonthByBs(adjacent.year, adjacent.monthNumber) || buildVirtualMonth(adjacent.year, adjacent.monthNumber);
 }
 
+function findMonthIndexByDate(date) {
+  const dateKey = formatDateKey(date);
+  return months.findIndex((month) => dateKey >= month.englishStart && dateKey <= formatDateKey(formatEnglishDate(month, month.days)));
+}
+
+function findAdMonthIndexByDate(date) {
+  return adMonths.findIndex((start) => start.getFullYear() === date.getFullYear() && start.getMonth() === date.getMonth());
+}
+
+function getBsDay(date) {
+  const month = months[findMonthIndexByDate(date)];
+  if (month) {
+    return { month, day: Math.round((date - new Date(`${month.englishStart}T00:00:00`)) / 86400000) + 1 };
+  }
+  const converted = convertAdToBs(date);
+  return { month: buildVirtualMonth(converted.year, converted.month), day: converted.day };
+}
+
+function getAdMonthDays(start) {
+  const count = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
+  return Array.from({ length: count }, (_, index) => getBsDay(addDays(start, index)));
+}
+
 function renderCalendarDayCell(month, day, options = {}) {
   const data = getDayData(month, day);
   const button = makeElement("button", "day-cell");
@@ -3016,7 +3075,7 @@ function renderYearPaintings(month) {
     setMonthPainting(image, name, "-small");
     button.append(image, makeElement("strong", "", localizeMonthName(target.name)), makeElement("span", "", appLanguage === "ne" ? ne : en));
     button.addEventListener("click", () => {
-      syncMonthView(months.indexOf(target));
+      showBsMonth(months.indexOf(target));
       document.querySelector("#calendar").scrollIntoView({ block: "start" });
       setGridFocus(calendarGrid.querySelector("[tabindex='0']"));
     });
@@ -3024,15 +3083,7 @@ function renderYearPaintings(month) {
   });
 }
 
-function renderCalendar() {
-  const month = months[activeMonthIndex];
-  monthLabel.textContent = calendarMode === "ad" ? formatAdMonthRange(month) : formatBsMonthYear(month);
-  monthSubLabel.textContent = calendarMode === "ad" ? formatBsMonthYear(month) : formatAdMonthRange(month);
-  document.querySelector("#calendarNotice").textContent = month.provisional ? t("calendarProvisionalNotice") : t("calendarReliabilityNotice");
-  monthSelect.value = String(activeMonthIndex);
-  monthSelect.setAttribute("aria-label", t("chooseMonth"));
-  clearNode(calendarGrid);
-
+function getBsMonthCells(month) {
   const cells = [];
   const previousMonth = getDisplayAdjacentMonth(month, -1);
   for (let day = previousMonth.days - month.startOffset + 1; day <= previousMonth.days; day += 1) {
@@ -3046,7 +3097,44 @@ function renderCalendar() {
   for (let day = 1; day <= trailingCount; day += 1) {
     cells.push(renderCalendarDayCell(nextMonth, day, { outside: true }));
   }
+  return cells;
+}
 
+function getAdMonthCells(start, days) {
+  const cells = days.map(({ month, day }) => renderCalendarDayCell(month, day));
+  const renderOutside = (date) => {
+    const { month, day } = getBsDay(date);
+    return renderCalendarDayCell(month, day, { outside: true });
+  };
+  for (let offset = 1; offset <= start.getDay(); offset += 1) {
+    cells.unshift(renderOutside(addDays(start, -offset)));
+  }
+  for (let offset = days.length; cells.length % 7; offset += 1) {
+    cells.push(renderOutside(addDays(start, offset)));
+  }
+  return cells;
+}
+
+function getCalendarNotice(shownMonths) {
+  const notice = shownMonths.some((month) => month.provisional) ? t("calendarProvisionalNotice") : t("calendarReliabilityNotice");
+  return shownMonths.every((month) => months.includes(month)) ? notice : `${t("calendarPartlyCoveredNotice")} ${notice}`;
+}
+
+function renderCalendar() {
+  const inAd = calendarMode === "ad";
+  const month = months[activeMonthIndex];
+  const adStart = adMonths[activeAdMonthIndex];
+  const adDays = inAd ? getAdMonthDays(adStart) : [];
+  const firstMonth = inAd ? adDays[0].month : month;
+  const lastMonth = inAd ? adDays[adDays.length - 1].month : month;
+  monthLabel.textContent = inAd ? formatAdMonthYear(adStart) : formatBsMonthYear(month);
+  monthSubLabel.textContent = inAd ? formatBsMonthRange(firstMonth, lastMonth) : formatAdMonthRange(month);
+  document.querySelector("#calendarNotice").textContent = getCalendarNotice([firstMonth, lastMonth]);
+  monthSelect.value = String(inAd ? activeAdMonthIndex : activeMonthIndex);
+  monthSelect.setAttribute("aria-label", t("chooseMonth"));
+  clearNode(calendarGrid);
+
+  const cells = inAd ? getAdMonthCells(adStart, adDays) : getBsMonthCells(month);
   calendarGrid.append(renderWeekdayRow());
   for (let index = 0; index < cells.length; index += 7) {
     const row = makeElement("div", "calendar-row");
@@ -3054,9 +3142,9 @@ function renderCalendar() {
     row.append(...cells.slice(index, index + 7));
     calendarGrid.append(row);
   }
-  setGridFocus(cells.find((cell) => cell.matches(".today:not(.outside-month)")) || cells[month.startOffset], false);
+  setGridFocus(cells.find((cell) => cell.matches(".today:not(.outside-month)")) || cells.find((cell) => !cell.matches(".outside-month")), false);
   renderMonthPainting(month);
-  renderMonthlyHolidays(month);
+  renderMonthlyHolidays();
   renderYearPaintings(month);
 }
 
@@ -3077,19 +3165,27 @@ function getHolidayDetail(title) {
   };
 }
 
-function renderMonthlyHolidays(month = months[activeMonthIndex]) {
+function renderMonthlyHolidays() {
   const list = document.querySelector("#monthlyHolidayList");
-  if (!list || !month) return;
-  document.querySelector("#monthlyHolidayTitle").textContent = t("festivalsIn").replace("{month}", localizeMonthName(month.name));
+  if (!list) return;
+  const inAd = calendarMode === "ad";
+  const activeMonth = months[activeMonthIndex];
+  const adStart = adMonths[activeAdMonthIndex];
+  const days = inAd
+    ? getAdMonthDays(adStart)
+    : Object.keys(activeMonth.events).map((day) => ({ month: activeMonth, day: Number(day) }));
+  document.querySelector("#monthlyHolidayTitle").textContent = t("festivalsIn").replace("{month}", inAd ? formatAdMonthName(adStart) : localizeMonthName(activeMonth.name));
   clearNode(list);
-  const rows = Object.entries(month.events || {})
-    .map(([day, title]) => ({
-      day: Number(day),
-      title,
-      detail: getHolidayDetail(title),
-      date: formatEnglishDate(month, Number(day))
+  const rows = days
+    .filter(({ month, day }) => month.events[day])
+    .map(({ month, day }) => ({
+      month,
+      day,
+      title: month.events[day],
+      detail: getHolidayDetail(month.events[day]),
+      date: formatEnglishDate(month, day)
     }))
-    .sort((a, b) => a.day - b.day);
+    .sort((a, b) => a.date - b.date);
   if (!rows.length) {
     list.append(makeElement("p", "empty-state wide-empty", t("monthlyHolidayEmpty")));
     return;
@@ -3099,29 +3195,30 @@ function renderMonthlyHolidays(month = months[activeMonthIndex]) {
     card.type = "button";
     card.setAttribute("aria-label", `${t("openDayDetails")}: ${localizeEvent(item.title)}`);
     const dateBadge = makeElement("span", "holiday-date-badge");
-    dateBadge.append(makeElement("strong", "", calendarMode === "ad" ? String(item.date.getDate()) : formatBsNumber(item.day)));
+    dateBadge.append(makeElement("strong", "", inAd ? String(item.date.getDate()) : formatBsNumber(item.day)));
     const body = makeElement("span", "holiday-card-body");
     const top = makeElement("span", "holiday-card-top");
     top.append(makeElement("strong", "", localizeEvent(item.title)));
     top.append(makeElement("em", `holiday-type holiday-type-${item.detail.type || "observance"}`, getHolidayTypeLabel(item.detail.type)));
     body.append(top);
-    body.append(makeElement("span", "holiday-card-meta", `${formatReadableDate(item.date)}${month.provisional && item.day !== 1 ? `. ${t("expectedDate")}` : ""}`));
+    body.append(makeElement("span", "holiday-card-meta", `${formatReadableDate(item.date)}${item.month.provisional && item.day !== 1 ? `. ${t("expectedDate")}` : ""}`));
     const detail = appLanguage === "ne" ? item.detail.ne : item.detail.en;
     if (detail) {
       body.append(makeElement("span", "holiday-card-detail", detail));
     }
     card.append(dateBadge, body);
-    card.addEventListener("click", () => openDayModal(month, getDayData(month, item.day)));
+    card.addEventListener("click", () => openDayModal(item.month, getDayData(item.month, item.day)));
     list.append(card);
   });
 }
 
 function renderMonthPicker() {
   clearNode(monthSelect);
-  months.forEach((month, index) => {
+  const labels = calendarMode === "ad" ? adMonths.map(formatAdMonthYear) : months.map(formatBsMonthYear);
+  labels.forEach((label, index) => {
     const option = document.createElement("option");
     option.value = String(index);
-    option.textContent = calendarMode === "ad" ? formatAdMonthRange(month) : formatBsMonthYear(month);
+    option.textContent = label;
     monthSelect.append(option);
   });
 }
@@ -3282,7 +3379,7 @@ function renderSavedNotes() {
     button.append(makeElement("strong", "", calendarMode === "ad" ? formatCompactAdDate(item.date) : formatBsDate(item.month, item.day)));
     button.append(makeElement("span", "", item.note));
     button.addEventListener("click", () => {
-      syncMonthView(months.indexOf(item.month));
+      showDate(item.date);
       openDayModal(item.month, getDayData(item.month, item.day));
     });
     container.append(button);
@@ -4283,12 +4380,49 @@ function trapDialogFocus(event, backdrop) {
   }
 }
 
-function syncMonthView(index) {
+function syncMonthView(index, adIndex) {
   activeMonthIndex = index;
+  activeAdMonthIndex = adIndex;
   renderMonthPicker();
   renderCalendar();
   renderConverter();
   renderEvents();
+}
+
+// A date just outside the listed months opens the nearest one.
+function showDate(date) {
+  const nearest = (index, list) => (index !== -1 ? index : date < adMonths[1] ? 0 : list.length - 1);
+  syncMonthView(nearest(findMonthIndexByDate(date), months), nearest(findAdMonthIndexByDate(date), adMonths));
+}
+
+// A month of one calendar spans two of the other. Pair it with the one that holds today, or else
+// with the one that shares the first day of the BS month.
+function showBsMonth(index) {
+  const today = getCurrentCalendarDate();
+  const date = findMonthIndexByDate(today) === index ? today : formatEnglishDate(months[index], 1);
+  syncMonthView(index, findAdMonthIndexByDate(date));
+}
+
+function showAdMonth(index) {
+  const today = getCurrentCalendarDate();
+  const monthIndex = findAdMonthIndexByDate(today) === index
+    ? findMonthIndexByDate(today)
+    : months.findIndex((month) => findAdMonthIndexByDate(formatEnglishDate(month, 1)) === index);
+  // No listed BS month starts in the last Gregorian month.
+  syncMonthView(monthIndex === -1 ? months.length - 1 : monthIndex, index);
+}
+
+function showMonth(index) {
+  if (calendarMode === "ad") {
+    showAdMonth(index);
+  } else {
+    showBsMonth(index);
+  }
+}
+
+function stepMonth(direction) {
+  const [index, count] = calendarMode === "ad" ? [activeAdMonthIndex, adMonths.length] : [activeMonthIndex, months.length];
+  showMonth((index + direction + count) % count);
 }
 
 function renderHero() {
@@ -4442,15 +4576,15 @@ function navigateToSection(sectionId, options = {}) {
 }
 
 document.querySelector("#prevMonth").addEventListener("click", () => {
-  syncMonthView((activeMonthIndex - 1 + months.length) % months.length);
+  stepMonth(-1);
 });
 
 document.querySelector("#nextMonth").addEventListener("click", () => {
-  syncMonthView((activeMonthIndex + 1) % months.length);
+  stepMonth(1);
 });
 
 monthSelect.addEventListener("change", () => {
-  syncMonthView(Number(monthSelect.value));
+  showMonth(Number(monthSelect.value));
 });
 
 calendarGrid.addEventListener("keydown", (event) => {
@@ -4492,8 +4626,7 @@ calendarGrid.addEventListener("touchend", (event) => {
   if (Math.abs(deltaX) < 58 || Math.abs(deltaX) < Math.abs(deltaY) * 1.35) {
     return;
   }
-  const direction = deltaX < 0 ? 1 : -1;
-  syncMonthView((activeMonthIndex + direction + months.length) % months.length);
+  stepMonth(deltaX < 0 ? 1 : -1);
 }, { passive: true });
 
 sectionLinks.forEach((link) => {
@@ -4546,8 +4679,7 @@ horoscopePeriodButtons.forEach((button) => {
 });
 
 document.querySelector("#todayButton").addEventListener("click", () => {
-  const current = getCurrentCalendarDay();
-  syncMonthView(current.monthIndex);
+  showDate(getCurrentCalendarDate());
   const today = document.querySelector(".day-cell.today");
   today?.scrollIntoView({ behavior: "smooth", block: "center" });
 });
@@ -4681,6 +4813,7 @@ window.addEventListener("load", () => {
 });
 
 activeMonthIndex = getCurrentCalendarDay().monthIndex;
+activeAdMonthIndex = findAdMonthIndexByDate(getCurrentCalendarDate());
 renderAll();
 refreshDailyDataOncePerDay();
 setInterval(renderNepalClock, 60 * 1000);
