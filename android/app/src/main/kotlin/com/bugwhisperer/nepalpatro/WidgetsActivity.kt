@@ -28,6 +28,8 @@ import com.bugwhisperer.nepalpatro.widget.render
 
 /** Shows every widget as it looks right now, with a button to put it on the home screen. */
 class WidgetsActivity : Activity() {
+    private var showPlaced: () -> Unit = {}
+
     private class Item(val face: Face, val name: Words, val about: Words, val w: Int, val h: Int)
 
     private val items = listOf(
@@ -71,24 +73,35 @@ class WidgetsActivity : Activity() {
             "राखेपछि तन्काएर ठूलो वा सानो बनाउनुहोस्। विजेट हरेक घण्टा अद्यावधिक हुन्छ। ब्याट्री जोगाउन फोनले केही ढिलो गर्न सक्छ।"), 16f, colors.quiet, art.body, 8)
 
         val looks = listOf(null to say("Same as phone", "फोनजस्तै"), "light" to say("Light", "लाइट"), "dark" to say("Dark", "डार्क"))
-        val lookTitle = words(say("Widget colours", "विजेटको रङ"), 22f, colors.ink, art.display, 28)
-        if (Build.VERSION.SDK_INT >= 28) lookTitle.isAccessibilityHeading = true
-        val choice = RadioGroup(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val buttons = looks.map { (look, name) ->
-            RadioButton(this).apply {
-                id = View.generateViewId()
-                text = name
-                textSize = 16f
-                typeface = art.body
-                setTextColor(colors.ink)
-                buttonTintList = ColorStateList.valueOf(colors.ink)
-                minHeight = dp(48)
-                isSaveEnabled = false
-                choice.addView(this, RadioGroup.LayoutParams(0, WRAP_CONTENT, if (look == null) 1.6f else 1f))
+        // A tap on the button that is already picked counts too: it keeps that look when the pages change theirs.
+        fun chooser(now: String?, about: String?, pick: (String?) -> Unit) = RadioGroup(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            for ((look, name) in looks) {
+                val button = RadioButton(context).apply {
+                    id = View.generateViewId()
+                    text = name
+                    if (about != null) contentDescription = "$about, $name"
+                    textSize = 16f
+                    typeface = art.body
+                    setTextColor(colors.ink)
+                    buttonTintList = ColorStateList.valueOf(colors.ink)
+                    minHeight = dp(48)
+                    isSaveEnabled = false
+                    setOnClickListener { pick(look) }
+                }
+                addView(button, RadioGroup.LayoutParams(0, WRAP_CONTENT, if (look == null) 1.6f else 1f))
+                if (look == now) check(button.id)
             }
         }
-        choice.check(buttons[looks.indexOfFirst { it.first == settings.widgetTheme }].id)
-        list.addView(choice, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) })
+        val lookTitle = words(say("Colour of the next widget", "अर्को विजेटको रङ"), 22f, colors.ink, art.display, 28)
+        if (Build.VERSION.SDK_INT >= 28) lookTitle.isAccessibilityHeading = true
+        words(say("Pick one before you add a widget. The ones you already have keep theirs, and you can change them at the end of this page.",
+            "विजेट राख्नुअघि छान्नुहोस्। राखिसकेका विजेटको रङ फेरिँदैन। तिनको रङ यही पृष्ठको अन्त्यमा फेर्न सकिन्छ।"), 16f, colors.quiet, art.body, 2)
+        var redrawPictures = {}
+        list.addView(chooser(settings.nextLook, null) { look ->
+            settings.saveNextLook(look, Widgets.all(this))
+            redrawPictures()
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) })
 
         val manager = getSystemService(AppWidgetManager::class.java)
         val canPin = manager?.isRequestPinAppWidgetSupported == true
@@ -118,11 +131,46 @@ class WidgetsActivity : Activity() {
                         cornerRadii = floatArrayOf(9f, 12f, 13f, 8f, 8f, 13f, 12f, 9f).map { it * density }.toFloatArray()
                     }
                     background = RippleDrawable(ColorStateList.valueOf(0x40C9472F), shape, null)
-                    setOnClickListener { manager!!.requestPinAppWidget(ComponentName(this@WidgetsActivity, Widgets.classes.getValue(item.face)), null, null) }
+                    setOnClickListener {
+                        // Without this the system's window shows the light picture even when a dark widget is on its way.
+                        val shown = runCatching { Widgets.preview(applicationContext, item.face, item.w, item.h) }.getOrNull()
+                        val extras = shown?.let { Bundle().apply { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, it) } }
+                        manager!!.requestPinAppWidget(ComponentName(this@WidgetsActivity, Widgets.classes.getValue(item.face)), extras, null)
+                    }
                 }, LinearLayout.LayoutParams(WRAP_CONTENT, dp(48)).apply { topMargin = dp(14); gravity = Gravity.START })
             }
         }
         if (!canPin) words(say("To add one, press and hold an empty part of your home screen, choose Widgets, then find Nepal Patro.", "राख्न होम स्क्रिनको खाली ठाउँ थिचिराख्नुहोस्, विजेट छान्नुहोस् र नेपाली पात्रो खोज्नुहोस्।"), 16f, colors.ink, art.body, 32)
+
+        val placed = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        list.addView(placed, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        val app = applicationContext
+        showPlaced = {
+            placed.removeAllViews()
+            settings.keepLooks(Widgets.all(this))
+            fun line(text: String, size: Float, face: android.graphics.Typeface, top: Int) = TextView(this).apply {
+                this.text = text
+                textSize = size
+                setTextColor(colors.ink)
+                typeface = face
+                includeFontPadding = false
+                if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+                placed.addView(this, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(top) })
+            }
+            for (item in items) {
+                val ids = Widgets.ids(this, item.face).sorted()
+                ids.forEachIndexed { index, id ->
+                    if (placed.childCount == 0) line(say("On your home screen", "होम स्क्रिनमा राखिएका"), 22f, art.display, 44)
+                    val name = say(item.name) + if (ids.size > 1) " ${say.digits(index + 1)}" else ""
+                    // Hind draws Nepali digits as Latin ones, and Gotu does not.
+                    line(name, 18f, art.display, 16)
+                    placed.addView(chooser(settings.look(id), name) { look ->
+                        settings.saveLook(id, look)
+                        Widgets.worker.execute { runCatching { Widgets.redraw(app, intArrayOf(id)) } }
+                    }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+                }
+            }
+        }
 
         val scroll = ScrollView(this).apply {
             setBackgroundColor(colors.paper)
@@ -145,10 +193,9 @@ class WidgetsActivity : Activity() {
             window.insetsController?.setSystemBarsAppearance(if (dark) 0 else light, light)
         }
 
-        val app = applicationContext
         fun draw() = Widgets.worker.execute {
             val scene = Widgets.scene(app)
-            val darkWidgets = Settings(app).widgetTheme?.let { it == "dark" } ?: night
+            val darkWidgets = Settings(app).nextLook?.let { it == "dark" } ?: night
             for ((item, view) in pictures) {
                 val made = runCatching { render(item.face, scene, art, darkWidgets, item.w.toFloat(), item.h.toFloat(), density) }.getOrNull() ?: continue
                 runOnUiThread { view.setImageBitmap(made) }
@@ -156,13 +203,12 @@ class WidgetsActivity : Activity() {
             Art.release()
         }
         draw()
-        // A tap on the button that is already picked counts too: it keeps that look when the pages change theirs.
-        buttons.forEachIndexed { index, button ->
-            button.setOnClickListener {
-                settings.saveWidgetTheme(looks[index].first)
-                draw()
-                Widgets.worker.execute { runCatching { Widgets.redraw(app) } }
-            }
-        }
+        redrawPictures = { draw() }
+    }
+
+    /** Runs again after the system's window closes, when a new widget may have come. */
+    override fun onResume() {
+        super.onResume()
+        showPlaced()
     }
 }

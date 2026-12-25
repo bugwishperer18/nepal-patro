@@ -6,7 +6,7 @@ The website's pages in an app, with six home screen widgets drawn in the same in
 
 - **Pages.** The build copies `index.html`, `app.js`, `art/` and the rest from the repository root. `MainActivity` serves them from inside the app at the website's own address, so they open without a connection. Only `/api/` goes to the network. A change to the website reaches the app with the next build.
 - **`app-extras.js`** runs after the website's scripts, in the app only. It adds the "Add widgets" buttons, sharing and calendar export, and passes the chosen language and theme to the widgets.
-- **Widgets.** `widget/Faces.kt` draws each widget on a canvas for its exact size, and `widget/Ink.kt` holds the colours, fonts and pen marks from `styles.css`. Each is drawn for light and dark, and `layout` and `layout-night` choose between them. They match the pages' theme until someone picks Same as phone, Light or Dark on the Widgets screen.
+- **Widgets.** `widget/Faces.kt` draws each widget on a canvas for its exact size, and `widget/Ink.kt` holds the colours, fonts and pen marks from `styles.css`. Each is drawn for light and dark, and `layout` and `layout-night` choose between them. A widget matches the pages' theme until someone picks Same as phone, Light or Dark on the Widgets screen. Each placed widget keeps its own look, stored under its id, so light and dark ones can stand side by side.
 - **Calendar data.** `widget-data.json` comes from `npm run generate:android`. The panchang days end in 2028; after that the widgets leave the tithi out, as the website does.
 
 ## Hourly updates
