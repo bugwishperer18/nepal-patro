@@ -60,7 +60,10 @@ abstract class PatroWidget : AppWidgetProvider() {
         work { Widgets.redraw(app, intArrayOf(id)) }
     }
 
-    override fun onDeleted(context: Context, ids: IntArray) = Settings(context).forgetMonths(ids)
+    override fun onDeleted(context: Context, ids: IntArray) = Settings(context).run {
+        forgetMonths(ids)
+        forgetLooks(ids)
+    }
 
     override fun onDisabled(context: Context) {
         if (!Widgets.any(context)) Updates.stop(context)
@@ -117,6 +120,8 @@ object Widgets {
     fun ids(context: Context, face: Face): IntArray =
         AppWidgetManager.getInstance(context)?.getAppWidgetIds(ComponentName(context, classes.getValue(face))) ?: IntArray(0)
 
+    fun all(context: Context): IntArray = Face.entries.flatMap { ids(context, it).asList() }.toIntArray()
+
     fun any(context: Context) = Face.entries.any { ids(context, it).isNotEmpty() }
 
     fun scene(context: Context, monthsAhead: Int = 0, checking: Boolean = false) =
@@ -124,6 +129,7 @@ object Widgets {
 
     fun redraw(context: Context, only: IntArray? = null, checking: Boolean = false) {
         val manager = AppWidgetManager.getInstance(context) ?: return
+        Settings(context).keepLooks(all(context))
         for (face in Face.entries) {
             for (id in ids(context, face)) {
                 if (only != null && id !in only) continue
@@ -134,6 +140,10 @@ object Widgets {
         }
         Art.release()
     }
+
+    /** A widget for the system's "Add to Home screen" window, in the look that it will have. */
+    fun preview(context: Context, face: Face, w: Int, h: Int): RemoteViews =
+        view(context, AppWidgetManager.INVALID_APPWIDGET_ID, face, scene(context), w, h, 1, Settings(context).nextLook).also { Art.release() }
 
     private fun views(context: Context, manager: AppWidgetManager, id: Int, face: Face, checking: Boolean): RemoteViews {
         val options = manager.getAppWidgetOptions(id)
@@ -152,13 +162,13 @@ object Widgets {
         val upright = Pair(narrow, tall)
         val sideways = Pair(wide, short)
         val share = if (turns && upright != sideways) 2 else 1
-        val first = view(context, id, face, scene, upright.first, upright.second, share)
-        return if (share == 2) RemoteViews(view(context, id, face, scene, sideways.first, sideways.second, share), first) else first
+        val look = Settings(context).look(id)
+        val first = view(context, id, face, scene, upright.first, upright.second, share, look)
+        return if (share == 2) RemoteViews(view(context, id, face, scene, sideways.first, sideways.second, share, look), first) else first
     }
 
-    private fun view(context: Context, id: Int, face: Face, scene: Scene, w: Int, h: Int, share: Int): RemoteViews {
+    private fun view(context: Context, id: Int, face: Face, scene: Scene, w: Int, h: Int, share: Int, theme: String?): RemoteViews {
         val metrics = context.resources.displayMetrics
-        val theme = Settings(context).widgetTheme
         val looks = if (theme == null) 2 else 1
         // Android refuses a widget whose pictures take more than one and a half screens of memory.
         val room = metrics.widthPixels.toFloat() * metrics.heightPixels * 1.1f / (looks * share)

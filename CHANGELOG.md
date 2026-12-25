@@ -3,7 +3,7 @@
 ## Unreleased
 
 - New Android app with the website's pages inside it, and six home screen widgets that update every hour: Date, Today, Month, Next festival, Prices, and Sun and moon
-- The Android widgets can be set to light, dark or the same as the phone on the Widgets screen, and phones in dark mode show dark pictures when you choose a widget
+- Each Android widget can be set to light, dark or the same as the phone on the Widgets screen, and phones in dark mode show dark pictures when you choose a widget
 - New look in ink and watercolour: a painting for every month, a drawing on every page, and small ones for festivals, tools and the twelve rashi, in light and dark mode
 - Pages are grouped into Calendar, Festivals, Prices, Tools and Panchang. On phones the menu sits at the foot of the screen
 - The day window shows the kind of day, moon sign, sunrise and sunset, with a note about the festival
