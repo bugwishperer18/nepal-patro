@@ -133,34 +133,87 @@ class WidgetsTest {
         assertEquals(listOf(false, true), shades(id))
         assertEquals(listOf(true, true), darkAfter { save("en", "dark") })
         assertEquals(listOf(false, false), darkAfter { save("en", "light") })
-        assertEquals(listOf(true, true), darkAfter { saveWidgetTheme("dark") })
-        assertEquals(listOf(false, true), darkAfter { saveWidgetTheme(null) })
+        assertEquals(listOf(true, true), darkAfter { saveLook(id, "dark") })
+        assertEquals(listOf(false, true), darkAfter { saveLook(id, null) })
         assertEquals(listOf(false, true), darkAfter { save("en", "dark") })
     }
 
     @Test
-    fun theWidgetsScreenChangesPlacedWidgets() {
+    fun lightAndDarkWidgetsStandSideBySide() {
+        val settings = Settings(app)
+        settings.saveNextLook("light", Widgets.all(app))
+        val light = place(MonthWidget::class.java, 340, 380)
+        settings.saveNextLook("dark", Widgets.all(app))
+        val dark = place(MonthWidget::class.java, 340, 380)
+        Widgets.redraw(app)
+        assertEquals(listOf(false, false), shades(light))
+        assertEquals(listOf(true, true), shades(dark))
+        // The pages' theme changes neither.
+        settings.save("en", "dark")
+        Widgets.redraw(app)
+        assertEquals(listOf(false, false), shades(light))
+        settings.forgetLooks(intArrayOf(light))
+        assertEquals("dark", settings.look(light))
+    }
+
+    @Test
+    fun aWidgetAddedBeforeAnyPickStaysAsItWas() {
+        val settings = Settings(app)
+        settings.save("en", "light")
+        val light = place(MonthWidget::class.java, 340, 380)
+        settings.saveNextLook("dark", Widgets.all(app))
+        settings.save("en", "dark")
+        Widgets.redraw(app)
+        assertEquals(listOf(false, false), shades(light))
+    }
+
+    @Test
+    fun widgetsFromTheVersionWithOneLookKeepIt() {
         val id = place(MonthWidget::class.java, 340, 380)
+        Settings(app).forgetLooks(intArrayOf(id))
+        app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).edit().putString("widgets", "dark").commit()
+        Settings(app).saveNextLook("light", Widgets.all(app))
+        Widgets.redraw(app)
+        assertEquals(listOf(true, true), shades(id))
+    }
+
+    private fun choices(view: View): List<android.widget.RadioGroup> = when (view) {
+        is android.widget.RadioGroup -> listOf(view)
+        is android.view.ViewGroup -> (0 until view.childCount).flatMap { choices(view.getChildAt(it)) }
+        else -> emptyList()
+    }
+
+    @Test
+    fun theWidgetsScreenChangesOneWidgetAtATime() {
+        val first = place(MonthWidget::class.java, 340, 380)
+        val second = place(MonthWidget::class.java, 340, 380)
         for (language in listOf("en", "ne")) {
             Settings(app).save(language, "light")
-            Settings(app).saveWidgetTheme(null)
+            listOf(first, second).forEach { Settings(app).saveLook(it, "light") }
+            Settings(app).saveNextLook("light", Widgets.all(app))
+            Widgets.redraw(app)
             val screen = org.robolectric.Robolectric.buildActivity(WidgetsActivity::class.java).setup()
             settle()
-            fun find(view: View): android.widget.RadioGroup? = view as? android.widget.RadioGroup
-                ?: (view as? android.view.ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { find(group.getChildAt(it)) } }
-            val choice = find(screen.get().window.decorView)!!
-            fun picked() = (0 until choice.childCount).single { (choice.getChildAt(it) as android.widget.RadioButton).isChecked }
-            assertEquals(0, picked())
-            choice.getChildAt(2).performClick()
+            val (next, one, two) = choices(screen.get().window.decorView)
+            fun picked(group: android.widget.RadioGroup) = (0 until group.childCount).single { (group.getChildAt(it) as android.widget.RadioButton).isChecked }
+            assertEquals(listOf(1, 1, 1), listOf(next, one, two).map(::picked))
+            // New widgets only.
+            next.getChildAt(2).performClick()
             settle()
-            assertEquals(2, picked())
-            assertEquals("dark", Settings(app).widgetTheme)
-            assertEquals(listOf(true, true), shades(id))
-            choice.jumpDrawablesToCurrentState()
-            save(screen.get().window.decorView, "widgets-screen-$language")
-            choice.getChildAt(1).performClick()
+            Widgets.redraw(app)
+            assertEquals("dark", Settings(app).nextLook)
+            assertEquals(listOf(false, false), shades(first))
+            assertEquals(listOf(false, false), shades(second))
+            // One of the placed ones only.
+            two.getChildAt(2).performClick()
             settle()
-            assertEquals(listOf(false, false), shades(id))
+            assertEquals(listOf(1, 2), listOf(one, two).map(::picked))
+            assertEquals(listOf(false, false), shades(first))
+            assertEquals(listOf(true, true), shades(second))
+            listOf(next, one, two).forEach { it.jumpDrawablesToCurrentState() }
+            val page = (screen.get().findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0) as android.view.ViewGroup)
+            save(page, "widgets-screen-$language")
+            save(page.getChildAt(0), "widgets-screen-all-$language")
             screen.pause().stop().destroy()
         }
     }
@@ -177,7 +230,7 @@ class WidgetsTest {
         dark.performClick()
         settle()
         Settings(app).save("en", "light")
-        assertEquals("dark", Settings(app).widgetTheme)
+        assertEquals("dark", Settings(app).nextLook)
         screen.pause().stop().destroy()
     }
 
