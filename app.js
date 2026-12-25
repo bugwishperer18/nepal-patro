@@ -2452,6 +2452,26 @@ function setCachedDailyData(data) {
   }));
 }
 
+// The last prices read from the internet, marked as saved ones. Only prices: an old rashifal or panchang would pass as today's.
+function getLastReadPrices() {
+  const bundled = window.NEPAL_PATRO_DAILY_DATA;
+  const saved = getCachedDailyData();
+  if (!bundled || !saved?.updatedAt || saved.updatedAt <= bundled.updatedAt) {
+    return bundled || null;
+  }
+  const data = { ...bundled, updatedAt: saved.updatedAt, sourceHealth: { ...bundled.sourceHealth } };
+  ["forex", "gold", "fuel", "market"].filter((key) => saved[key]).forEach((key) => {
+    data[key] = saved[key];
+    data.sourceHealth[key] = { ...saved.sourceHealth?.[key], status: "fallback" };
+  });
+  return data;
+}
+
+// True when the Mac app could not reach the internet and shows saved prices.
+function isShowingOfflineCopy() {
+  return localStorage.getItem(dataSourceStatusKey) === "embedded-fallback";
+}
+
 function getSameDayCache() {
   try {
     const cached = JSON.parse(localStorage.getItem(dailyDataCacheKey) || "null");
@@ -2532,13 +2552,15 @@ async function getDailyData(options = {}) {
     try {
       const liveResponse = await fetch(`${liveDataUrl}${force ? `?refresh=${Date.now()}` : ""}`, { cache: "no-store" });
       if (liveResponse.ok) {
+        const liveData = await liveResponse.json();
         localStorage.setItem(dataSourceStatusKey, "live-api");
-        return liveResponse.json();
+        return liveData;
       }
-    } catch {
-      localStorage.setItem(dataSourceStatusKey, "embedded-fallback");
+    } catch (error) {
+      console.warn(error);
     }
-    return window.NEPAL_PATRO_DAILY_DATA || null;
+    localStorage.setItem(dataSourceStatusKey, "embedded-fallback");
+    return getLastReadPrices();
   }
 
   try {
@@ -2570,7 +2592,7 @@ async function forceRefreshDailyData() {
   try {
     const data = await getDailyData({ force: true });
     applyDailyData(data);
-    if (data) {
+    if (data && !isShowingOfflineCopy()) {
       setCachedDailyData(data);
       localStorage.setItem(dailyDataKey, getTodayKey());
       if (data.updatedAt) {
@@ -2578,7 +2600,7 @@ async function forceRefreshDailyData() {
       }
     }
     renderAll();
-    document.querySelector("#refreshStatus").textContent = t("refreshed");
+    document.querySelector("#refreshStatus").textContent = t(isShowingOfflineCopy() ? "refreshFailed" : "refreshed");
   } catch (error) {
     console.warn(error);
     document.querySelector("#refreshStatus").textContent = t("refreshFailed");
@@ -2598,7 +2620,7 @@ async function refreshDailyDataOncePerDay() {
   try {
     const data = await getDailyData();
     applyDailyData(data);
-    if (data) {
+    if (data && !isShowingOfflineCopy()) {
       setCachedDailyData(data);
     }
     localStorage.setItem(dailyDataKey, today);
