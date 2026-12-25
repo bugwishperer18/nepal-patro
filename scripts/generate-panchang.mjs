@@ -4,8 +4,9 @@ import path from "node:path";
 import { bsToUtc, dateKey, dayValues, root } from "./calendar-rules.mjs";
 
 const dayMs = 86400000;
-const start = bsToUtc(2083, 1, 1) - 15 * dayMs;
-const end = bsToUtc(2085, 1, 1) + 15 * dayMs;
+// AD mode shows whole weeks of April 2026 and April 2028, so the range reaches past both BS years.
+const start = bsToUtc(2083, 1, 1) - 21 * dayMs;
+const end = bsToUtc(2085, 1, 1) + 28 * dayMs;
 const fields = ["tithi", "nakshatra", "yoga", "karana", "rashi"];
 const values = Object.fromEntries([...fields, "sunrise", "sunset"].map((name) => [name, []]));
 

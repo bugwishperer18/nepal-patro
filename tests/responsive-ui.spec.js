@@ -199,6 +199,60 @@ test("BS 2084 shows a full year of expected events", async ({ page }) => {
   await expect(page.locator("#calendarGrid [role='gridcell']:not(.outside-month)")).toHaveCount(31);
 });
 
+test("AD mode shows whole Gregorian months", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-25T03:28:00Z"));
+  await page.goto("/#calendar");
+  const label = page.locator("#monthLabel");
+  const days = page.locator("#calendarGrid [role='gridcell']:not(.outside-month) .nepali-day");
+  const range = (count) => Array.from({ length: count }, (_, index) => String(index + 1));
+  const mode = (name) => page.locator(`[data-calendar-mode='${name}']`).click();
+
+  await mode("ad");
+  await expect(label).toHaveText("December 2026");
+  await expect(page.locator("#monthSubLabel")).toHaveText("Mangsir to Poush 2083");
+  await expect(days).toHaveText(range(31));
+  await expect(page.locator("#calendarGrid .today .nepali-day")).toHaveText("25");
+  await expect(page.locator("#monthSelect option:checked")).toHaveText("December 2026");
+  await expect(page.locator("#monthlyHolidayTitle")).toHaveText("Festivals and holidays in December");
+  await expect(page.locator("#monthlyHolidayList")).not.toContainText("January");
+
+  await page.locator("#nextMonth").click();
+  await expect(label).toHaveText("January 2027");
+  await page.locator("#nextMonth").click();
+  await expect(label).toHaveText("February 2027");
+  await expect(days).toHaveText(range(28));
+  await mode("bs");
+  await expect(label).toHaveText("Falgun 2083");
+  await mode("ad");
+  await expect(label).toHaveText("February 2027");
+  await page.locator("#todayButton").click();
+  await expect(label).toHaveText("December 2026");
+  await mode("bs");
+  await expect(label).toHaveText("Poush 2083");
+  await expect(days).toHaveText(range(30));
+
+  // The first and last months reach outside the two listed BS years.
+  await mode("ad");
+  await expect(page.locator("#monthSelect option")).toHaveCount(25);
+  await page.locator("#monthSelect").selectOption({ label: "April 2028" });
+  await expect(days).toHaveText(range(30));
+  await expect(page.locator("#calendarNotice")).toContainText("part of this month shows none");
+  await expect(page.locator("#calendarGrid .tithi:empty")).toHaveCount(0);
+  await page.locator("#calendarGrid [role='gridcell']", { hasText: /^29/ }).last().click();
+  await page.locator("[data-tab='notes']").click();
+  await page.locator("#personalNote").fill("Outside the listed years");
+  await page.locator("#saveNote").click();
+  await page.locator("#closeModal").click();
+  await page.locator("#todayButton").click();
+  await page.locator("#savedNotesList button").click();
+  await expect(page.locator("#modalMonth")).toContainText("April 29, 2028");
+  await page.locator("#closeModal").click();
+  await expect(label).toHaveText("April 2028");
+  await page.locator("#nextMonth").click();
+  await expect(label).toHaveText("April 2026");
+  await expect(days).toHaveText(range(30));
+});
+
 test("Nepali pages show no English from the live data", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-24T08:00:00Z"));
   await page.addInitScript(() => localStorage.setItem("nepalPatro:language", "ne"));
@@ -260,4 +314,15 @@ test("English market page translates names and dates that only the live list has
   await expect(page.locator("#marketRows")).toContainText("Apple (Jumla)");
   await expect(page.locator("#marketRows")).toContainText("kg · Rs 180.00");
   await expect(page.locator("#marketRows")).not.toContainText(/[\u0900-\u097f]/);
+});
+
+test("BS dates convert to the right AD date west of Greenwich", async ({ browser }) => {
+  const context = await browser.newContext({ timezoneId: "America/New_York", serviceWorkers: "block" });
+  const page = await context.newPage();
+  await page.goto("/#date-converter");
+  await page.locator("#bsYearInput").fill("2083");
+  await page.locator("#bsMonthInput").selectOption("9");
+  await page.locator("#bsDayInput").fill("10");
+  await expect(page.locator("#bsToAdResult")).toContainText("December 25, 2026");
+  await context.close();
 });
