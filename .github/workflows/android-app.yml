@@ -1,6 +1,17 @@
 name: Android app
 
 on:
+  # Pull requests can only reuse libraries that were saved by their own branch or by main.
+  push:
+    branches:
+      - main
+    paths:
+      - "android/**"
+      - "app.js"
+      - "index.html"
+      - "data/**"
+      - "scripts/generate-android-data.mjs"
+      - ".github/workflows/android-app.yml"
   pull_request:
     paths:
       - "android/**"
@@ -27,11 +38,19 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          # Maven Central refuses runners that download every library each time.
-          cache: gradle
-          cache-dependency-path: |
-            android/**/*.gradle.kts
-            android/gradle/wrapper/gradle-wrapper.properties
+
+      # Maven Central refuses runners that download every library each time.
+      - name: Reuse downloaded libraries
+        uses: actions/cache@v6
+        with:
+          # Robolectric keeps its Android files in ~/.m2, outside Gradle's folder.
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: android-${{ runner.os }}-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          # A new app version changes the key, so start from the newest saved copy.
+          restore-keys: android-${{ runner.os }}-
 
       - name: Test and build
         working-directory: android
