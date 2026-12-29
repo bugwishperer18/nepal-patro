@@ -43,6 +43,14 @@ For private-repository deployments, use the GitHub-verified commit identity `bug
 - `android/app/src/main/assets/widget-data.json` is generated from `app.js` and `data/panchang-days.js`. After changing festivals, months or panchang data, run `npm run generate:android`; `check:all` fails when it is out of date.
 - `BUILD_NOTES.md` is the detailed release/history record. Keep `AGENTS.md` shorter and operational.
 
+## Codebase Map
+
+`graphify-out/` holds a graphify map of the code, docs and artwork. Install its command with `uv tool install graphifyy==0.9.137` (the package name has a double y).
+
+- Use it for wide questions: what a change affects (`graphify callers NAME --depth 2`), or how a feature spans files (`graphify query "..."`). For one name or a small fix, plain search is as quick.
+- It is a snapshot and can miss links. `graphify tests` does not see the checks in `scripts/`, and `callers` can miss calls from the top level or event handlers, so read the code before relying on an answer.
+- Refresh it after a batch of larger changes, not in every pull request, because each refresh adds about 3 MB of changed files to the history. Run `graphify update .` for code; it needs no model. Doc and artwork changes need the graphify skill, which is not in this repository. A fresh clone has no record of what was read before, so that means a full `/graphify .` run, about 325,000 tokens last time. Do it only when asked.
+
 ## Data Sources
 
 - Forex: NRB's `api/forex/v1/rates` feed, with the NRB forex page as fallback; only `USD`, `CNY`, `EUR`, `GBP`, `JPY`, `AUD`, `CAD`; keep `USD` and `CNY` first.
