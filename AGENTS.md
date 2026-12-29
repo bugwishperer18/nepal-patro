@@ -99,3 +99,4 @@ All remote data must show source-health/fallback state instead of silently prese
 - Public repo: `https://github.com/bugwishperer18/nepal-patro.git`
 - Production URL: `https://nepal-patro.vercel.app`
 - Author/maintainer identity in package/docs: `BugWhisperer`
+- User guide: the [GitHub wiki](https://github.com/bugwishperer18/nepal-patro/wiki), with the pages Home, Get the app, Prices and sources, and Common questions. Review it with each release, and when features, downloads or data sources change. GitHub keeps it apart from this repository, so merging a pull request does not update it. Keep technical notes in this repository, and ask before publishing wiki changes.
