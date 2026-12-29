@@ -77,6 +77,8 @@ const data = {
   months
 };
 if (data.tithis.some((item) => !item.ne)) throw new Error("A tithi has no Nepali name");
+const untranslated = new Set(months.flatMap((month) => month.events).filter((event) => /\p{Script=Devanagari}/u.test(event.en)).map((event) => event.ne));
+if (untranslated.size) throw new Error(`Add an English name in eventTranslations in app.js for: ${[...untranslated].join(", ")}`);
 
 const text = `${JSON.stringify(data)}\n`;
 if (process.argv.includes("--check")) {
