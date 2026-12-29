@@ -5,9 +5,10 @@
   "main": "electron/main.cjs",
   "scripts": {
     "serve": "python3 -m http.server 5173",
+    "start": "node server.cjs",
     "electron": "electron .",
     "dist:mac": "electron-builder --mac dmg",
-    "check:js": "node --check app.js && node --check calculators.js && node --check service-worker.js && node --check api/daily-data.js && node --check electron/main.cjs && node --check scripts/validate-data.cjs && node --check scripts/validate-calculators.cjs && node --check scripts/calendar-rules.mjs && node --check scripts/generate-panchang.mjs && node --check scripts/validate-calendar.mjs && node --check scripts/generate-android-data.mjs && node --check android/app/src/main/assets/app-extras.js && node --check data/panchang-days.js && node --check scripts/check-live-security.cjs",
+    "check:js": "node --check app.js && node --check calculators.js && node --check service-worker.js && node --check api/daily-data.js && node --check server.cjs && node --check electron/main.cjs && node --check scripts/validate-data.cjs && node --check scripts/validate-calculators.cjs && node --check scripts/calendar-rules.mjs && node --check scripts/generate-panchang.mjs && node --check scripts/validate-calendar.mjs && node --check scripts/generate-android-data.mjs && node --check android/app/src/main/assets/app-extras.js && node --check data/panchang-days.js && node --check scripts/check-live-security.cjs",
     "check:data": "node scripts/validate-data.cjs",
     "check:calculators": "node scripts/validate-calculators.cjs",
     "check:calendar": "node scripts/validate-calendar.mjs",
