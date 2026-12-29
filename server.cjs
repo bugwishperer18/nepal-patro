@@ -7,7 +7,7 @@ const zlib = require("node:zlib");
 const dailyData = require("./api/daily-data.js");
 const securityHeaders = require("./vercel.json").headers[0].headers;
 
-const pageFiles = new Set(["index.html", "styles.css", "app.js", "calculators.js", "service-worker.js", "manifest.webmanifest", "favicon.ico"]);
+const pageFiles = new Set(["index.html", "styles.css", "app.js", "calculators.js", "service-worker.js", "manifest.webmanifest", "favicon.ico", "PRIVACY.md"]);
 const pageFolders = new Set(["art", "build", "data", "fonts", "vendor"]);
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -15,13 +15,14 @@ const types = {
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".md": "text/plain; charset=utf-8",
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
   ".png": "image/png",
   ".ico": "image/x-icon",
   ".woff2": "font/woff2"
 };
-const compressible = new Set([".html", ".css", ".js", ".json", ".webmanifest", ".svg"]);
+const compressible = new Set([".html", ".css", ".js", ".json", ".webmanifest", ".md", ".svg"]);
 
 const files = new Map();
 
@@ -72,35 +73,54 @@ function sendFile(request, response, file) {
   response.end(body);
 }
 
-// Vercel's network keeps the price answer for the time in s-maxage. This does the same here,
-// so that visitors do not each send a new round of requests to the price sources.
+// Vercel's network keeps the price answer for the time in s-maxage. This does the same here, and
+// visitors who arrive together share one read, so that the price sources get few requests.
 let savedAnswer = null;
+let readInProgress = null;
 
-async function sendDailyData(request, response, url) {
-  const canShare = ["GET", "HEAD"].includes(request.method) && !url.search && !request.headers.origin;
-  if (canShare && savedAnswer && savedAnswer.until > Date.now()) {
-    response.setHeader("Content-Type", "application/json; charset=utf-8");
-    response.setHeader("Cache-Control", "no-store");
-    response.setHeader("X-Price-Cache", "HIT");
-    response.end(savedAnswer.body);
-    return;
-  }
+const nepalDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kathmandu" }).format(new Date());
+
+function addResponseHelpers(response) {
   response.status = (code) => {
     response.statusCode = code;
     return response;
   };
-  response.json = (value) => {
-    const body = JSON.stringify(value);
-    const seconds = Number(/s-maxage=(\d+)/.exec(response.getHeader("Cache-Control") || "")?.[1] || 0);
-    if (canShare && response.statusCode === 200 && seconds) {
-      savedAnswer = { body, until: Date.now() + seconds * 1000 };
-      response.setHeader("Cache-Control", "no-store");
-      response.setHeader("X-Price-Cache", "MISS");
-    }
-    response.setHeader("Content-Type", "application/json; charset=utf-8");
-    response.end(body);
-  };
-  await dailyData(request, response);
+  response.json = (value) => response.end(JSON.stringify(value));
+  return response;
+}
+
+async function readPrices() {
+  const day = nepalDay();
+  const headers = new Map();
+  let body = "";
+  const collector = addResponseHelpers({
+    statusCode: 200,
+    setHeader: (name, value) => headers.set(name.toLowerCase(), value),
+    end: (text = "") => { body = text; }
+  });
+  await dailyData({ method: "GET", url: "/api/daily-data", headers: {} }, collector);
+  if (collector.statusCode !== 200) {
+    throw new Error(`Price read returned ${collector.statusCode}`);
+  }
+  const seconds = Number(/s-maxage=(\d+)/.exec(headers.get("cache-control") || "")?.[1] || 0);
+  savedAnswer = { body, day, until: Date.now() + seconds * 1000 };
+  return savedAnswer;
+}
+
+async function sendDailyData(request, response, url) {
+  if (!["GET", "HEAD"].includes(request.method) || url.search) {
+    await dailyData(request, addResponseHelpers(response));
+    return;
+  }
+  const isFresh = savedAnswer && savedAnswer.until > Date.now() && savedAnswer.day === nepalDay();
+  if (!isFresh && !readInProgress) {
+    readInProgress = readPrices().finally(() => { readInProgress = null; });
+  }
+  const answer = isFresh ? savedAnswer : await readInProgress;
+  response.setHeader("Content-Type", "application/json; charset=utf-8");
+  response.setHeader("Cache-Control", "no-store");
+  response.setHeader("X-Price-Cache", isFresh ? "HIT" : "MISS");
+  response.end(answer.body);
 }
 
 const server = http.createServer(async (request, response) => {
@@ -126,7 +146,7 @@ const server = http.createServer(async (request, response) => {
   } catch (error) {
     console.error(error.message);
     if (!response.headersSent) {
-      response.statusCode = 400;
+      response.statusCode = error instanceof URIError ? 400 : 500;
     }
     response.end();
   }
