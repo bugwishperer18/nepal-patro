@@ -1,5 +1,6 @@
 dist/
 android/
+graphify-out/
 node_modules/
 .git/
 .DS_Store
